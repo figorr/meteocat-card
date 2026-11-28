@@ -3163,13 +3163,13 @@ class MeteocatCard extends HTMLElement {
             .astronomy-globe { position: relative; display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.32)); }
             .astronomy-globe-hint { margin-top: 4px; text-align: center; font-size: 0.68em; line-height: 1.35; color: rgba(232, 244, 255, 0.6); }
             .astronomy-hero-body { grid-area: body; align-self: stretch; display: flex; flex-direction: column; gap: 9px; }
-            .astronomy-hero-head { grid-area: head; align-self: center; display: flex; flex-direction: column; min-width: 0; gap: 6px; }
+            .astronomy-hero-head { grid-area: head; align-self: center; display: flex; flex-direction: column; align-items: center; min-width: 0; gap: 6px; text-align: center; }
             .astronomy-hero-phase-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
-            .astronomy-hero-clock { font-size: clamp(1.9rem, 5.6vw, 2.7rem); font-weight: 300; line-height: 1; letter-spacing: -0.02em; color: #f5fbff; font-variant-numeric: tabular-nums; }
+            .astronomy-hero-clock { font-size: clamp(2.2rem, 6.2vw, 3.4rem); font-weight: 300; line-height: 1; letter-spacing: -0.02em; color: #f5fbff; font-variant-numeric: tabular-nums; }
             .astronomy-now-btn { margin-left: 0; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(232, 244, 255, 0.35); background: rgba(255, 255, 255, 0.08); color: #e8f4ff; font: 600 0.72em/1.1 sans-serif; cursor: pointer; }
             .astronomy-now-btn:hover { background: rgba(255, 255, 255, 0.16); }
             .astronomy-now-btn[hidden] { display: none; }
-            .astronomy-phase { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8em; font-weight: 500; color: rgba(232, 244, 255, 0.75); }
+            .astronomy-phase { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9em; font-weight: 500; color: rgba(232, 244, 255, 0.75); }
             .astronomy-phase i { width: 8px; height: 8px; border-radius: 50%; background: #ffd166; flex: 0 0 auto; }
             .astronomy-phase.is-golden i { background: #f8b03f; }
             .astronomy-phase.is-blue i { background: #5b82dd; }
