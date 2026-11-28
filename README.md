@@ -297,8 +297,8 @@ Set `option_show_astronomy: true` to add an **Astronomy** tab next to the daily 
 
 The tab contains a sun hero and two panels:
 
-- **Sun hero:** an interactive globe with the day/night terminator, the subsolar point, and the observer location, plus the current local time and light phase, the sun altitude and direction, the shadow length for a 1.80 m person, a daylight slider with sunrise/noon/sunset marks, and the golden/blue hour ranges.
-- **Sun:** today's sunrise and sunset, a solar arc with the current position when the sun is above the horizon, daylight duration, next sunrise, and solar noon.
+- **Sun hero:** an interactive globe with continents, the day/night terminator, the subsolar point, and the observer location, plus the current local time and light phase, the sun altitude and direction, the shadow length for a 1.80 m person, a daylight slider that previews any time of day, a **Now** button, and the golden/blue hour ranges.
+- **Sun:** today's sunrise and sunset, a solar arc with the current position when the sun is above the horizon, daylight duration, next sunrise, solar noon, and current elevation/azimuth.
 - **Moon:** moonrise and moonset, a lunar arc with the current position when the moon is above the horizon, phase and illumination, next full moon, next new moon, and visible time.
 
 The panels are shown side by side when the card is wide enough and stacked on narrow layouts. The feature needs the astronomy attributes added in Meteocat integration 4.7.0 or later; with an older integration, enable it only for the basic fallback values.

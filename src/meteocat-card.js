@@ -1,4 +1,6 @@
 import "./meteocat-card-editor.js";
+const WORLD_LAND = [[[107.0,77.0],[114.1,75.8],[109.4,74.2],[127.0,73.6],[131.3,70.8],[140.5,72.8],[169.6,68.7],[170.5,70.1],[175.7,69.9],[180,69.0],[180,65.0],[177.4,64.6],[179.2,62.3],[163.5,59.9],[162.1,54.9],[156.8,51.0],[155.9,56.8],[164.5,62.6],[160.1,60.5],[156.7,61.4],[155.0,59.1],[142.2,59.0],[135.1,54.7],[139.9,54.2],[141.4,52.2],[138.2,46.3],[127.5,39.8],[129.1,35.1],[126.5,34.4],[125.3,39.6],[121.1,38.9],[121.6,40.9],[118.0,39.2],[118.9,37.4],[122.4,37.5],[119.2,34.9],[121.9,31.7],[121.7,28.2],[115.9,22.8],[105.9,19.8],[109.3,13.4],[105.2,8.6],[100.1,13.4],[99.2,9.2],[104.2,1.3],[98.3,7.8],[97.2,16.9],[94.2,16.0],[91.4,22.8],[87.0,21.5],[80.3,15.9],[79.9,10.4],[77.5,8.0],[72.6,21.4],[70.5,20.9],[66.4,25.4],[57.4,25.7],[48.0,30.0],[51.8,24.0],[56.4,26.4],[59.8,22.3],[55.3,17.2],[43.5,12.6],[34.9,29.5],[33.9,27.6],[32.4,29.9],[42.7,11.7],[44.6,10.4],[51.1,12.0],[51.0,10.6],[47.7,4.2],[39.2,-4.7],[40.8,-14.7],[34.8,-19.8],[35.6,-23.7],[32.6,-25.7],[32.2,-28.8],[25.8,-33.9],[18.4,-34.1],[11.8,-18.1],[13.7,-10.7],[8.8,-1.1],[9.4,3.7],[4.3,6.3],[-9.0,4.8],[-16.6,12.2],[-17.0,21.9],[-5.9,35.8],[9.5,37.4],[11.1,36.9],[10.3,33.8],[19.1,30.3],[21.5,32.8],[33.8,31.0],[36.2,36.7],[27.6,36.7],[26.2,39.5],[33.5,42.0],[41.7,42.0],[36.7,45.2],[39.1,47.3],[33.9,44.4],[30.7,46.6],[27.7,42.6],[28.8,41.1],[22.6,40.3],[24.0,37.7],[22.5,36.4],[19.5,41.7],[13.1,45.7],[12.6,44.1],[18.5,40.2],[16.9,40.4],[16.1,38.0],[8.9,44.4],[3.1,43.1],[-2.1,36.7],[-8.9,36.9],[-9.4,43.0],[-1.4,44.0],[-1.2,46.0],[-4.6,48.7],[8.1,53.5],[8.5,57.1],[10.6,57.7],[10.9,54.0],[19.7,54.4],[21.6,57.4],[24.1,57.0],[23.3,59.2],[29.1,60.0],[21.3,60.7],[21.5,63.2],[25.4,65.1],[22.2,65.7],[17.8,62.7],[18.8,60.1],[15.9,56.1],[12.9,55.4],[10.4,59.5],[5.7,58.6],[5.0,62.0],[24.5,71.0],[41.1,67.5],[33.2,66.6],[37.0,63.8],[43.9,66.1],[43.5,68.6],[46.3,68.3],[46.3,66.7],[53.7,68.9],[59.9,68.3],[60.6,69.9],[68.5,68.1],[66.7,71.0],[72.6,72.8],[72.4,66.2],[75.1,67.8],[73.1,71.4],[74.7,72.8],[76.4,71.2],[81.5,71.8],[80.5,73.6],[87.2,75.1],[107.0,77.0]],[[-90.5,69.5],[-87.4,67.2],[-85.5,69.9],[-82.6,69.7],[-81.3,67.6],[-93.2,62.0],[-94.7,58.9],[-92.3,57.1],[-82.3,55.1],[-79.9,51.2],[-78.6,52.6],[-79.8,54.7],[-76.5,56.5],[-78.5,58.8],[-78.1,62.3],[-73.8,62.4],[-69.6,61.1],[-67.6,58.2],[-64.6,60.3],[-55.7,52.1],[-66.4,50.2],[-71.1,46.8],[-65.1,49.2],[-64.5,46.2],[-59.8,45.9],[-65.4,43.5],[-64.4,45.3],[-67.1,45.1],[-70.7,43.0],[-70.0,41.6],[-75.5,39.5],[-75.9,37.2],[-76.3,39.2],[-75.7,35.6],[-81.3,31.4],[-80.4,25.2],[-84.1,30.1],[-96.6,28.3],[-97.9,22.4],[-96.3,19.3],[-92.0,18.7],[-87.1,21.5],[-88.9,15.9],[-83.4,15.3],[-83.8,11.1],[-81.4,8.8],[-76.8,8.6],[-71.8,12.4],[-71.7,9.1],[-69.9,12.2],[-68.2,10.6],[-61.9,10.7],[-57.1,6.0],[-51.3,4.2],[-50.4,-0.1],[-40.0,-2.9],[-34.7,-7.3],[-38.7,-13.1],[-40.9,-21.9],[-47.6,-24.9],[-53.8,-34.4],[-58.4,-33.9],[-56.8,-36.9],[-65.1,-41.1],[-63.5,-42.6],[-67.3,-45.6],[-66.0,-48.1],[-71.0,-53.8],[-74.9,-52.3],[-75.6,-48.7],[-74.1,-46.9],[-75.6,-46.6],[-72.7,-42.4],[-74.3,-43.2],[-70.2,-19.8],[-76.0,-14.6],[-81.2,-6.1],[-79.8,-2.7],[-80.9,-1.1],[-77.1,3.8],[-78.2,8.3],[-80.9,7.2],[-85.7,9.9],[-87.5,13.3],[-103.5,18.3],[-114.8,31.8],[-109.4,23.2],[-112.2,24.7],[-124.4,40.3],[-124.7,48.2],[-122.6,47.1],[-122.8,49.0],[-127.4,50.8],[-134.1,58.1],[-147.1,60.9],[-151.7,59.2],[-150.6,61.3],[-158.4,56.0],[-164.8,54.4],[-157.0,58.9],[-162.0,58.7],[-166.1,61.5],[-160.8,64.8],[-168.1,65.7],[-161.7,66.1],[-166.8,68.4],[-156.6,71.4],[-136.5,68.9],[-128.1,70.5],[-108.9,67.4],[-106.2,68.8],[-96.1,67.3],[-94.2,69.1],[-96.5,70.1],[-95.2,71.9],[-90.5,69.5]],[[-27.1,83.5],[-20.8,82.7],[-31.9,82.2],[-12.2,81.3],[-20.0,80.2],[-17.7,80.1],[-19.7,78.8],[-18.5,77.0],[-21.7,76.6],[-19.4,74.3],[-24.8,72.3],[-21.8,70.7],[-26.4,70.2],[-22.3,70.1],[-39.8,65.5],[-43.4,60.1],[-48.3,60.9],[-51.6,63.6],[-54.0,67.2],[-50.9,69.9],[-54.7,69.6],[-51.4,70.6],[-55.8,71.7],[-54.7,72.6],[-58.6,75.5],[-73.3,78.0],[-65.7,79.4],[-68.0,80.1],[-62.7,81.8],[-27.1,83.5]],[[143.6,-13.8],[153.1,-26.1],[152.9,-31.6],[150.0,-37.4],[146.3,-39.0],[140.6,-38.0],[138.2,-34.4],[136.8,-35.3],[137.8,-32.9],[136.0,-34.9],[131.3,-31.5],[118.0,-35.1],[115.0,-34.2],[114.1,-21.8],[120.9,-19.7],[125.7,-14.2],[129.6,-15.0],[132.4,-11.1],[136.5,-11.9],[135.5,-15.0],[140.2,-17.7],[142.5,-10.7],[143.6,-13.8]],[[134.1,-1.2],[135.5,-3.4],[138.3,-1.7],[144.6,-3.9],[150.7,-10.6],[144.7,-7.6],[142.6,-9.3],[137.6,-8.4],[137.9,-5.4],[133.0,-4.1],[132.0,-2.8],[133.7,-2.2],[130.5,-0.9],[134.1,-1.2]],[[-86.6,73.2],[-72.2,71.6],[-61.9,66.9],[-63.9,65.0],[-68.0,66.3],[-64.7,63.4],[-68.8,63.7],[-66.2,61.9],[-77.7,64.2],[-74.0,65.5],[-72.9,67.7],[-89.9,71.2],[-89.4,73.1],[-86.6,73.2]],[[-68.5,83.1],[-61.9,82.6],[-76.9,79.3],[-75.4,78.5],[-80.6,76.2],[-89.5,76.5],[-85.0,77.5],[-88.0,78.4],[-85.1,79.3],[-86.9,80.3],[-81.8,80.5],[-91.6,81.9],[-68.5,83.1]],[[125.2,1.4],[120.2,0.2],[120.9,-1.4],[123.3,-0.6],[121.5,-1.9],[123.2,-5.3],[121.0,-2.6],[119.4,-5.4],[120.0,0.6],[125.2,1.4]],[[-114.2,73.1],[-108.2,71.7],[-108.4,73.1],[-106.5,73.1],[-101.1,69.6],[-113.3,68.5],[-117.3,70.0],[-112.4,70.4],[-119.4,71.6],[-114.2,73.1]],[[117.9,1.8],[119.0,0.9],[116.1,-4.0],[110.2,-2.9],[109.1,-0.5],[109.7,2.0],[116.7,6.9],[119.2,5.4],[117.9,1.8]],[[141.0,37.1],[140.3,35.1],[135.8,33.5],[131.0,33.9],[130.2,31.4],[129.4,33.3],[135.7,35.5],[141.4,41.4],[141.0,37.1]],[[-3.0,58.6],[-3.1,56.0],[1.4,51.3],[-5.2,50.0],[-2.9,54.0],[-6.2,56.8],[-3.0,58.6]],[[-175.0,66.6],[-169.9,66.0],[-173.0,64.3],[-178.7,66.1],[-180,65.0],[-180,69.0],[-175.0,66.6]],[[57.5,70.7],[51.5,72.0],[55.6,75.1],[68.9,76.5],[58.5,74.3],[55.4,72.4],[57.5,70.7]],[[173.0,-40.9],[174.2,-41.3],[173.1,-43.9],[169.3,-46.6],[166.7,-46.2],[173.0,-40.9]],[[50.1,-13.6],[47.1,-24.9],[44.0,-25.0],[44.4,-16.2],[49.2,-12.0],[50.1,-13.6]],[[-79.7,22.8],[-74.2,20.3],[-77.8,19.9],[-81.8,22.6],[-85.0,21.9],[-79.7,22.8]],[[174.6,-36.2],[178.5,-37.7],[175.2,-41.7],[172.6,-34.5],[174.6,-36.2]],[[105.8,-5.9],[102.6,-4.2],[95.3,5.5],[103.8,0.1],[105.8,-5.9]],[[-120.5,71.4],[-125.9,71.9],[-124.9,74.3],[-115.5,73.5],[-120.5,71.4]],[[-94.7,77.1],[-79.8,74.9],[-89.8,74.5],[-97.1,76.8],[-94.7,77.1]],[[18.3,79.7],[21.5,79.0],[15.9,76.8],[10.4,79.7],[18.3,79.7]]];
+
 
 // Traducciones embebidas
 const translations = {
@@ -58,6 +60,8 @@ const translations = {
     sun_direction: "Direction",
     shadow_1_8m: "Shadow (1.80 m)",
     sun_globe_hint: "Drag to rotate · double-click to centre",
+    now: "Now",
+    daylight_slider: "Time of day",
     azimuth_label: "Azimuth",
     elevation: "Elevation",
     elevation_azimuth: "Elevation / Azimuth",
@@ -286,6 +290,8 @@ const translations = {
     sun_direction: "Dirección",
     shadow_1_8m: "Sombra (1,80 m)",
     sun_globe_hint: "Arrastra para girar · doble clic para centrar",
+    now: "Ahora",
+    daylight_slider: "Hora del día",
     azimuth_label: "Acimut",
     elevation: "Elevación",
     elevation_azimuth: "Elevación / Acimut",
@@ -514,6 +520,8 @@ const translations = {
     sun_direction: "Direcció",
     shadow_1_8m: "Ombra (1,80 m)",
     sun_globe_hint: "Arrossega per girar · doble clic per centrar",
+    now: "Ara",
+    daylight_slider: "Hora del dia",
     azimuth_label: "Azimut",
     elevation: "Elevació",
     elevation_azimuth: "Elevació / Azimut",
@@ -830,6 +838,7 @@ class MeteocatCard extends HTMLElement {
     this._globeCenter = null;
     this._globeAttrs = null;
     this._globeId = Math.random().toString(36).slice(2, 8);
+    this._globeFrame = null;
     this._dailyForecasts = [];
     this._hourlyForecasts = [];
     this._dailyForecastsCache = { data: [], timestamp: 0 };
@@ -1777,21 +1786,63 @@ class MeteocatCard extends HTMLElement {
     return `${this._formatNumber(metres, 1)} m`;
   }
 
+  _heroNowMinute(daylight) {
+    const now = new Date();
+    const start = daylight ? daylight.startMs : new Date(now).setHours(0, 0, 0, 0);
+    return Math.max(0, Math.min(1439, Math.round((Date.now() - start) / 60000)));
+  }
+
+  _heroTimeLabel(minute, daylight) {
+    const start = daylight ? daylight.startMs : new Date().setHours(0, 0, 0, 0);
+    const moment = new Date(start);
+    moment.setMinutes(minute);
+    return this._formatAstronomyMoment(moment).time;
+  }
+
+  _heroPoint(minute) {
+    const samples = this._heroSamples;
+    if (!Array.isArray(samples) || !samples.length) return null;
+    const clamped = Math.max(0, Math.min(1439, minute));
+    let index = 0;
+    while (index < samples.length - 1 && samples[index + 1][0] <= clamped) index += 1;
+    const current = samples[index];
+    const next = samples[Math.min(index + 1, samples.length - 1)];
+    const span = next[0] - current[0];
+    const t = span > 0 ? (clamped - current[0]) / span : 0;
+    const lerp = (a, b) => a + (b - a) * t;
+    const lerpAngle = (a, b) => {
+      let delta = b - a;
+      if (delta > 180) delta -= 360;
+      if (delta < -180) delta += 360;
+      return (a + delta * t + 360) % 360;
+    };
+    return {
+      elevation: lerp(current[1], next[1]),
+      azimuth: lerpAngle(current[2], next[2]),
+      subsolarLatitude: lerp(current[3], next[3]),
+      subsolarLongitude: lerpAngle(current[4], next[4]),
+    };
+  }
+
   _renderSunHero(sun, sunToday) {
     const attrs = sun?.attributes || {};
     const daylight = this._resolveDaylight(sunToday);
-    const nowMs = Date.now();
-    const elevation = Number(attrs.elevation);
-    const azimuth = Number(attrs.azimuth);
+    this._heroSamples = Array.isArray(attrs.today_positions) ? attrs.today_positions : null;
+    const nowMinute = this._heroNowMinute(daylight);
+    const selectedMinute = this._sliderMinute != null ? this._sliderMinute : nowMinute;
+    const point = this._heroPoint(selectedMinute);
+    const elevation = point ? point.elevation : Number(attrs.elevation);
+    const azimuth = point ? point.azimuth : Number(attrs.azimuth);
     const hasPosition = Number.isFinite(elevation) && Number.isFinite(azimuth);
     const phase = this._sunPhase(elevation);
     const phaseLabel = getTranslation(this._hass, phase.label);
-    const timeLabel = this._formatAstronomyMoment(nowMs).time;
+    const timeLabel = this._heroTimeLabel(selectedMinute, daylight);
     const altitudeLabel = hasPosition ? `${this._formatNumber(elevation, 1)}°` : "-";
     const directionLabel = hasPosition
       ? `${this._convertDegreesToCardinal(azimuth)} ${this._formatNumber(azimuth, 0)}°`
       : "-";
     const shadowLabel = hasPosition ? this._formatShadow(elevation) : "-";
+    const showReset = this._sliderMinute != null;
 
     const rangeText = (from, to) => {
       const startTime = from ? this._formatAstronomyMoment(from).time : null;
@@ -1832,14 +1883,20 @@ class MeteocatCard extends HTMLElement {
       });
     }
 
-    const showNow = Boolean(daylight && nowMs >= daylight.startMs && nowMs < daylight.endMs);
-    const nowPct = this._daylightPct(daylight, nowMs);
+    const selectedMoment = new Date(daylight ? daylight.startMs : new Date().setHours(0, 0, 0, 0));
+    selectedMoment.setMinutes(selectedMinute);
+    const sliderPct = this._daylightPct(daylight, selectedMoment.getTime());
     const isNightHero = phase.className === "is-night"
       || phase.className === "is-twilight"
       || phase.className === "is-blue";
 
+    const subsolarLatitude = point ? point.subsolarLatitude : Number(attrs.subsolar_latitude);
+    const subsolarLongitude = point ? point.subsolarLongitude : Number(attrs.subsolar_longitude);
     this._globeAttrs = attrs;
     this._astronomyWindow = daylight;
+    this._globePreview = showReset
+      ? { subsolar_latitude: subsolarLatitude, subsolar_longitude: subsolarLongitude }
+      : null;
     if (
       !this._globeCenter
       && Number.isFinite(Number(attrs.latitude))
@@ -1848,27 +1905,35 @@ class MeteocatCard extends HTMLElement {
       this._globeCenter = { lat: Number(attrs.latitude), lon: Number(attrs.longitude) };
     }
 
+    const globeAttrs = {
+      ...attrs,
+      subsolar_latitude: subsolarLatitude,
+      subsolar_longitude: subsolarLongitude,
+    };
+
     return `
-      <section class="astronomy-hero ${isNightHero ? "astronomy-hero--night" : "astronomy-hero--day"}">
+      <section class="astronomy-hero ${isNightHero ? "astronomy-hero--night" : "astronomy-hero--day"}" data-role="sun-hero">
         <div class="astronomy-globe-wrap" data-role="sun-globe" role="img" aria-label="${getTranslation(this._hass, "sun_title")}">
-          ${this._buildSunGlobe(attrs)}
+          ${this._buildSunGlobe(globeAttrs)}
           <div class="astronomy-globe-hint">${getTranslation(this._hass, "sun_globe_hint")}</div>
         </div>
         <div class="astronomy-hero-info">
           <div class="astronomy-hero-clock-row">
             <span class="astronomy-hero-clock" data-role="astronomy-clock">${timeLabel}</span>
-            <span class="astronomy-phase ${phase.className}"><i></i>${phaseLabel}</span>
+            <span class="astronomy-phase ${phase.className}" data-role="hero-phase"><i></i><span data-role="hero-phase-label">${phaseLabel}</span></span>
+            <button type="button" class="astronomy-now-btn" data-role="astronomy-reset" ${showReset ? "" : "hidden"}>${getTranslation(this._hass, "now")}</button>
           </div>
           <div class="astronomy-hero-vals">
-            <div><div class="astronomy-hero-k">${getTranslation(this._hass, "sun_altitude")}</div><div class="astronomy-hero-v">${altitudeLabel}</div></div>
-            <div><div class="astronomy-hero-k">${getTranslation(this._hass, "sun_direction")}</div><div class="astronomy-hero-v">${directionLabel}</div></div>
-            <div><div class="astronomy-hero-k">${getTranslation(this._hass, "shadow_1_8m")}</div><div class="astronomy-hero-v">${shadowLabel}</div></div>
+            <div><div class="astronomy-hero-k">${getTranslation(this._hass, "sun_altitude")}</div><div class="astronomy-hero-v" data-role="hero-altitude">${altitudeLabel}</div></div>
+            <div><div class="astronomy-hero-k">${getTranslation(this._hass, "sun_direction")}</div><div class="astronomy-hero-v" data-role="hero-direction">${directionLabel}</div></div>
+            <div><div class="astronomy-hero-k">${getTranslation(this._hass, "shadow_1_8m")}</div><div class="astronomy-hero-v" data-role="hero-shadow">${shadowLabel}</div></div>
           </div>
           ${daylight ? `
-            <div class="astronomy-slider" aria-hidden="true">
+            <div class="astronomy-slider">
               <div class="astronomy-slider-track" style="background:${gradient}"></div>
               ${marks.map((mark) => `<span class="astronomy-slider-mark" style="left:${mark.pct.toFixed(2)}%" title="${getTranslation(this._hass, mark.label)}"></span>`).join("")}
-              ${showNow ? `<span class="astronomy-slider-now" data-role="astronomy-now" style="left:${nowPct.toFixed(2)}%"></span>` : ""}
+              <span class="astronomy-slider-now" data-role="astronomy-now" style="left:${sliderPct.toFixed(2)}%"></span>
+              <input class="astronomy-slider-input" data-role="astronomy-input" type="range" min="0" max="1439" step="1" value="${selectedMinute}" ${this._heroSamples ? "" : "disabled"} aria-label="${getTranslation(this._hass, "daylight_slider")}" aria-valuetext="${timeLabel}" />
             </div>
             <div class="astronomy-slider-marks">
               ${marks.map((mark) => `<span style="left:${mark.pct.toFixed(2)}%">${mark.time}</span>`).join("")}
@@ -1909,6 +1974,31 @@ class MeteocatCard extends HTMLElement {
         return `${index ? "L" : "M"}${screen.x.toFixed(1)} ${screen.y.toFixed(1)}`;
       })
       .join(" ");
+
+    const clipRing = (ring) => {
+      const visible = [];
+      for (let i = 0; i < ring.length; i += 1) {
+        const previous = ring[(i - 1 + ring.length) % ring.length];
+        const current = ring[i];
+        const previousIn = previous.z >= 0;
+        const currentIn = current.z >= 0;
+        if (currentIn !== previousIn) {
+          const t = previous.z / (previous.z - current.z);
+          visible.push({
+            x: previous.x + t * (current.x - previous.x),
+            y: previous.y + t * (current.y - previous.y),
+            z: 0,
+          });
+        }
+        if (currentIn) visible.push(current);
+      }
+      return visible;
+    };
+
+    const landPaths = WORLD_LAND.map((ring) => {
+      const points = clipRing(ring.map(([lon, lat]) => toVector(lat, lon)));
+      return points.length > 2 ? `<path d="${pathOf(points)}" />` : "";
+    }).join("");
 
     const graticule = [];
     for (let lon = -180; lon < 180; lon += 30) {
@@ -2046,7 +2136,10 @@ class MeteocatCard extends HTMLElement {
         </defs>
         <circle cx="${cx}" cy="${cy}" r="${radius}" fill="url(#mc-globe-ocean-${id})" />
         <g clip-path="url(#mc-globe-clip-${id})">
-          <g fill="none" stroke="rgba(220, 245, 255, 0.16)" stroke-width="0.8">
+          <g fill="rgba(111, 191, 154, 0.78)" stroke="rgba(214, 255, 236, 0.22)" stroke-width="0.5">
+            ${landPaths}
+          </g>
+          <g fill="none" stroke="rgba(220, 245, 255, 0.14)" stroke-width="0.8">
             ${graticule.map((run) => `<path d="${pathOf(run)}" />`).join("")}
           </g>
           ${nightPath ? `<path d="${nightPath}" fill="rgba(2, 8, 20, 0.86)" filter="url(#mc-globe-blur-${id})" />` : ""}
@@ -2063,10 +2156,19 @@ class MeteocatCard extends HTMLElement {
   _refreshSunGlobe() {
     const host = this.shadowRoot?.querySelector?.('[data-role="sun-globe"]');
     if (!host) return;
+    const attrs = { ...(this._globeAttrs || {}), ...(this._globePreview || {}) };
     host.innerHTML = `
-      ${this._buildSunGlobe(this._globeAttrs || {})}
+      ${this._buildSunGlobe(attrs)}
       <div class="astronomy-globe-hint">${getTranslation(this._hass, "sun_globe_hint")}</div>
     `;
+  }
+
+  _scheduleSunGlobeRefresh() {
+    if (this._globeFrame) return;
+    this._globeFrame = requestAnimationFrame(() => {
+      this._globeFrame = null;
+      this._refreshSunGlobe();
+    });
   }
 
   _bindSunGlobe() {
@@ -2075,14 +2177,6 @@ class MeteocatCard extends HTMLElement {
     let dragging = false;
     let lastX = 0;
     let lastY = 0;
-    let frame = null;
-    const schedule = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = null;
-        this._refreshSunGlobe();
-      });
-    };
     host.addEventListener("pointerdown", (event) => {
       dragging = true;
       lastX = event.clientX;
@@ -2104,7 +2198,7 @@ class MeteocatCard extends HTMLElement {
       center.lon = (((center.lon - dx * 0.5 + 180) % 360) + 360) % 360 - 180;
       center.lat = Math.max(-75, Math.min(75, center.lat + dy * 0.5));
       this._globeCenter = center;
-      schedule();
+      this._scheduleSunGlobeRefresh();
     });
     const endDrag = (event) => {
       if (!dragging) return;
@@ -2127,16 +2221,86 @@ class MeteocatCard extends HTMLElement {
         this._refreshSunGlobe();
       }
     });
+
+    const input = this.shadowRoot?.querySelector?.('[data-role="astronomy-input"]');
+    if (input && !input.disabled) {
+      input.addEventListener("input", (event) => {
+        this._applyHeroMinute(Number(event.target.value), true);
+      });
+    }
+    const reset = this.shadowRoot?.querySelector?.('[data-role="astronomy-reset"]');
+    if (reset) {
+      reset.addEventListener("click", () => this._resetHeroToNow());
+    }
+  }
+
+  _applyHeroMinute(minute, fromUser) {
+    const point = this._heroPoint(minute);
+    if (!point) return;
+    const nowMinute = this._heroNowMinute(this._astronomyWindow);
+    const atNow = Math.abs(minute - nowMinute) < 1;
+    this._sliderMinute = fromUser && !atNow ? minute : null;
+
+    const setText = (role, text) => {
+      const element = this.shadowRoot?.querySelector?.(`[data-role="${role}"]`);
+      if (element) element.textContent = text;
+    };
+
+    setText("astronomy-clock", this._heroTimeLabel(minute, this._astronomyWindow));
+    const phase = this._sunPhase(point.elevation);
+    const pill = this.shadowRoot?.querySelector?.('[data-role="hero-phase"]');
+    if (pill) pill.className = `astronomy-phase ${phase.className}`;
+    setText("hero-phase-label", getTranslation(this._hass, phase.label));
+    setText("hero-altitude", `${this._formatNumber(point.elevation, 1)}°`);
+    setText("hero-direction", `${this._convertDegreesToCardinal(point.azimuth)} ${this._formatNumber(point.azimuth, 0)}°`);
+    setText("hero-shadow", this._formatShadow(point.elevation));
+
+    const moment = new Date(this._astronomyWindow ? this._astronomyWindow.startMs : new Date().setHours(0, 0, 0, 0));
+    moment.setMinutes(minute);
+    const marker = this.shadowRoot?.querySelector?.('[data-role="astronomy-now"]');
+    if (marker && this._astronomyWindow) {
+      marker.style.left = `${this._daylightPct(this._astronomyWindow, moment.getTime()).toFixed(2)}%`;
+    }
+    const input = this.shadowRoot?.querySelector?.('[data-role="astronomy-input"]');
+    if (input) {
+      input.value = String(minute);
+      input.setAttribute("aria-valuetext", this._heroTimeLabel(minute, this._astronomyWindow));
+    }
+    const reset = this.shadowRoot?.querySelector?.('[data-role="astronomy-reset"]');
+    if (reset) reset.hidden = this._sliderMinute == null;
+
+    const hero = this.shadowRoot?.querySelector?.('[data-role="sun-hero"]');
+    if (hero) {
+      const isNight = ["is-night", "is-twilight", "is-blue"].includes(phase.className);
+      hero.classList.toggle("astronomy-hero--day", !isNight);
+    }
+
+    this._globePreview = this._sliderMinute == null
+      ? null
+      : { subsolar_latitude: point.subsolarLatitude, subsolar_longitude: point.subsolarLongitude };
+    this._scheduleSunGlobeRefresh();
+  }
+
+  _resetHeroToNow() {
+    this._sliderMinute = null;
+    this._globePreview = null;
+    this._applyHeroMinute(this._heroNowMinute(this._astronomyWindow), false);
   }
 
   _updateAstronomyClock() {
     if (this._currentForecast !== "astronomy") return;
+    if (this._sliderMinute != null) return;
     const nowMs = Date.now();
     const clock = this.shadowRoot?.querySelector?.('[data-role="astronomy-clock"]');
     if (clock) clock.textContent = this._formatAstronomyMoment(nowMs).time;
     const marker = this.shadowRoot?.querySelector?.('[data-role="astronomy-now"]');
     if (marker && this._astronomyWindow) {
       marker.style.left = `${this._daylightPct(this._astronomyWindow, nowMs).toFixed(2)}%`;
+    }
+    const input = this.shadowRoot?.querySelector?.('[data-role="astronomy-input"]');
+    if (input && this._astronomyWindow) {
+      input.value = String(this._heroNowMinute(this._astronomyWindow));
+      input.setAttribute("aria-valuetext", this._formatAstronomyMoment(nowMs).time);
     }
   }
 
@@ -2145,7 +2309,11 @@ class MeteocatCard extends HTMLElement {
       clearInterval(this._astronomyTimer);
       this._astronomyTimer = null;
     }
-    if (this._currentForecast !== "astronomy" || !this._config.option_show_astronomy) return;
+    if (this._currentForecast !== "astronomy" || !this._config.option_show_astronomy) {
+      this._sliderMinute = null;
+      this._globePreview = null;
+      return;
+    }
     this._astronomyTimer = setInterval(() => this._updateAstronomyClock(), 30000);
   }
 
@@ -2188,6 +2356,15 @@ class MeteocatCard extends HTMLElement {
     const moonPhaseIcon = this._getMoonIcon(moonPhase?.state);
     const nextFull = this._formatAstronomyDate(moonAttrs.next_full_moon);
     const nextNew = this._formatAstronomyDate(moonAttrs.next_new_moon);
+    const currentElevation = sun?.attributes?.elevation;
+    const currentAzimuth = sun?.attributes?.azimuth;
+    const sunPositionFact = currentElevation != null
+      ? this._renderAstronomyFact(
+        getTranslation(this._hass, "elevation_azimuth"),
+        `${this._formatNumber(currentElevation, 0)}° / ${this._formatNumber(currentAzimuth, 0)}°`,
+        "mdi:compass-outline"
+      )
+      : "";
 
     const sunStateLabel = getTranslation(
       this._hass,
@@ -2233,6 +2410,7 @@ class MeteocatCard extends HTMLElement {
               ${this._renderAstronomyFact(getTranslation(this._hass, "daylight_duration"), sunDuration, "mdi:white-balance-sunny")}
               ${this._renderAstronomyFact(getTranslation(this._hass, "next_sunrise"), nextRiseParts.time, "mdi:weather-sunset-up")}
               ${this._renderAstronomyFact(getTranslation(this._hass, "solar_noon"), this._formatAstronomyMoment(sunNoon).time, "mdi:sun-clock-outline")}
+              ${sunPositionFact}
             </div>
           </section>
           <section class="astronomy-card astronomy-card--night">
@@ -2946,39 +3124,45 @@ class MeteocatCard extends HTMLElement {
             .astronomy-fact strong { display: inline-flex; align-items: center; font-size: 1em; font-weight: 500; line-height: 1.2; color: var(--primary-text-color); text-align: right; font-variant-numeric: tabular-nums; }
             .astronomy-card--night .astronomy-fact strong { color: #f5fbff; }
             .astronomy-unavailable { color: var(--secondary-text-color); padding: 8px; font-family: sans-serif; }
-            .astronomy-hero { display: grid; grid-template-columns: minmax(170px, 230px) minmax(0, 1fr); gap: 14px; align-items: center; margin-bottom: 12px; padding: 12px 14px; border: 1px solid rgba(140, 200, 230, 0.28); border-radius: 12px; color: #e8f4ff; background: linear-gradient(140deg, #0b4a63 0%, #073a52 55%, #04212f 100%); font-family: sans-serif; overflow: hidden; }
+            .astronomy-hero { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 12px; padding: 12px 14px; border: 1px solid rgba(140, 200, 230, 0.28); border-radius: 12px; color: #e8f4ff; background: linear-gradient(140deg, #0b4a63 0%, #073a52 55%, #04212f 100%); font-family: sans-serif; overflow: hidden; }
             .astronomy-hero--day { background: radial-gradient(120% 160% at 10% 6%, rgba(255, 190, 92, 0.26), transparent 55%), linear-gradient(140deg, #0b4a63 0%, #073a52 60%, #04212f 100%); }
-            .astronomy-globe-wrap { position: relative; width: 100%; max-width: 230px; margin: 0 auto; cursor: grab; touch-action: none; }
+            .astronomy-globe-wrap { position: relative; flex: 1 1 170px; min-width: 150px; max-width: 230px; margin: 0 auto; cursor: grab; touch-action: none; }
             .astronomy-globe-wrap::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; background: radial-gradient(circle, rgba(92, 186, 235, 0.28), transparent 66%); filter: blur(10px); pointer-events: none; }
             .astronomy-globe-wrap.is-dragging { cursor: grabbing; }
             .astronomy-globe { position: relative; display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.32)); }
             .astronomy-globe-hint { margin-top: 4px; text-align: center; font-size: 0.68em; line-height: 1.35; color: rgba(232, 244, 255, 0.6); }
-            .astronomy-hero-info { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
-            .astronomy-hero-clock-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; }
+            .astronomy-hero-info { display: flex; flex-direction: column; flex: 1 1 300px; min-width: 290px; gap: 9px; }
+            .astronomy-hero-clock-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
             .astronomy-hero-clock { font-size: clamp(2rem, 5.2vw, 2.9rem); font-weight: 300; line-height: 1; letter-spacing: -0.02em; color: #f5fbff; font-variant-numeric: tabular-nums; }
+            .astronomy-now-btn { margin-left: auto; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(232, 244, 255, 0.35); background: rgba(255, 255, 255, 0.08); color: #e8f4ff; font: 600 0.72em/1.1 sans-serif; cursor: pointer; }
+            .astronomy-now-btn:hover { background: rgba(255, 255, 255, 0.16); }
+            .astronomy-now-btn[hidden] { display: none; }
             .astronomy-phase { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8em; font-weight: 500; color: rgba(232, 244, 255, 0.75); }
             .astronomy-phase i { width: 8px; height: 8px; border-radius: 50%; background: #ffd166; flex: 0 0 auto; }
             .astronomy-phase.is-golden i { background: #f8b03f; }
             .astronomy-phase.is-blue i { background: #5b82dd; }
             .astronomy-phase.is-twilight i { background: #8a78d8; }
             .astronomy-phase.is-night i { background: #68c2e3; }
-            .astronomy-hero-vals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-            .astronomy-hero-k { font-size: 0.64em; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(232, 244, 255, 0.62); white-space: nowrap; }
+            .astronomy-hero-vals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: start; }
+            .astronomy-hero-k { font-size: 0.62em; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(232, 244, 255, 0.62); line-height: 1.15; overflow-wrap: anywhere; }
             .astronomy-hero-v { font-size: 0.98em; font-weight: 500; color: #f5fbff; font-variant-numeric: tabular-nums; }
-            .astronomy-slider { position: relative; height: 20px; margin-top: 2px; }
-            .astronomy-slider-track { position: absolute; left: 0; right: 0; top: 7px; height: 6px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.16); }
-            .astronomy-slider-mark { position: absolute; top: 15px; width: 1px; height: 4px; background: #cfe9f8; opacity: 0.55; }
-            .astronomy-slider-now { position: absolute; top: 3px; width: 2px; height: 14px; margin-left: -1px; border-radius: 1px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), 0 0 6px rgba(255, 255, 255, 0.55); pointer-events: none; }
+            .astronomy-slider { position: relative; height: 22px; margin-top: 2px; }
+            .astronomy-slider-track { position: absolute; left: 0; right: 0; top: 8px; height: 6px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.16); }
+            .astronomy-slider-mark { position: absolute; top: 16px; width: 1px; height: 4px; background: #cfe9f8; opacity: 0.55; }
+            .astronomy-slider-now { position: absolute; top: 5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #fff; border: 3px solid rgba(255, 224, 138, 0.95); box-sizing: border-box; box-shadow: 0 0 10px rgba(255, 209, 102, 0.75); pointer-events: none; }
+            .astronomy-slider-input { position: absolute; left: 0; right: 0; top: -4px; width: 100%; height: 24px; margin: 0; padding: 0; opacity: 0; cursor: pointer; -webkit-appearance: none; appearance: none; background: transparent; z-index: 2; }
+            .astronomy-slider-input:disabled { cursor: default; }
+            .astronomy-slider-input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; }
+            .astronomy-slider-input::-moz-range-thumb { width: 24px; height: 24px; border: 0; background: transparent; }
             .astronomy-slider-marks { position: relative; height: 13px; font-size: 0.64em; color: rgba(232, 244, 255, 0.62); font-variant-numeric: tabular-nums; }
             .astronomy-slider-marks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
-            .astronomy-hero-bands { display: flex; flex-wrap: wrap; gap: 3px 14px; font-size: 0.74em; color: rgba(232, 244, 255, 0.68); }
-            .astronomy-band { display: inline-flex; align-items: center; gap: 6px; }
+            .astronomy-hero-bands { display: flex; flex-direction: column; gap: 2px; font-size: 0.74em; color: rgba(232, 244, 255, 0.68); }
+            .astronomy-band { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
             .astronomy-band::before { content: ""; width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; }
             .astronomy-band--golden::before { background: #f2a33c; }
             .astronomy-band--blue::before { background: #2f6f9f; }
             .astronomy-band strong { color: #e8f4ff; font-weight: 500; font-variant-numeric: tabular-nums; }
             @media (max-width: 620px) {
-              .astronomy-hero { grid-template-columns: minmax(0, 1fr); }
               .astronomy-globe-wrap { max-width: 190px; }
             }
             .toggle-btn { padding: 4px 8px; border: 1px solid var(--divider-color); background: none; cursor: pointer; border-radius: 4px; font-family: sans-serif; }
