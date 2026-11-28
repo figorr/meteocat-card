@@ -2396,7 +2396,7 @@ class MeteocatCard extends HTMLElement {
             .current-temp.more-info-action, .current-feels.more-info-action { padding: 0 6px; margin-left: -6px; margin-right: -6px; }
             .more-info-action:hover, .more-info-action:focus-visible { background: var(--secondary-background-color, rgba(127, 127, 127, 0.15)); }
             .more-info-action:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
-            .forecast-toggle { display: flex; gap: 8px; padding: 8px 20px; }
+            .forecast-toggle { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 20px; }
             .astronomy-section { padding: 8px 20px; }
             .astronomy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
             .astronomy-card { border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.25)); border-radius: 8px; padding: 10px 12px; background: var(--secondary-background-color, rgba(127, 127, 127, 0.08)); }
