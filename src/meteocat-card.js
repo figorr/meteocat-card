@@ -1928,6 +1928,10 @@ class MeteocatCard extends HTMLElement {
             <span class="astronomy-phase ${phase.className}" data-role="hero-phase"><i></i><span data-role="hero-phase-label">${phaseLabel}</span></span>
             <button type="button" class="astronomy-now-btn" data-role="astronomy-reset" ${showReset ? "" : "hidden"}>${getTranslation(this._hass, "now")}</button>
           </div>
+          <div class="astronomy-hero-bands">
+            ${golden ? `<button type="button" class="astronomy-band astronomy-band--golden" data-role="band-golden" title="${getTranslation(this._hass, "golden_hour")}">${getTranslation(this._hass, "golden_hour")} <strong>${golden}</strong></button>` : ""}
+            ${blue ? `<button type="button" class="astronomy-band astronomy-band--blue" data-role="band-blue" title="${getTranslation(this._hass, "blue_hour")}">${getTranslation(this._hass, "blue_hour")} <strong>${blue}</strong></button>` : ""}
+          </div>
         </div>
         <div class="astronomy-hero-body">
           <div class="astronomy-hero-vals">
@@ -1946,10 +1950,6 @@ class MeteocatCard extends HTMLElement {
               ${marks.map((mark) => `<span style="left:${mark.pct.toFixed(2)}%">${mark.time}</span>`).join("")}
             </div>
           ` : ""}
-          <div class="astronomy-hero-bands">
-            ${golden ? `<button type="button" class="astronomy-band astronomy-band--golden" data-role="band-golden" title="${getTranslation(this._hass, "golden_hour")}">${getTranslation(this._hass, "golden_hour")} <strong>${golden}</strong></button>` : ""}
-            ${blue ? `<button type="button" class="astronomy-band astronomy-band--blue" data-role="band-blue" title="${getTranslation(this._hass, "blue_hour")}">${getTranslation(this._hass, "blue_hour")} <strong>${blue}</strong></button>` : ""}
-          </div>
         </div>
       </section>
       </div>
@@ -3152,22 +3152,26 @@ class MeteocatCard extends HTMLElement {
             .astronomy-card--night .astronomy-fact strong { color: #f5fbff; }
             .astronomy-unavailable { color: var(--secondary-text-color); padding: 8px; font-family: sans-serif; }
             .astronomy-hero-shell { container-type: inline-size; margin-bottom: 12px; }
-            .astronomy-hero { display: grid; grid-template-columns: clamp(140px, 42%, 210px) minmax(0, 1fr); grid-template-areas: "globe head" "body body"; gap: 10px 14px; align-items: center; margin-bottom: 0; padding: 12px 14px; border: 1px solid rgba(140, 200, 230, 0.28); border-radius: 12px; color: #e8f4ff; background: linear-gradient(140deg, #0b4a63 0%, #073a52 55%, #04212f 100%); font-family: sans-serif; overflow: hidden; }
+            .astronomy-hero { --globe-size: clamp(140px, 42cqw, 210px); display: grid; grid-template-columns: var(--globe-size) minmax(0, 1fr); grid-template-areas: "globe head" "body body"; gap: 10px 14px; align-items: center; margin-bottom: 0; padding: 12px 14px; border: 1px solid rgba(140, 200, 230, 0.28); border-radius: 12px; color: #e8f4ff; background: linear-gradient(140deg, #0b4a63 0%, #073a52 55%, #04212f 100%); font-family: sans-serif; overflow: hidden; }
             @container (min-width: 560px) {
               .astronomy-hero { grid-template-areas: "globe head" "globe body"; align-items: start; }
+            }
+            @container (max-width: 440px) {
+              .astronomy-hero-head { padding-left: 12%; }
+              .astronomy-hero-bands { font-size: 0.68em; }
             }
             @container (max-width: 320px) {
               .astronomy-hero-clock { font-size: 1.85rem; }
               .astronomy-hero-head { padding-left: 4%; }
             }
             .astronomy-hero--day { background: radial-gradient(120% 160% at 10% 6%, rgba(255, 190, 92, 0.26), transparent 55%), linear-gradient(140deg, #0b4a63 0%, #073a52 60%, #04212f 100%); }
-            .astronomy-globe-wrap { grid-area: globe; align-self: center; position: relative; width: 100%; max-width: 210px; margin: 0; cursor: grab; touch-action: none; }
+            .astronomy-globe-wrap { grid-area: globe; align-self: center; position: relative; width: var(--globe-size); max-width: 210px; margin: 0; cursor: grab; touch-action: none; }
             .astronomy-globe-wrap::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; background: radial-gradient(circle, rgba(92, 186, 235, 0.28), transparent 66%); filter: blur(10px); pointer-events: none; }
             .astronomy-globe-wrap.is-dragging { cursor: grabbing; }
             .astronomy-globe { position: relative; display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.32)); }
             .astronomy-globe-hint { margin-top: 4px; text-align: center; font-size: 0.68em; line-height: 1.35; color: rgba(232, 244, 255, 0.6); }
             .astronomy-hero-body { grid-area: body; align-self: stretch; display: flex; flex-direction: column; gap: 9px; }
-            .astronomy-hero-head { grid-area: head; align-self: start; display: flex; flex-direction: column; align-items: center; min-width: 0; gap: 6px; padding-left: 12%; box-sizing: border-box; text-align: center; }
+            .astronomy-hero-head { grid-area: head; align-self: start; display: flex; flex-direction: column; align-items: center; min-width: 0; gap: 6px; padding-top: calc(var(--globe-size) * 0.07); padding-left: 20%; box-sizing: border-box; text-align: center; }
             .astronomy-hero-phase-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
             .astronomy-hero-clock { font-size: clamp(2.2rem, 6.2vw, 3.4rem); font-weight: 300; line-height: 1; letter-spacing: -0.02em; color: #f5fbff; font-variant-numeric: tabular-nums; }
             .astronomy-now-btn { margin-left: 0; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(232, 244, 255, 0.35); background: rgba(255, 255, 255, 0.08); color: #e8f4ff; font: 600 0.72em/1.1 sans-serif; cursor: pointer; }
@@ -3193,14 +3197,14 @@ class MeteocatCard extends HTMLElement {
             .astronomy-slider-input::-moz-range-thumb { width: 24px; height: 24px; border: 0; background: transparent; }
             .astronomy-slider-marks { position: relative; height: 13px; font-size: 0.64em; color: rgba(232, 244, 255, 0.62); font-variant-numeric: tabular-nums; }
             .astronomy-slider-marks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
-            .astronomy-hero-bands { display: flex; flex-direction: column; gap: 2px; font-size: 0.74em; color: rgba(232, 244, 255, 0.68); }
-            .astronomy-band { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+            .astronomy-hero-bands { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 2px; font-size: 0.72em; color: rgba(232, 244, 255, 0.68); }
+            .astronomy-band { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 6px; white-space: normal; border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; }
             .astronomy-band:hover strong { text-decoration: underline; }
             .astronomy-band:focus-visible { outline: 2px solid rgba(255, 224, 138, 0.75); outline-offset: 2px; border-radius: 4px; }
             .astronomy-band::before { content: ""; width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; }
             .astronomy-band--golden::before { background: #f2a33c; }
             .astronomy-band--blue::before { background: #2f6f9f; }
-            .astronomy-band strong { color: #e8f4ff; font-weight: 500; font-variant-numeric: tabular-nums; text-decoration: underline; text-decoration-color: rgba(232, 244, 255, 0.28); text-underline-offset: 2px; }
+            .astronomy-band strong { color: #e8f4ff; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: underline; text-decoration-color: rgba(232, 244, 255, 0.28); text-underline-offset: 2px; }
             .astronomy-band:hover strong { text-decoration-color: rgba(255, 224, 138, 0.9); }
             .toggle-btn { padding: 4px 8px; border: 1px solid var(--divider-color); background: none; cursor: pointer; border-radius: 4px; font-family: sans-serif; }
             .toggle-btn.active { background-color: var(--primary-color); color: white; }
