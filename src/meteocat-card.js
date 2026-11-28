@@ -848,6 +848,8 @@ class MeteocatCard extends HTMLElement {
     this._astronomyTimer = null;
     this._astronomyWindow = null;
     this._astronomyPanels = { sun: false, moon: false };
+    this._heroSunWindow = null;
+    this._heroSunUp = false;
     this._globeCenter = null;
     this._globeAttrs = null;
     this._globeId = Math.random().toString(36).slice(2, 8);
@@ -1941,8 +1943,17 @@ class MeteocatCard extends HTMLElement {
     const selectedMoment = new Date(daylight ? daylight.startMs : new Date().setHours(0, 0, 0, 0));
     selectedMoment.setMinutes(selectedMinute);
     const sliderPct = this._daylightPct(daylight, selectedMoment.getTime());
-    const sunVisible = this._astronomyProgress(sunToday?.sunrise, sunToday?.sunset).visible;
-    const isNightHero = !sunVisible;
+    const sunRiseMs = sunToday?.sunrise ? new Date(sunToday.sunrise).getTime() : NaN;
+    const sunSetMs = sunToday?.sunset ? new Date(sunToday.sunset).getTime() : NaN;
+    this._heroSunWindow = Number.isFinite(sunRiseMs) && Number.isFinite(sunSetMs)
+      ? { startMs: sunRiseMs, endMs: sunSetMs }
+      : null;
+    const sunUp = this._heroSunWindow
+      ? selectedMoment.getTime() >= this._heroSunWindow.startMs
+        && selectedMoment.getTime() <= this._heroSunWindow.endMs
+      : false;
+    const isNightHero = !sunUp;
+    this._heroSunUp = sunUp;
 
     const subsolarLatitude = point ? point.subsolarLatitude : Number(attrs.subsolar_latitude);
     const subsolarLongitude = point ? point.subsolarLongitude : Number(attrs.subsolar_longitude);
@@ -2351,10 +2362,17 @@ class MeteocatCard extends HTMLElement {
     const reset = this.shadowRoot?.querySelector?.('[data-role="astronomy-reset"]');
     if (reset) reset.hidden = this._sliderMinute == null;
 
+    const sunUp = this._heroSunWindow
+      ? moment.getTime() >= this._heroSunWindow.startMs
+        && moment.getTime() <= this._heroSunWindow.endMs
+      : false;
+    this._heroSunUp = sunUp;
     const hero = this.shadowRoot?.querySelector?.('[data-role="sun-hero"]');
-    if (hero) {
-      const isNight = ["is-night", "is-twilight", "is-blue"].includes(phase.className);
-      hero.classList.toggle("astronomy-hero--day", !isNight);
+    if (hero) hero.classList.toggle("astronomy-hero--day", sunUp);
+    const toggles = this.shadowRoot?.querySelector?.(".astronomy-toggles");
+    if (toggles) {
+      toggles.classList.toggle("astronomy-toggles--day", sunUp);
+      toggles.classList.toggle("astronomy-toggles--night", !sunUp);
     }
 
     this._globePreview = this._sliderMinute == null
@@ -2479,7 +2497,7 @@ class MeteocatCard extends HTMLElement {
     return `
       <div class="forecast-section astronomy-section">
         ${this._renderSunHero(sun, sunToday)}
-        <div class="astronomy-toggles ${sunProgress.visible ? "astronomy-toggles--day" : "astronomy-toggles--night"}">
+        <div class="astronomy-toggles ${this._heroSunUp ? "astronomy-toggles--day" : "astronomy-toggles--night"}">
           <button type="button" class="astronomy-toggle" data-role="toggle-panel" data-panel="sun" aria-controls="astronomy-sun-panel" aria-expanded="${showSun}">
             <ha-icon icon="mdi:weather-sunny"></ha-icon><span>${getTranslation(this._hass, "sun_title")}</span><ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon>
           </button>
