@@ -2430,6 +2430,10 @@ class MeteocatCard extends HTMLElement {
     const moonSet = moonAttrs.moonset_current || moonset?.state;
     const moonProgress = this._astronomyProgress(moonRise, moonSet);
     const sunProgress = this._astronomyProgress(sunRise, sunSet);
+    const liveElevation = Number(sun?.attributes?.elevation);
+    const liveDayPalette = Number.isFinite(liveElevation)
+      ? liveElevation >= -4
+      : sunProgress.visible;
     const sunParts = this._formatAstronomyMoment(sunRise);
     const sunSetParts = this._formatAstronomyMoment(sunSet);
     const moonRiseParts = this._formatAstronomyMoment(moonRise);
@@ -2494,7 +2498,7 @@ class MeteocatCard extends HTMLElement {
           </button>
         </div>
         <div class="astronomy-grid ${showSun !== showMoon ? "astronomy-grid--single" : ""}">
-          <section id="astronomy-sun-panel" data-panel-section="sun" ${showSun ? "" : "hidden"} class="astronomy-card ${sunProgress.visible ? "astronomy-card--day" : "astronomy-card--night"}">
+          <section id="astronomy-sun-panel" data-panel-section="sun" ${showSun ? "" : "hidden"} class="astronomy-card ${liveDayPalette ? "astronomy-card--day" : "astronomy-card--night"}">
             <div class="astronomy-title">
               <div class="astronomy-title-main">
                 <ha-icon icon="mdi:weather-sunny"></ha-icon>
@@ -2522,7 +2526,7 @@ class MeteocatCard extends HTMLElement {
               ${this._renderAstronomyStat(getTranslation(this._hass, "elevation_azimuth"), sunPositionValue, "mdi:compass-outline", "#68c2e3")}
             </div>
           </section>
-          <section id="astronomy-moon-panel" data-panel-section="moon" ${showMoon ? "" : "hidden"} class="astronomy-card ${sunProgress.visible ? "astronomy-card--day" : "astronomy-card--night"}">
+          <section id="astronomy-moon-panel" data-panel-section="moon" ${showMoon ? "" : "hidden"} class="astronomy-card ${liveDayPalette ? "astronomy-card--day" : "astronomy-card--night"}">
             <div class="astronomy-title">
               <div class="astronomy-title-main">
                 <ha-icon icon="${moonPhaseIcon}" class="astronomy-moon-icon"></ha-icon>
