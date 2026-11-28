@@ -1604,7 +1604,7 @@ class MeteocatCard extends HTMLElement {
 
   _buildAstronomyArc(progress, visible, kind) {
     const width = 320;
-    const height = 120;
+    const height = 150;
     const startX = 16;
     const startY = 100;
     const endX = 304;
@@ -1617,6 +1617,7 @@ class MeteocatCard extends HTMLElement {
     const isSun = kind === "sun";
     const gradientId = isSun ? "mc-astronomy-sun-arc" : "mc-astronomy-moon-arc";
     const fillId = isSun ? "mc-astronomy-sun-fill" : "mc-astronomy-moon-fill";
+    const groundId = isSun ? "mc-astronomy-sun-ground" : "mc-astronomy-moon-ground";
     const stroke = isSun ? `url(#${gradientId})` : "var(--secondary-text-color, #90a4ae)";
     const markerColor = isSun ? `url(#${gradientId})` : "var(--secondary-text-color, #90a4ae)";
     const marker = visible
@@ -1634,18 +1635,40 @@ class MeteocatCard extends HTMLElement {
             <stop offset="0%" stop-color="var(--warning-color, #ef6c00)" stop-opacity="0.28"/>
             <stop offset="100%" stop-color="var(--warning-color, #ef6c00)" stop-opacity="0.02"/>
           </linearGradient>
+          <linearGradient id="${groundId}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#0b4a63"/>
+            <stop offset="100%" stop-color="#04202e"/>
+          </linearGradient>
         </defs>`
       : `<defs>
           <linearGradient id="${fillId}" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stop-color="var(--secondary-text-color, #90a4ae)" stop-opacity="0.18"/>
             <stop offset="100%" stop-color="var(--secondary-text-color, #90a4ae)" stop-opacity="0.01"/>
           </linearGradient>
+          <linearGradient id="${groundId}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#083a50"/>
+            <stop offset="100%" stop-color="#021521"/>
+          </linearGradient>
         </defs>`;
+    const starry = !isSun || !visible;
+    const starPoints = [
+      [28, 18, 0.9], [62, 34, 1.1], [95, 12, 0.7], [140, 26, 1.0],
+      [176, 10, 0.8], [210, 40, 0.6], [244, 22, 1.0], [282, 36, 0.7],
+      [48, 58, 0.8], [120, 66, 0.6], [190, 72, 0.9], [260, 62, 0.7],
+      [300, 55, 0.5], [78, 84, 0.7], [220, 88, 0.6],
+    ];
+    const stars = starry
+      ? `<g fill="#e8f4ff" opacity="0.9">${starPoints
+        .map(([sx, sy, sr]) => `<circle cx="${sx}" cy="${sy}" r="${sr}" />`)
+        .join("")}</g>`
+      : "";
     const dash = visible ? "" : ' stroke-dasharray="6 6"';
     return `
       <svg class="astronomy-arc" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="${getTranslation(this._hass, isSun ? "sun_title" : "moon_title")}">
         ${defs}
-        <line x1="${startX}" y1="${startY}" x2="${endX}" y2="${startY}" stroke="var(--divider-color, rgba(127,127,127,0.35))" stroke-width="1" />
+        <rect x="0" y="${startY}" width="${width}" height="${height - startY}" fill="url(#${groundId})" />
+        ${stars}
+        <line x1="${startX}" y1="${startY}" x2="${endX}" y2="${startY}" stroke="rgba(190, 225, 245, 0.32)" stroke-width="1" />
         <path d="M ${startX} ${startY} Q ${controlX} ${controlY} ${endX} ${startY} L ${startX} ${startY} Z" fill="url(#${fillId})" />
         <path d="M ${startX} ${startY} Q ${controlX} ${controlY} ${endX} ${startY}" fill="none" stroke="${stroke}" stroke-width="3" stroke-linecap="round"${dash} />
         ${marker}
@@ -2434,7 +2457,6 @@ class MeteocatCard extends HTMLElement {
             .astronomy-card { position: relative; overflow: hidden; border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.25)); border-radius: 10px; padding: 10px 12px; background: var(--secondary-background-color, rgba(127, 127, 127, 0.08)); }
             .astronomy-card--day { background: linear-gradient(155deg, rgba(255, 183, 77, 0.24), rgba(255, 138, 0, 0.12) 55%, rgba(3, 169, 244, 0.10)); }
             .astronomy-card--night { color: #e8f4ff; border-color: rgba(140, 200, 230, 0.28); background: linear-gradient(155deg, #0b4a63 0%, #073a52 48%, #05283b 100%); }
-            .astronomy-card--night::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0.85; background-image: radial-gradient(1.5px 1.5px at 20px 28px, rgba(255,255,255,0.95) 50%, transparent 51%), radial-gradient(1px 1px at 82px 16px, rgba(255,255,255,0.8) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 134px 52px, rgba(255,255,255,0.7) 50%, transparent 51%), radial-gradient(1px 1px at 48px 74px, rgba(255,255,255,0.6) 50%, transparent 51%), radial-gradient(1px 1px at 166px 88px, rgba(255,255,255,0.7) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 102px 106px, rgba(255,255,255,0.55) 50%, transparent 51%); background-size: 190px 120px; }
             .astronomy-card > * { position: relative; z-index: 1; }
             .astronomy-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; font-family: sans-serif; margin-bottom: 6px; }
             .astronomy-title-main { display: flex; align-items: center; gap: 6px; }
@@ -2452,6 +2474,7 @@ class MeteocatCard extends HTMLElement {
             .astronomy-event small { color: var(--secondary-text-color); font-size: 0.9em; }
             .astronomy-arc { display: block; width: 100%; height: 130px; margin: 2px 0; overflow: visible; }
             .astronomy-facts { display: flex; flex-direction: column; gap: 2px; font-size: 0.88em; font-family: sans-serif; }
+            .astronomy-card--night .astronomy-facts { margin: 0 -6px; padding: 4px 6px; border-radius: 6px; background: linear-gradient(180deg, rgba(2, 13, 20, 0.12), rgba(2, 13, 20, 0.38)); }
             .astronomy-fact { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; line-height: 1.2; }
             .astronomy-fact-label { display: flex; align-items: center; gap: 5px; color: var(--secondary-text-color); font-size: 1em; line-height: 1.2; }
             .astronomy-card--night .astronomy-fact-label { color: rgba(232, 244, 255, 0.72); }
