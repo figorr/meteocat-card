@@ -51,6 +51,10 @@ const translations = {
     next_new_moon: "Next new moon",
     moon_phase_label: "Moon phase",
     moon_visibility: "Visible time",
+    moon_distance_label: "Distance",
+    moon_day_label: "Lunar day",
+    moon_full_event: "Full moon",
+    moon_new_event: "New moon",
     golden_hour: "Golden hour",
     blue_hour: "Blue hour",
     twilight: "Twilight",
@@ -281,6 +285,10 @@ const translations = {
     next_new_moon: "Próxima luna nueva",
     moon_phase_label: "Fase lunar",
     moon_visibility: "Tiempo visible",
+    moon_distance_label: "Distancia",
+    moon_day_label: "Día lunar",
+    moon_full_event: "Luna llena",
+    moon_new_event: "Luna nueva",
     golden_hour: "Hora dorada",
     blue_hour: "Hora azul",
     twilight: "Crepúsculo",
@@ -511,6 +519,10 @@ const translations = {
     next_new_moon: "Propera lluna nova",
     moon_phase_label: "Fase lunar",
     moon_visibility: "Temps visible",
+    moon_distance_label: "Distància",
+    moon_day_label: "Dia lunar",
+    moon_full_event: "Lluna plena",
+    moon_new_event: "Lluna nova",
     golden_hour: "Hora daurada",
     blue_hour: "Hora blava",
     twilight: "Crepuscle",
@@ -2411,8 +2423,19 @@ class MeteocatCard extends HTMLElement {
       : "-";
     const moonPhaseLabel = getTranslation(this._hass, moonPhase?.state || "unknown");
     const moonPhaseIcon = this._getMoonIcon(moonPhase?.state);
-    const nextFull = this._formatAstronomyDate(moonAttrs.next_full_moon);
-    const nextNew = this._formatAstronomyDate(moonAttrs.next_new_moon);
+    const moonDistance = Number(moonAttrs.moon_distance);
+    const moonDistanceValue = Number.isFinite(moonDistance)
+      ? `${this._formatNumber(moonDistance, 0)} km`
+      : "-";
+    const moonDayValue = moonAttrs.moon_day != null ? String(moonAttrs.moon_day) : "-";
+    const moonEvents = [
+      { label: getTranslation(this._hass, "moon_full_event"), value: moonAttrs.next_full_moon, icon: "mdi:moon-full", color: "#ffd166" },
+      { label: getTranslation(this._hass, "moon_new_event"), value: moonAttrs.next_new_moon, icon: "mdi:moon-new", color: "#9aa7ba" },
+      { label: getTranslation(this._hass, "first_quarter"), value: moonAttrs.next_first_quarter, icon: "mdi:moon-first-quarter", color: "#68c2e3" },
+      { label: getTranslation(this._hass, "last_quarter"), value: moonAttrs.next_last_quarter, icon: "mdi:moon-last-quarter", color: "#b7a6f3" },
+    ]
+      .filter((event) => event.value)
+      .sort((a, b) => new Date(a.value) - new Date(b.value));
     const currentElevation = sun?.attributes?.elevation;
     const currentAzimuth = sun?.attributes?.azimuth;
     const sunPositionValue = currentElevation != null
@@ -2493,10 +2516,20 @@ class MeteocatCard extends HTMLElement {
                 moonPhaseIcon,
                 "#b7a6f3"
               )}
-              ${this._renderAstronomyStat(getTranslation(this._hass, "next_full_moon"), nextFull, "mdi:moon-full", "#ffd166")}
-              ${this._renderAstronomyStat(getTranslation(this._hass, "next_new_moon"), nextNew, "mdi:moon-new", "#7f8fa6")}
               ${this._renderAstronomyStat(getTranslation(this._hass, "moon_visibility"), moonDuration, "mdi:clock-outline", "#68c2e3")}
+              ${this._renderAstronomyStat(getTranslation(this._hass, "moon_distance_label"), moonDistanceValue, "mdi:map-marker-distance", "#6fbf9a")}
+              ${this._renderAstronomyStat(getTranslation(this._hass, "moon_day_label"), moonDayValue, "mdi:calendar-clock", "#f2a33c")}
             </div>
+            ${moonEvents.length ? `
+              <div class="astronomy-stats astronomy-stats--events">
+                ${moonEvents.map((event) => this._renderAstronomyStat(
+                  event.label,
+                  this._formatAstronomyDate(event.value),
+                  event.icon,
+                  event.color
+                )).join("")}
+              </div>
+            ` : ""}
           </section>
         </div>
       </div>
@@ -3149,7 +3182,7 @@ class MeteocatCard extends HTMLElement {
             .more-info-action:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
             .forecast-toggle { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 20px; }
             .astronomy-section { padding: 8px 20px; }
-            .astronomy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+            .astronomy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; gap: 12px; }
             .astronomy-card { --astronomy-horizon: 65%; container-type: inline-size; position: relative; overflow: hidden; border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.25)); border-radius: 10px; padding: 10px 12px; background: var(--secondary-background-color, rgba(127, 127, 127, 0.08)); }
             .astronomy-card--day { background: linear-gradient(to bottom, rgba(255, 183, 77, 0.26) 0%, rgba(255, 138, 0, 0.16) calc(var(--astronomy-horizon) - 12%), rgba(255, 199, 128, 0.14) var(--astronomy-horizon), rgba(206, 178, 142, 0.20) 100%); }
             .astronomy-card--night { color: #e8f4ff; border-color: rgba(140, 200, 230, 0.28); background: linear-gradient(to bottom, #0b4a63 0%, #073a52 calc(var(--astronomy-horizon) - 10%), #05283b var(--astronomy-horizon), #04202e calc(var(--astronomy-horizon) + 10%), #021722 100%); }
@@ -3171,6 +3204,7 @@ class MeteocatCard extends HTMLElement {
             .astronomy-event small { color: var(--secondary-text-color); font-size: 0.9em; }
             .astronomy-arc { display: block; width: 100%; height: auto; aspect-ratio: 320 / 92; margin: 2px 0; overflow: visible; }
             .astronomy-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; font-family: sans-serif; }
+            .astronomy-stats + .astronomy-stats { margin-top: 6px; }
             @container (min-width: 400px) {
               .astronomy-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
             }
