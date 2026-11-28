@@ -2429,10 +2429,10 @@ class MeteocatCard extends HTMLElement {
       : "-";
     const moonDayValue = moonAttrs.moon_day != null ? String(moonAttrs.moon_day) : "-";
     const moonEvents = [
-      { label: getTranslation(this._hass, "moon_full_event"), value: moonAttrs.next_full_moon, icon: "mdi:moon-full", color: "#ffd166" },
-      { label: getTranslation(this._hass, "moon_new_event"), value: moonAttrs.next_new_moon, icon: "mdi:moon-new", color: "#9aa7ba" },
-      { label: getTranslation(this._hass, "first_quarter"), value: moonAttrs.next_first_quarter, icon: "mdi:moon-first-quarter", color: "#68c2e3" },
-      { label: getTranslation(this._hass, "last_quarter"), value: moonAttrs.next_last_quarter, icon: "mdi:moon-last-quarter", color: "#b7a6f3" },
+      { label: getTranslation(this._hass, "moon_full_event"), value: moonAttrs.next_full_moon, icon: "mdi:moon-full", color: "#f2f7ff" },
+      { label: getTranslation(this._hass, "moon_new_event"), value: moonAttrs.next_new_moon, icon: "mdi:moon-new", color: "#8f9db0" },
+      { label: getTranslation(this._hass, "first_quarter"), value: moonAttrs.next_first_quarter, icon: "mdi:moon-first-quarter", color: "linear-gradient(90deg, #8f9db0 50%, #f2f7ff 50%)" },
+      { label: getTranslation(this._hass, "last_quarter"), value: moonAttrs.next_last_quarter, icon: "mdi:moon-last-quarter", color: "linear-gradient(90deg, #f2f7ff 50%, #8f9db0 50%)" },
     ]
       .filter((event) => event.value)
       .sort((a, b) => new Date(a.value) - new Date(b.value));
