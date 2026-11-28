@@ -49,6 +49,14 @@ const translations = {
     next_new_moon: "Next new moon",
     moon_phase_label: "Moon phase",
     moon_visibility: "Visible time",
+    daylight_cycle: "Daylight cycle",
+    now: "Now",
+    golden_hour: "Golden hour",
+    blue_hour: "Blue hour",
+    night: "Night",
+    day: "Day",
+    astronomical_twilight: "Astronomical twilight",
+    nautical_twilight: "Nautical twilight",
     azimuth_label: "Azimuth",
     elevation: "Elevation",
     elevation_azimuth: "Elevation / Azimuth",
@@ -268,6 +276,14 @@ const translations = {
     next_new_moon: "Próxima luna nueva",
     moon_phase_label: "Fase lunar",
     moon_visibility: "Tiempo visible",
+    daylight_cycle: "Luz del día",
+    now: "Ahora",
+    golden_hour: "Hora dorada",
+    blue_hour: "Hora azul",
+    night: "Noche",
+    day: "Día",
+    astronomical_twilight: "Crepúsculo astronómico",
+    nautical_twilight: "Crepúsculo náutico",
     azimuth_label: "Acimut",
     elevation: "Elevación",
     elevation_azimuth: "Elevación / Acimut",
@@ -487,6 +503,14 @@ const translations = {
     next_new_moon: "Propera lluna nova",
     moon_phase_label: "Fase lunar",
     moon_visibility: "Temps visible",
+    daylight_cycle: "Llum del dia",
+    now: "Ara",
+    golden_hour: "Hora daurada",
+    blue_hour: "Hora blava",
+    night: "Nit",
+    day: "Dia",
+    astronomical_twilight: "Crepuscle astronòmic",
+    nautical_twilight: "Crepuscle nàutic",
     azimuth_label: "Azimut",
     elevation: "Elevació",
     elevation_azimuth: "Elevació / Azimut",
@@ -798,6 +822,8 @@ class MeteocatCard extends HTMLElement {
     this.iconPath = MARKETPLACE_ICON_PATH;
     this.useStaticIcons = false;
     this._currentForecast = "daily";
+    this._daylightTimer = null;
+    this._daylightWindow = null;
     this._dailyForecasts = [];
     this._hourlyForecasts = [];
     this._dailyForecastsCache = { data: [], timestamp: 0 };
@@ -1667,6 +1693,143 @@ class MeteocatCard extends HTMLElement {
     `;
   }
 
+  _renderDaylightBar(sunToday) {
+    const rise = sunToday?.sunrise;
+    const riseDate = rise ? new Date(rise) : null;
+    if (!riseDate || !isFinite(riseDate.getTime())) {
+      this._daylightWindow = null;
+      return "";
+    }
+
+    const start = new Date(riseDate);
+    start.setHours(0, 0, 0, 0);
+    const end = new Date(start);
+    end.setDate(end.getDate() + 1);
+    const startMs = start.getTime();
+    const endMs = end.getTime();
+
+    const toMs = (value) => {
+      if (!value) return null;
+      const ms = new Date(value).getTime();
+      return isFinite(ms) ? ms : null;
+    };
+    const toPct = (ms) => Math.max(0, Math.min(100, ((ms - startMs) / (endMs - startMs)) * 100));
+
+    const hasLightBands = Boolean(
+      sunToday.blue_hour_morning_end
+      && sunToday.golden_hour_morning_end
+      && sunToday.golden_hour_evening_start
+      && sunToday.blue_hour_evening_start
+    );
+
+    const bands = hasLightBands
+      ? [
+        { time: startMs, color: "#071a2c", label: "night" },
+        { time: toMs(sunToday.dawn_astronomical), color: "#0e2a45", label: "astronomical_twilight" },
+        { time: toMs(sunToday.dawn_nautical), color: "#174063", label: "nautical_twilight" },
+        { time: toMs(sunToday.dawn_civil), color: "#2f6f9f", label: "blue_hour" },
+        { time: toMs(sunToday.blue_hour_morning_end), color: "#f2a33c", label: "golden_hour" },
+        { time: toMs(sunToday.golden_hour_morning_end), color: "#ffd166", label: "day" },
+        { time: toMs(sunToday.golden_hour_evening_start), color: "#f2a33c", label: "golden_hour" },
+        { time: toMs(sunToday.blue_hour_evening_start), color: "#2f6f9f", label: "blue_hour" },
+        { time: toMs(sunToday.dusk_civil), color: "#174063", label: "nautical_twilight" },
+        { time: toMs(sunToday.dusk_nautical), color: "#0e2a45", label: "astronomical_twilight" },
+        { time: toMs(sunToday.dusk_astronomical), color: "#071a2c", label: "night" },
+      ]
+      : [
+        { time: startMs, color: "#071a2c", label: "night" },
+        { time: toMs(sunToday.sunrise), color: "#ffd166", label: "day" },
+        { time: toMs(sunToday.sunset), color: "#071a2c", label: "night" },
+      ];
+
+    const filtered = bands.filter((band) => band.time != null && band.time >= startMs && band.time < endMs);
+
+    const ordered = [];
+    filtered.forEach((band) => {
+      if (!ordered.length || band.time > ordered[ordered.length - 1].time) ordered.push(band);
+    });
+
+    const segments = ordered.map((band, index) => {
+      const from = band.time;
+      const to = index + 1 < ordered.length ? ordered[index + 1].time : endMs;
+      const minutes = Math.max(1, (to - from) / 60000);
+      const label = getTranslation(this._hass, band.label);
+      const range = `${this._formatAstronomyMoment(from).time}–${this._formatAstronomyMoment(to).time}`;
+      return `<span class="astronomy-daylight-segment" style="flex:${minutes.toFixed(1)} 0 0;background:${band.color}" title="${label} · ${range}"></span>`;
+    }).join("");
+
+    const nowMs = Date.now();
+    const showNow = nowMs >= startMs && nowMs < endMs;
+    const nowTime = this._formatAstronomyMoment(nowMs).time;
+    const rangeText = (from, to) => {
+      const startTime = from ? this._formatAstronomyMoment(from).time : null;
+      const endTime = to ? this._formatAstronomyMoment(to).time : null;
+      return startTime && endTime ? `${startTime}–${endTime}` : null;
+    };
+    const ranges = (pairs) => pairs
+      .map(([from, to]) => rangeText(from, to))
+      .filter(Boolean)
+      .join(" · ");
+
+    const golden = ranges([
+      [sunToday.blue_hour_morning_end, sunToday.golden_hour_morning_end],
+      [sunToday.golden_hour_evening_start, sunToday.blue_hour_evening_start],
+    ]);
+    const blue = ranges([
+      [sunToday.dawn_civil, sunToday.blue_hour_morning_end],
+      [sunToday.blue_hour_evening_start, sunToday.dusk_civil],
+    ]);
+
+    this._daylightWindow = { startMs, endMs };
+
+    return `
+      <div class="astronomy-daylight">
+        <div class="astronomy-daylight-title">
+          <span>${getTranslation(this._hass, "daylight_cycle")}</span>
+          <span class="astronomy-daylight-now-label" data-role="daylight-now-label">${showNow ? `${getTranslation(this._hass, "now")} · ${nowTime}` : ""}</span>
+        </div>
+        <div class="astronomy-daylight-track-wrap">
+          <div class="astronomy-daylight-track" role="img" aria-label="${getTranslation(this._hass, "daylight_cycle")}">
+            ${segments}
+          </div>
+          ${showNow ? `<span class="astronomy-daylight-now" data-role="daylight-now" style="left:${toPct(nowMs).toFixed(2)}%"></span>` : ""}
+        </div>
+        <div class="astronomy-daylight-legend">
+          ${golden ? `<span class="astronomy-daylight-chip astronomy-daylight-chip--golden">${getTranslation(this._hass, "golden_hour")} <strong>${golden}</strong></span>` : ""}
+          ${blue ? `<span class="astronomy-daylight-chip astronomy-daylight-chip--blue">${getTranslation(this._hass, "blue_hour")} <strong>${blue}</strong></span>` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  _updateDaylightNow() {
+    const window = this._daylightWindow;
+    if (!window) return;
+    const nowMs = Date.now();
+    const marker = this.shadowRoot?.querySelector?.(".astronomy-daylight-now");
+    const label = this.shadowRoot?.querySelector?.('[data-role="daylight-now-label"]');
+    const inWindow = nowMs >= window.startMs && nowMs < window.endMs;
+    if (!inWindow) {
+      if (marker) marker.remove();
+      if (label) label.textContent = "";
+      return;
+    }
+    const percent = Math.max(0, Math.min(100, ((nowMs - window.startMs) / (window.endMs - window.startMs)) * 100));
+    if (marker) marker.style.left = `${percent.toFixed(2)}%`;
+    if (label) {
+      label.textContent = `${getTranslation(this._hass, "now")} · ${this._formatAstronomyMoment(nowMs).time}`;
+    }
+  }
+
+  _setupDaylightTimer() {
+    if (this._daylightTimer) {
+      clearInterval(this._daylightTimer);
+      this._daylightTimer = null;
+    }
+    if (this._currentForecast !== "astronomy" || !this._config.option_show_astronomy) return;
+    this._daylightTimer = setInterval(() => this._updateDaylightNow(), 60000);
+  }
+
   _renderAstronomyFact(label, value, icon) {
     return `<div class="astronomy-fact"><span class="astronomy-fact-label"><ha-icon icon="${icon}"></ha-icon>${label}</span><strong>${value}</strong></div>`;
   }
@@ -1733,6 +1896,7 @@ class MeteocatCard extends HTMLElement {
 
     return `
       <div class="forecast-section astronomy-section">
+        ${this._renderDaylightBar(sunToday)}
         <div class="astronomy-grid">
           <section class="astronomy-card ${sunProgress.visible ? "astronomy-card--day" : "astronomy-card--night"}">
             <div class="astronomy-title">
@@ -2473,6 +2637,21 @@ class MeteocatCard extends HTMLElement {
             .astronomy-fact strong { display: inline-flex; align-items: center; font-size: 1em; font-weight: 500; line-height: 1.2; color: var(--primary-text-color); text-align: right; font-variant-numeric: tabular-nums; }
             .astronomy-card--night .astronomy-fact strong { color: #f5fbff; }
             .astronomy-unavailable { color: var(--secondary-text-color); padding: 8px; font-family: sans-serif; }
+            .astronomy-daylight { margin-bottom: 10px; padding: 10px 12px; border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.25)); border-radius: 10px; background: var(--secondary-background-color, rgba(127, 127, 127, 0.08)); font-family: sans-serif; }
+            .astronomy-daylight-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 0.85em; font-weight: 600; margin-bottom: 8px; }
+            .astronomy-daylight-now-label { font-weight: 500; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
+            .astronomy-daylight-track-wrap { position: relative; }
+            .astronomy-daylight-track { display: flex; height: 16px; border-radius: 999px; overflow: hidden; background: #071a2c; box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.18); }
+            .astronomy-daylight-segment { height: 100%; min-width: 3px; }
+            .astronomy-daylight-now { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45); transform: translateX(-50%); pointer-events: none; }
+            .astronomy-daylight-now::after { content: ""; position: absolute; left: 50%; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45); transform: translateX(-50%); }
+            .astronomy-daylight-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 0.78em; color: var(--secondary-text-color); }
+            .astronomy-daylight-chip { display: inline-flex; align-items: center; gap: 6px; }
+            .astronomy-daylight-chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+            .astronomy-daylight-chip--golden::before { background: #f2a33c; }
+            .astronomy-daylight-chip--blue::before { background: #2f6f9f; }
+            .astronomy-daylight-chip strong { color: var(--primary-text-color); font-weight: 500; font-variant-numeric: tabular-nums; }
+            @media (max-width: 480px) { .astronomy-daylight-legend { flex-direction: column; } }
             .toggle-btn { padding: 4px 8px; border: 1px solid var(--divider-color); background: none; cursor: pointer; border-radius: 4px; font-family: sans-serif; }
             .toggle-btn.active { background-color: var(--primary-color); color: white; }
             .forecast-section { padding: 8px 20px; opacity: 1; transition: opacity ${this._fadeDuration}s ease-in-out; }
@@ -2680,6 +2859,7 @@ class MeteocatCard extends HTMLElement {
         this._setupSlider();
       }
       requestAnimationFrame(() => this._updateAstronomyHorizon());
+      this._setupDaylightTimer();
       this._log("Update completed");
     }, this._updateDebounceDelay);
   }
@@ -2954,6 +3134,10 @@ class MeteocatCard extends HTMLElement {
   disconnectedCallback() {
     if (this.resizeObserver) {
       this.resizeObserver.disconnect();
+    }
+    if (this._daylightTimer) {
+      clearInterval(this._daylightTimer);
+      this._daylightTimer = null;
     }
   }
 }
