@@ -1616,26 +1616,45 @@ class MeteocatCard extends HTMLElement {
     const y = oneMinusT * oneMinusT * startY + 2 * oneMinusT * t * controlY + t * t * startY;
     const isSun = kind === "sun";
     const gradientId = isSun ? "mc-astronomy-sun-arc" : "mc-astronomy-moon-arc";
+    const fillId = isSun ? "mc-astronomy-sun-fill" : "mc-astronomy-moon-fill";
     const stroke = isSun ? `url(#${gradientId})` : "var(--secondary-text-color, #90a4ae)";
+    const markerColor = isSun ? `url(#${gradientId})` : "var(--secondary-text-color, #90a4ae)";
     const marker = visible
-      ? `<circle cx="${x}" cy="${y}" r="${isSun ? 8 : 7}" fill="${isSun ? `url(#${gradientId})` : "var(--secondary-text-color, #90a4ae)"}" stroke="var(--ha-card-background, var(--card-background-color, #fff))" stroke-width="2" />`
+      ? `<circle cx="${x}" cy="${y}" r="${isSun ? 18 : 15}" fill="${markerColor}" opacity="0.18" />
+         <circle cx="${x}" cy="${y}" r="${isSun ? 8 : 7}" fill="${markerColor}" stroke="var(--ha-card-background, var(--card-background-color, #fff))" stroke-width="2" />`
       : "";
-    const gradient = isSun
-      ? `<defs><linearGradient id="${gradientId}" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="var(--warning-color, #ef6c00)" stop-opacity="0.55"/><stop offset="50%" stop-color="var(--warning-color, #ef6c00)"/><stop offset="100%" stop-color="var(--warning-color, #ef6c00)" stop-opacity="0.55"/></linearGradient></defs>`
-      : "";
+    const defs = isSun
+      ? `<defs>
+          <linearGradient id="${gradientId}" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="var(--warning-color, #ef6c00)" stop-opacity="0.55"/>
+            <stop offset="50%" stop-color="var(--warning-color, #ef6c00)"/>
+            <stop offset="100%" stop-color="var(--warning-color, #ef6c00)" stop-opacity="0.55"/>
+          </linearGradient>
+          <linearGradient id="${fillId}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="var(--warning-color, #ef6c00)" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="var(--warning-color, #ef6c00)" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>`
+      : `<defs>
+          <linearGradient id="${fillId}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="var(--secondary-text-color, #90a4ae)" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="var(--secondary-text-color, #90a4ae)" stop-opacity="0.01"/>
+          </linearGradient>
+        </defs>`;
     const dash = visible ? "" : ' stroke-dasharray="6 6"';
     return `
       <svg class="astronomy-arc" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="${getTranslation(this._hass, isSun ? "sun_title" : "moon_title")}">
-        ${gradient}
+        ${defs}
         <line x1="${startX}" y1="${startY}" x2="${endX}" y2="${startY}" stroke="var(--divider-color, rgba(127,127,127,0.35))" stroke-width="1" />
+        <path d="M ${startX} ${startY} Q ${controlX} ${controlY} ${endX} ${startY} L ${startX} ${startY} Z" fill="url(#${fillId})" />
         <path d="M ${startX} ${startY} Q ${controlX} ${controlY} ${endX} ${startY}" fill="none" stroke="${stroke}" stroke-width="3" stroke-linecap="round"${dash} />
         ${marker}
       </svg>
     `;
   }
 
-  _renderAstronomyFact(label, value) {
-    return `<div class="astronomy-fact"><span>${label}</span><strong>${value}</strong></div>`;
+  _renderAstronomyFact(label, value, icon) {
+    return `<div class="astronomy-fact"><span class="astronomy-fact-label"><ha-icon icon="${icon}"></ha-icon>${label}</span><strong>${value}</strong></div>`;
   }
 
   _renderAstronomyTab(sun, sunToday, moonPhase, moonAttrs, moonrise, moonset) {
@@ -1679,9 +1698,16 @@ class MeteocatCard extends HTMLElement {
     const sunPositionFact = currentElevation != null
       ? this._renderAstronomyFact(
         getTranslation(this._hass, "elevation_azimuth"),
-        `${this._formatNumber(currentElevation, 0)}° / ${this._formatNumber(currentAzimuth, 0)}°`
+        `${this._formatNumber(currentElevation, 0)}° / ${this._formatNumber(currentAzimuth, 0)}°`,
+        "mdi:compass-outline"
       )
       : "";
+    const sunStateLabel = getTranslation(
+      this._hass,
+      sun?.state || "unknown",
+      {},
+      sun?.state || "unknown"
+    );
 
     if (!sunRise && !sunSet && !moonRise && !moonSet) {
       return `
@@ -1694,10 +1720,13 @@ class MeteocatCard extends HTMLElement {
     return `
       <div class="forecast-section astronomy-section">
         <div class="astronomy-grid">
-          <section class="astronomy-card">
+          <section class="astronomy-card ${sunProgress.visible ? "astronomy-card--day" : "astronomy-card--night"}">
             <div class="astronomy-title">
-              <ha-icon icon="mdi:weather-sunny"></ha-icon>
-              <span>${getTranslation(this._hass, "sun_title")}</span>
+              <div class="astronomy-title-main">
+                <ha-icon icon="mdi:weather-sunny"></ha-icon>
+                <span>${getTranslation(this._hass, "sun_title")}</span>
+              </div>
+              <span class="astronomy-state">${sunStateLabel}</span>
             </div>
             <div class="astronomy-times">
               <div class="astronomy-event">
@@ -1713,16 +1742,18 @@ class MeteocatCard extends HTMLElement {
             </div>
             ${this._buildAstronomyArc(sunProgress.progress, sunProgress.visible, "sun")}
             <div class="astronomy-facts">
-              ${this._renderAstronomyFact(getTranslation(this._hass, "daylight_duration"), sunDuration)}
-              ${this._renderAstronomyFact(getTranslation(this._hass, "next_sunrise"), nextRiseParts.time)}
-              ${this._renderAstronomyFact(getTranslation(this._hass, "solar_noon"), this._formatAstronomyMoment(sunNoon).time)}
+              ${this._renderAstronomyFact(getTranslation(this._hass, "daylight_duration"), sunDuration, "mdi:white-balance-sunny")}
+              ${this._renderAstronomyFact(getTranslation(this._hass, "next_sunrise"), nextRiseParts.time, "mdi:weather-sunset-up")}
+              ${this._renderAstronomyFact(getTranslation(this._hass, "solar_noon"), this._formatAstronomyMoment(sunNoon).time, "mdi:sun-clock-outline")}
               ${sunPositionFact}
             </div>
           </section>
-          <section class="astronomy-card">
+          <section class="astronomy-card astronomy-card--night">
             <div class="astronomy-title">
-              <ha-icon icon="${moonPhaseIcon}"></ha-icon>
-              <span>${getTranslation(this._hass, "moon_title")}</span>
+              <div class="astronomy-title-main">
+                <ha-icon icon="${moonPhaseIcon}" class="astronomy-moon-icon"></ha-icon>
+                <span>${getTranslation(this._hass, "moon_title")}</span>
+              </div>
             </div>
             <div class="astronomy-times">
               <div class="astronomy-event">
@@ -1740,11 +1771,12 @@ class MeteocatCard extends HTMLElement {
             <div class="astronomy-facts">
               ${this._renderAstronomyFact(
                 getTranslation(this._hass, "moon_phase_label"),
-                `${moonPhaseLabel} · ${this._formatNumber(moonAttrs.illuminated_percentage ?? "-", 0)}%`
+                `${moonPhaseLabel} · ${this._formatNumber(moonAttrs.illuminated_percentage ?? "-", 0)}%`,
+                moonPhaseIcon
               )}
-              ${this._renderAstronomyFact(getTranslation(this._hass, "next_full_moon"), nextFull)}
-              ${this._renderAstronomyFact(getTranslation(this._hass, "next_new_moon"), nextNew)}
-              ${this._renderAstronomyFact(getTranslation(this._hass, "moon_visibility"), moonDuration)}
+              ${this._renderAstronomyFact(getTranslation(this._hass, "next_full_moon"), nextFull, "mdi:moon-full")}
+              ${this._renderAstronomyFact(getTranslation(this._hass, "next_new_moon"), nextNew, "mdi:moon-new")}
+              ${this._renderAstronomyFact(getTranslation(this._hass, "moon_visibility"), moonDuration, "mdi:clock-outline")}
             </div>
           </section>
         </div>
@@ -2399,20 +2431,28 @@ class MeteocatCard extends HTMLElement {
             .forecast-toggle { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 20px; }
             .astronomy-section { padding: 8px 20px; }
             .astronomy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-            .astronomy-card { border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.25)); border-radius: 8px; padding: 10px 12px; background: var(--secondary-background-color, rgba(127, 127, 127, 0.08)); }
-            .astronomy-title { display: flex; align-items: center; gap: 6px; font-weight: 600; font-family: sans-serif; margin-bottom: 6px; }
-            .astronomy-title ha-icon { color: var(--secondary-text-color); }
+            .astronomy-card { position: relative; overflow: hidden; border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.25)); border-radius: 10px; padding: 10px 12px; background: var(--secondary-background-color, rgba(127, 127, 127, 0.08)); }
+            .astronomy-card--day { background: linear-gradient(160deg, rgba(255, 183, 77, 0.20), rgba(3, 169, 244, 0.08) 55%, rgba(255, 255, 255, 0.02)); }
+            .astronomy-card--night { background: linear-gradient(160deg, rgba(13, 71, 161, 0.38), rgba(0, 0, 0, 0.10)); }
+            .astronomy-card--night::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.55; background-image: radial-gradient(1px 1px at 18% 18%, rgba(255,255,255,0.8), transparent), radial-gradient(1px 1px at 72% 12%, rgba(255,255,255,0.65), transparent), radial-gradient(1.5px 1.5px at 42% 32%, rgba(255,255,255,0.55), transparent), radial-gradient(1px 1px at 86% 40%, rgba(255,255,255,0.45), transparent), radial-gradient(1px 1px at 28% 62%, rgba(255,255,255,0.5), transparent); }
+            .astronomy-card > * { position: relative; z-index: 1; }
+            .astronomy-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; font-family: sans-serif; margin-bottom: 6px; }
+            .astronomy-title-main { display: flex; align-items: center; gap: 6px; }
+            .astronomy-title ha-icon, .astronomy-moon-icon { --mdc-icon-size: 26px; width: 26px; height: 26px; color: var(--secondary-text-color); filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.25)); }
+            .astronomy-card--day .astronomy-title ha-icon { color: var(--warning-color, #ef6c00); filter: drop-shadow(0 0 8px rgba(255, 152, 0, 0.45)); }
+            .astronomy-state { font-size: 0.78em; font-weight: 500; color: var(--secondary-text-color); text-align: right; }
             .astronomy-times { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85em; font-family: sans-serif; }
             .astronomy-event { display: flex; flex-direction: column; gap: 1px; }
             .astronomy-event--end { text-align: right; }
             .astronomy-event span { color: var(--secondary-text-color); }
-            .astronomy-event strong { font-size: 1.05em; font-weight: 600; }
+            .astronomy-event strong { font-size: 1.05em; font-weight: 600; font-variant-numeric: tabular-nums; }
             .astronomy-event small { color: var(--secondary-text-color); font-size: 0.9em; }
             .astronomy-arc { display: block; width: 100%; height: 130px; margin: 2px 0; overflow: visible; }
             .astronomy-facts { display: flex; flex-direction: column; gap: 4px; font-size: 0.9em; font-family: sans-serif; }
             .astronomy-fact { display: flex; justify-content: space-between; gap: 8px; }
-            .astronomy-fact span { color: var(--secondary-text-color); }
-            .astronomy-fact strong { font-weight: 500; text-align: right; }
+            .astronomy-fact-label { display: flex; align-items: center; gap: 4px; color: var(--secondary-text-color); }
+            .astronomy-fact-label ha-icon { --mdc-icon-size: 16px; width: 16px; height: 16px; }
+            .astronomy-fact strong { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
             .astronomy-unavailable { color: var(--secondary-text-color); padding: 8px; font-family: sans-serif; }
             .toggle-btn { padding: 4px 8px; border: 1px solid var(--divider-color); background: none; cursor: pointer; border-radius: 4px; font-family: sans-serif; }
             .toggle-btn.active { background-color: var(--primary-color); color: white; }
