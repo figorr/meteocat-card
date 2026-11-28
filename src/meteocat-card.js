@@ -2384,8 +2384,8 @@ class MeteocatCard extends HTMLElement {
     const daylight = sunToday.daylight_duration ?? sun?.attributes?.daylight_duration;
     const nextRise = sun?.attributes?.next_sunrise || sunRise;
 
-    const moonRise = moonrise?.state;
-    const moonSet = moonset?.state;
+    const moonRise = moonAttrs.moonrise_current || moonrise?.state;
+    const moonSet = moonAttrs.moonset_current || moonset?.state;
     const moonProgress = this._astronomyProgress(moonRise, moonSet);
     const sunProgress = this._astronomyProgress(sunRise, sunSet);
     const sunParts = this._formatAstronomyMoment(sunRise);
