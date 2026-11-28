@@ -1862,6 +1862,13 @@ class MeteocatCard extends HTMLElement {
       goldenEvening: [goldenEveningStart, blueEveningStart],
       blueEvening: [blueEveningStart, toMinute(sunToday?.dusk_civil)],
     };
+    const bandButton = (from, to) => {
+      if (!from || !to) return "";
+      const startMinute = toMinute(from);
+      if (startMinute == null) return "";
+      const label = `${this._formatAstronomyMoment(from).time}–${this._formatAstronomyMoment(to).time}`;
+      return `<button type="button" class="astronomy-band-range" data-role="jump" data-minute="${startMinute}">${label}</button>`;
+    };
     const nowMinute = this._heroNowMinute(daylight);
     const selectedMinute = this._sliderMinute != null ? this._sliderMinute : nowMinute;
     const point = this._heroPoint(selectedMinute);
@@ -1944,10 +1951,6 @@ class MeteocatCard extends HTMLElement {
       subsolar_latitude: subsolarLatitude,
       subsolar_longitude: subsolarLongitude,
     };
-    this._heroBandStarts = {
-      golden: [sunToday?.blue_hour_morning_end, sunToday?.golden_hour_evening_start].filter(Boolean),
-      blue: [sunToday?.dawn_civil, sunToday?.blue_hour_evening_start].filter(Boolean),
-    };
 
     return `
       <div class="astronomy-hero-shell">
@@ -1963,8 +1966,8 @@ class MeteocatCard extends HTMLElement {
             <button type="button" class="astronomy-now-btn" data-role="astronomy-reset" ${showReset ? "" : "hidden"}>${getTranslation(this._hass, "now")}</button>
           </div>
           <div class="astronomy-hero-bands">
-            ${golden ? `<button type="button" class="astronomy-band astronomy-band--golden" data-role="band-golden" title="${getTranslation(this._hass, "golden_hour")}">${getTranslation(this._hass, "golden_hour")} <strong>${golden}</strong></button>` : ""}
-            ${blue ? `<button type="button" class="astronomy-band astronomy-band--blue" data-role="band-blue" title="${getTranslation(this._hass, "blue_hour")}">${getTranslation(this._hass, "blue_hour")} <strong>${blue}</strong></button>` : ""}
+            ${golden ? `<div class="astronomy-band astronomy-band--golden"><span class="astronomy-band-label">${getTranslation(this._hass, "golden_hour")}</span><span class="astronomy-band-ranges">${bandButton(sunToday?.blue_hour_morning_end, sunToday?.golden_hour_morning_end)}${bandButton(sunToday?.golden_hour_evening_start, sunToday?.blue_hour_evening_start)}</span></div>` : ""}
+            ${blue ? `<div class="astronomy-band astronomy-band--blue"><span class="astronomy-band-label">${getTranslation(this._hass, "blue_hour")}</span><span class="astronomy-band-ranges">${bandButton(sunToday?.dawn_civil, sunToday?.blue_hour_morning_end)}${bandButton(sunToday?.blue_hour_evening_start, sunToday?.dusk_civil)}</span></div>` : ""}
           </div>
         </div>
         <div class="astronomy-hero-body">
@@ -2274,10 +2277,11 @@ class MeteocatCard extends HTMLElement {
     if (reset) {
       reset.addEventListener("click", () => this._resetHeroToNow());
     }
-    const bandButtons = this.shadowRoot?.querySelectorAll?.('[data-role^="band-"]') || [];
-    bandButtons.forEach((button) => {
+    const bandRangeButtons = this.shadowRoot?.querySelectorAll?.('[data-role="jump"]') || [];
+    bandRangeButtons.forEach((button) => {
       button.addEventListener("click", () => {
-        this._heroJumpToBand(button.dataset.role.replace("band-", ""));
+        const minute = Number(button.dataset.minute);
+        if (Number.isFinite(minute)) this._applyHeroMinute(minute, true);
       });
     });
   }
@@ -2333,19 +2337,6 @@ class MeteocatCard extends HTMLElement {
     this._sliderMinute = null;
     this._globePreview = null;
     this._applyHeroMinute(this._heroNowMinute(this._astronomyWindow), false);
-  }
-
-  _heroJumpToBand(kind) {
-    const starts = this._heroBandStarts?.[kind];
-    if (!Array.isArray(starts) || !starts.length || !this._astronomyWindow) return;
-    const reference = this._sliderMinute ?? this._heroNowMinute(this._astronomyWindow);
-    const minutes = starts
-      .map((value) => Math.round((new Date(value).getTime() - this._astronomyWindow.startMs) / 60000))
-      .filter((minute) => minute >= 0 && minute < 1440)
-      .sort((a, b) => a - b);
-    if (!minutes.length) return;
-    const next = minutes.find((minute) => minute > reference) ?? minutes[0];
-    this._applyHeroMinute(next, true);
   }
 
   _updateAstronomyClock() {
@@ -3232,14 +3223,14 @@ class MeteocatCard extends HTMLElement {
             .astronomy-slider-marks { position: relative; height: 13px; font-size: 0.64em; color: rgba(232, 244, 255, 0.62); font-variant-numeric: tabular-nums; }
             .astronomy-slider-marks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
             .astronomy-hero-bands { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 2px; font-size: 0.72em; color: rgba(232, 244, 255, 0.68); }
-            .astronomy-band { position: relative; display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: flex-start; gap: 4px 6px; padding-left: 13px; white-space: normal; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-            .astronomy-band:hover strong { text-decoration: underline; }
-            .astronomy-band:focus-visible { outline: 2px solid rgba(255, 224, 138, 0.75); outline-offset: 2px; border-radius: 4px; }
+            .astronomy-band { position: relative; display: flex; align-items: flex-start; flex-wrap: wrap; gap: 2px 8px; padding-left: 13px; white-space: normal; }
+            .astronomy-band-ranges { display: inline-flex; flex-wrap: wrap; gap: 2px 10px; }
+            .astronomy-band-range { border: 0; padding: 0; background: none; color: #e8f4ff; font: inherit; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: underline; text-decoration-color: rgba(232, 244, 255, 0.28); text-underline-offset: 2px; cursor: pointer; }
+            .astronomy-band-range:hover { text-decoration-color: rgba(255, 224, 138, 0.9); }
+            .astronomy-band-range:focus-visible { outline: 2px solid rgba(255, 224, 138, 0.75); outline-offset: 2px; border-radius: 4px; }
             .astronomy-band::before { content: ""; position: absolute; left: 0; top: 0.42em; width: 7px; height: 7px; border-radius: 50%; }
             .astronomy-band--golden::before { background: #f2a33c; }
             .astronomy-band--blue::before { background: #2f6f9f; }
-            .astronomy-band strong { color: #e8f4ff; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: underline; text-decoration-color: rgba(232, 244, 255, 0.28); text-underline-offset: 2px; }
-            .astronomy-band:hover strong { text-decoration-color: rgba(255, 224, 138, 0.9); }
             .toggle-btn { padding: 4px 8px; border: 1px solid var(--divider-color); background: none; cursor: pointer; border-radius: 4px; font-family: sans-serif; }
             .toggle-btn.active { background-color: var(--primary-color); color: white; }
             .forecast-section { padding: 8px 20px; opacity: 1; transition: opacity ${this._fadeDuration}s ease-in-out; }
