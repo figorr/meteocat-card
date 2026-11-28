@@ -2432,27 +2432,32 @@ class MeteocatCard extends HTMLElement {
             .astronomy-section { padding: 8px 20px; }
             .astronomy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
             .astronomy-card { position: relative; overflow: hidden; border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.25)); border-radius: 10px; padding: 10px 12px; background: var(--secondary-background-color, rgba(127, 127, 127, 0.08)); }
-            .astronomy-card--day { background: linear-gradient(160deg, rgba(255, 183, 77, 0.20), rgba(3, 169, 244, 0.08) 55%, rgba(255, 255, 255, 0.02)); }
-            .astronomy-card--night { background: linear-gradient(160deg, rgba(13, 71, 161, 0.38), rgba(0, 0, 0, 0.10)); }
-            .astronomy-card--night::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.55; background-image: radial-gradient(1px 1px at 18% 18%, rgba(255,255,255,0.8), transparent), radial-gradient(1px 1px at 72% 12%, rgba(255,255,255,0.65), transparent), radial-gradient(1.5px 1.5px at 42% 32%, rgba(255,255,255,0.55), transparent), radial-gradient(1px 1px at 86% 40%, rgba(255,255,255,0.45), transparent), radial-gradient(1px 1px at 28% 62%, rgba(255,255,255,0.5), transparent); }
+            .astronomy-card--day { background: linear-gradient(155deg, rgba(255, 183, 77, 0.24), rgba(255, 138, 0, 0.12) 55%, rgba(3, 169, 244, 0.10)); }
+            .astronomy-card--night { color: #e8f4ff; border-color: rgba(140, 200, 230, 0.28); background: linear-gradient(155deg, #0b4a63 0%, #073a52 48%, #05283b 100%); }
+            .astronomy-card--night::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0.85; background-image: radial-gradient(1.5px 1.5px at 20px 28px, rgba(255,255,255,0.95) 50%, transparent 51%), radial-gradient(1px 1px at 82px 16px, rgba(255,255,255,0.8) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 134px 52px, rgba(255,255,255,0.7) 50%, transparent 51%), radial-gradient(1px 1px at 48px 74px, rgba(255,255,255,0.6) 50%, transparent 51%), radial-gradient(1px 1px at 166px 88px, rgba(255,255,255,0.7) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 102px 106px, rgba(255,255,255,0.55) 50%, transparent 51%); background-size: 190px 120px; }
             .astronomy-card > * { position: relative; z-index: 1; }
             .astronomy-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; font-family: sans-serif; margin-bottom: 6px; }
             .astronomy-title-main { display: flex; align-items: center; gap: 6px; }
             .astronomy-title ha-icon, .astronomy-moon-icon { --mdc-icon-size: 26px; width: 26px; height: 26px; color: var(--secondary-text-color); filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.25)); }
             .astronomy-card--day .astronomy-title ha-icon { color: var(--warning-color, #ef6c00); filter: drop-shadow(0 0 8px rgba(255, 152, 0, 0.45)); }
+            .astronomy-card--night .astronomy-title ha-icon { color: #d7efff; filter: drop-shadow(0 0 8px rgba(190, 230, 255, 0.45)); }
             .astronomy-state { font-size: 0.78em; font-weight: 500; color: var(--secondary-text-color); text-align: right; }
+            .astronomy-card--night .astronomy-state { color: rgba(232, 244, 255, 0.75); }
             .astronomy-times { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85em; font-family: sans-serif; }
             .astronomy-event { display: flex; flex-direction: column; gap: 1px; }
             .astronomy-event--end { text-align: right; }
             .astronomy-event span { color: var(--secondary-text-color); }
+            .astronomy-card--night .astronomy-event span, .astronomy-card--night .astronomy-event small { color: rgba(232, 244, 255, 0.72); }
             .astronomy-event strong { font-size: 1.05em; font-weight: 600; font-variant-numeric: tabular-nums; }
             .astronomy-event small { color: var(--secondary-text-color); font-size: 0.9em; }
             .astronomy-arc { display: block; width: 100%; height: 130px; margin: 2px 0; overflow: visible; }
-            .astronomy-facts { display: flex; flex-direction: column; gap: 4px; font-size: 0.9em; font-family: sans-serif; }
-            .astronomy-fact { display: flex; justify-content: space-between; gap: 8px; }
-            .astronomy-fact-label { display: flex; align-items: center; gap: 4px; color: var(--secondary-text-color); }
-            .astronomy-fact-label ha-icon { --mdc-icon-size: 16px; width: 16px; height: 16px; }
-            .astronomy-fact strong { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+            .astronomy-facts { display: flex; flex-direction: column; gap: 2px; font-size: 0.88em; font-family: sans-serif; }
+            .astronomy-fact { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; line-height: 1.2; }
+            .astronomy-fact-label { display: flex; align-items: center; gap: 5px; color: var(--secondary-text-color); font-size: 1em; line-height: 1.2; }
+            .astronomy-card--night .astronomy-fact-label { color: rgba(232, 244, 255, 0.72); }
+            .astronomy-fact-label ha-icon { --mdc-icon-size: 16px; width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+            .astronomy-fact strong { display: inline-flex; align-items: center; font-size: 1em; font-weight: 500; line-height: 1.2; color: var(--primary-text-color); text-align: right; font-variant-numeric: tabular-nums; }
+            .astronomy-card--night .astronomy-fact strong { color: #f5fbff; }
             .astronomy-unavailable { color: var(--secondary-text-color); padding: 8px; font-family: sans-serif; }
             .toggle-btn { padding: 4px 8px; border: 1px solid var(--divider-color); background: none; cursor: pointer; border-radius: 4px; font-family: sans-serif; }
             .toggle-btn.active { background-color: var(--primary-color); color: white; }
