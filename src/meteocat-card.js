@@ -1651,7 +1651,7 @@ class MeteocatCard extends HTMLElement {
       const cardRect = card.getBoundingClientRect();
       const arcRect = arc.getBoundingClientRect();
       if (!cardRect.height || !arcRect.height) return;
-      const horizon = arcRect.top - cardRect.top + arcRect.height * (90 / 110);
+      const horizon = arcRect.top - cardRect.top + arcRect.height * ((90 - 18) / 92);
       const percent = Math.max(0, Math.min(100, (horizon / cardRect.height) * 100));
       card.style.setProperty("--astronomy-horizon", `${percent}%`);
     });
@@ -1659,7 +1659,8 @@ class MeteocatCard extends HTMLElement {
 
   _buildAstronomyArc(progress, visible, kind) {
     const width = 320;
-    const height = 110;
+    const viewBoxTop = 18;
+    const viewBoxHeight = 90;
     const startX = 16;
     const startY = 90;
     const endX = 304;
@@ -1698,7 +1699,7 @@ class MeteocatCard extends HTMLElement {
         </defs>`;
     const dash = visible ? "" : ' stroke-dasharray="6 6"';
     return `
-      <svg class="astronomy-arc" viewBox="0 0 ${width} ${height}" role="img" aria-label="${getTranslation(this._hass, isSun ? "sun_title" : "moon_title")}">
+      <svg class="astronomy-arc" viewBox="0 ${viewBoxTop} ${width} ${viewBoxHeight}" role="img" aria-label="${getTranslation(this._hass, isSun ? "sun_title" : "moon_title")}">
         ${defs}
         <line x1="${startX}" y1="${startY}" x2="${endX}" y2="${startY}" stroke="rgba(190, 225, 245, 0.32)" stroke-width="1" />
         <path d="M ${startX} ${startY} Q ${controlX} ${controlY} ${endX} ${startY} L ${startX} ${startY} Z" fill="url(#${fillId})" />
@@ -3168,7 +3169,7 @@ class MeteocatCard extends HTMLElement {
             .astronomy-card--night .astronomy-event span, .astronomy-card--night .astronomy-event small { color: rgba(232, 244, 255, 0.72); }
             .astronomy-event strong { font-size: 1.05em; font-weight: 600; font-variant-numeric: tabular-nums; }
             .astronomy-event small { color: var(--secondary-text-color); font-size: 0.9em; }
-            .astronomy-arc { display: block; width: 100%; height: auto; aspect-ratio: 320 / 110; margin: 2px 0; overflow: visible; }
+            .astronomy-arc { display: block; width: 100%; height: auto; aspect-ratio: 320 / 92; margin: 2px 0; overflow: visible; }
             .astronomy-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; font-family: sans-serif; }
             @container (min-width: 400px) {
               .astronomy-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
