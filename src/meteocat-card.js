@@ -3156,6 +3156,10 @@ class MeteocatCard extends HTMLElement {
             @container (min-width: 560px) {
               .astronomy-hero { grid-template-areas: "globe head" "globe body"; align-items: start; }
             }
+            @container (max-width: 320px) {
+              .astronomy-hero-clock { font-size: 1.85rem; }
+              .astronomy-hero-head { padding-left: 4%; }
+            }
             .astronomy-hero--day { background: radial-gradient(120% 160% at 10% 6%, rgba(255, 190, 92, 0.26), transparent 55%), linear-gradient(140deg, #0b4a63 0%, #073a52 60%, #04212f 100%); }
             .astronomy-globe-wrap { grid-area: globe; align-self: center; position: relative; width: 100%; max-width: 210px; margin: 0; cursor: grab; touch-action: none; }
             .astronomy-globe-wrap::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; background: radial-gradient(circle, rgba(92, 186, 235, 0.28), transparent 66%); filter: blur(10px); pointer-events: none; }
@@ -3163,7 +3167,7 @@ class MeteocatCard extends HTMLElement {
             .astronomy-globe { position: relative; display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.32)); }
             .astronomy-globe-hint { margin-top: 4px; text-align: center; font-size: 0.68em; line-height: 1.35; color: rgba(232, 244, 255, 0.6); }
             .astronomy-hero-body { grid-area: body; align-self: stretch; display: flex; flex-direction: column; gap: 9px; }
-            .astronomy-hero-head { grid-area: head; align-self: center; display: flex; flex-direction: column; align-items: center; min-width: 0; gap: 6px; text-align: center; }
+            .astronomy-hero-head { grid-area: head; align-self: start; display: flex; flex-direction: column; align-items: center; min-width: 0; gap: 6px; padding-left: 12%; box-sizing: border-box; text-align: center; }
             .astronomy-hero-phase-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
             .astronomy-hero-clock { font-size: clamp(2.2rem, 6.2vw, 3.4rem); font-weight: 300; line-height: 1; letter-spacing: -0.02em; color: #f5fbff; font-variant-numeric: tabular-nums; }
             .astronomy-now-btn { margin-left: 0; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(232, 244, 255, 0.35); background: rgba(255, 255, 255, 0.08); color: #e8f4ff; font: 600 0.72em/1.1 sans-serif; cursor: pointer; }
