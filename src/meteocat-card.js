@@ -2480,7 +2480,7 @@ class MeteocatCard extends HTMLElement {
     return `
       <div class="forecast-section astronomy-section">
         ${this._renderSunHero(sun, sunToday)}
-        <div class="astronomy-toggles">
+        <div class="astronomy-toggles ${sunProgress.visible ? "astronomy-toggles--day" : "astronomy-toggles--night"}">
           <button type="button" class="astronomy-toggle" data-role="toggle-panel" data-panel="sun" aria-controls="astronomy-sun-panel" aria-expanded="${showSun}">
             <ha-icon icon="mdi:weather-sunny"></ha-icon><span>${getTranslation(this._hass, "sun_title")}</span><ha-icon class="chevron" icon="mdi:chevron-down"></ha-icon>
           </button>
@@ -3213,10 +3213,12 @@ class MeteocatCard extends HTMLElement {
             .astronomy-toggles { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
             .astronomy-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.3)); background: var(--secondary-background-color, rgba(127, 127, 127, 0.08)); color: var(--primary-text-color); font: 600 0.8em/1.1 sans-serif; cursor: pointer; transition: border-color 0.2s ease, background-color 0.2s ease; }
             .astronomy-toggle ha-icon { --mdc-icon-size: 16px; width: 16px; height: 16px; }
-            .astronomy-toggle .chevron { color: var(--secondary-text-color); transition: transform 0.2s ease; }
-            .astronomy-toggle[aria-expanded="true"] { border-color: var(--primary-color); }
+            .astronomy-toggles--night .astronomy-toggle { background: linear-gradient(140deg, #0b4a63 0%, #073a52 55%, #04212f 100%); color: #e8f4ff; border-color: rgba(140, 200, 230, 0.3); }
+            .astronomy-toggles--day .astronomy-toggle { background: linear-gradient(140deg, rgba(255, 183, 77, 0.52), rgba(255, 138, 0, 0.34) 60%, rgba(206, 178, 142, 0.3)); color: var(--primary-text-color); border-color: rgba(160, 120, 70, 0.35); }
+            .astronomy-toggle .chevron { color: inherit; opacity: 0.65; transition: transform 0.2s ease; }
+            .astronomy-toggle[aria-expanded="true"] { border-color: currentColor; }
             .astronomy-toggle[aria-expanded="true"] .chevron { transform: rotate(180deg); }
-            .astronomy-toggle:hover { border-color: var(--primary-color); }
+            .astronomy-toggle:hover { border-color: currentColor; }
             .astronomy-toggle:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
             .astronomy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
             .astronomy-grid--single { grid-template-columns: minmax(0, 620px); justify-content: center; }
