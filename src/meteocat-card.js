@@ -1778,6 +1778,24 @@ class MeteocatCard extends HTMLElement {
     return { label: "night", className: "is-night" };
   }
 
+  _sunPhaseAt(minute, elevation) {
+    const ranges = this._heroBandRanges;
+    if (ranges) {
+      const within = (range) => Array.isArray(range)
+        && Number.isFinite(range[0])
+        && Number.isFinite(range[1])
+        && minute >= range[0]
+        && minute < range[1];
+      if (within(ranges.goldenMorning) || within(ranges.goldenEvening)) {
+        return { label: "golden_hour", className: "is-golden" };
+      }
+      if (within(ranges.blueMorning) || within(ranges.blueEvening)) {
+        return { label: "blue_hour", className: "is-blue" };
+      }
+    }
+    return this._sunPhase(elevation);
+  }
+
   _formatShadow(elevation) {
     if (!Number.isFinite(elevation) || elevation <= 0) return "-";
     const metres = 1.8 / Math.tan((elevation * Math.PI) / 180);
@@ -1828,13 +1846,29 @@ class MeteocatCard extends HTMLElement {
     const attrs = sun?.attributes || {};
     const daylight = this._resolveDaylight(sunToday);
     this._heroSamples = Array.isArray(attrs.today_positions) ? attrs.today_positions : null;
+    const dayStartMs = daylight ? daylight.startMs : new Date().setHours(0, 0, 0, 0);
+    const toMinute = (value) => {
+      if (!value) return null;
+      const ms = new Date(value).getTime();
+      return isFinite(ms) ? Math.round((ms - dayStartMs) / 60000) : null;
+    };
+    const blueMorningEnd = toMinute(sunToday?.blue_hour_morning_end);
+    const goldenMorningEnd = toMinute(sunToday?.golden_hour_morning_end);
+    const goldenEveningStart = toMinute(sunToday?.golden_hour_evening_start);
+    const blueEveningStart = toMinute(sunToday?.blue_hour_evening_start);
+    this._heroBandRanges = {
+      blueMorning: [toMinute(sunToday?.dawn_civil), blueMorningEnd],
+      goldenMorning: [blueMorningEnd, goldenMorningEnd],
+      goldenEvening: [goldenEveningStart, blueEveningStart],
+      blueEvening: [blueEveningStart, toMinute(sunToday?.dusk_civil)],
+    };
     const nowMinute = this._heroNowMinute(daylight);
     const selectedMinute = this._sliderMinute != null ? this._sliderMinute : nowMinute;
     const point = this._heroPoint(selectedMinute);
     const elevation = point ? point.elevation : Number(attrs.elevation);
     const azimuth = point ? point.azimuth : Number(attrs.azimuth);
     const hasPosition = Number.isFinite(elevation) && Number.isFinite(azimuth);
-    const phase = this._sunPhase(elevation);
+    const phase = this._sunPhaseAt(selectedMinute, elevation);
     const phaseLabel = getTranslation(this._hass, phase.label);
     const timeLabel = this._heroTimeLabel(selectedMinute, daylight);
     const altitudeLabel = hasPosition ? `${this._formatNumber(elevation, 1)}°` : "-";
@@ -2261,7 +2295,7 @@ class MeteocatCard extends HTMLElement {
     };
 
     setText("astronomy-clock", this._heroTimeLabel(minute, this._astronomyWindow));
-    const phase = this._sunPhase(point.elevation);
+    const phase = this._sunPhaseAt(minute, point.elevation);
     const pill = this.shadowRoot?.querySelector?.('[data-role="hero-phase"]');
     if (pill) pill.className = `astronomy-phase ${phase.className}`;
     setText("hero-phase-label", getTranslation(this._hass, phase.label));
@@ -3198,10 +3232,10 @@ class MeteocatCard extends HTMLElement {
             .astronomy-slider-marks { position: relative; height: 13px; font-size: 0.64em; color: rgba(232, 244, 255, 0.62); font-variant-numeric: tabular-nums; }
             .astronomy-slider-marks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
             .astronomy-hero-bands { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 2px; font-size: 0.72em; color: rgba(232, 244, 255, 0.68); }
-            .astronomy-band { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 6px; white-space: normal; border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; }
+            .astronomy-band { position: relative; display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: flex-start; gap: 4px 6px; padding-left: 13px; white-space: normal; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
             .astronomy-band:hover strong { text-decoration: underline; }
             .astronomy-band:focus-visible { outline: 2px solid rgba(255, 224, 138, 0.75); outline-offset: 2px; border-radius: 4px; }
-            .astronomy-band::before { content: ""; width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; }
+            .astronomy-band::before { content: ""; position: absolute; left: 0; top: 0.42em; width: 7px; height: 7px; border-radius: 50%; }
             .astronomy-band--golden::before { background: #f2a33c; }
             .astronomy-band--blue::before { background: #2f6f9f; }
             .astronomy-band strong { color: #e8f4ff; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: underline; text-decoration-color: rgba(232, 244, 255, 0.28); text-underline-offset: 2px; }
