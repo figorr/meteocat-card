@@ -1714,7 +1714,7 @@ class MeteocatCard extends HTMLElement {
     return `
       <svg class="astronomy-arc" viewBox="0 ${viewBoxTop} ${width} ${viewBoxHeight}" role="img" aria-label="${getTranslation(this._hass, isSun ? "sun_title" : "moon_title")}">
         ${defs}
-        <line x1="${startX}" y1="${startY}" x2="${endX}" y2="${startY}" stroke="rgba(190, 225, 245, 0.32)" stroke-width="1" />
+        <line x1="${startX}" y1="${startY}" x2="${endX}" y2="${startY}" stroke="currentColor" opacity="0.25" stroke-width="1" />
         <path d="M ${startX} ${startY} Q ${controlX} ${controlY} ${endX} ${startY} L ${startX} ${startY} Z" fill="url(#${fillId})" />
         <path d="M ${startX} ${startY} Q ${controlX} ${controlY} ${endX} ${startY}" fill="none" stroke="${stroke}" stroke-width="3" stroke-linecap="round"${dash} />
         ${marker}
@@ -1941,9 +1941,8 @@ class MeteocatCard extends HTMLElement {
     const selectedMoment = new Date(daylight ? daylight.startMs : new Date().setHours(0, 0, 0, 0));
     selectedMoment.setMinutes(selectedMinute);
     const sliderPct = this._daylightPct(daylight, selectedMoment.getTime());
-    const isNightHero = phase.className === "is-night"
-      || phase.className === "is-twilight"
-      || phase.className === "is-blue";
+    const sunVisible = this._astronomyProgress(sunToday?.sunrise, sunToday?.sunset).visible;
+    const isNightHero = !sunVisible;
 
     const subsolarLatitude = point ? point.subsolarLatitude : Number(attrs.subsolar_latitude);
     const subsolarLongitude = point ? point.subsolarLongitude : Number(attrs.subsolar_longitude);
@@ -2517,7 +2516,7 @@ class MeteocatCard extends HTMLElement {
               ${this._renderAstronomyStat(getTranslation(this._hass, "elevation_azimuth"), sunPositionValue, "mdi:compass-outline", "#68c2e3")}
             </div>
           </section>
-          <section id="astronomy-moon-panel" data-panel-section="moon" ${showMoon ? "" : "hidden"} class="astronomy-card astronomy-card--night">
+          <section id="astronomy-moon-panel" data-panel-section="moon" ${showMoon ? "" : "hidden"} class="astronomy-card ${sunProgress.visible ? "astronomy-card--day" : "astronomy-card--night"}">
             <div class="astronomy-title">
               <div class="astronomy-title-main">
                 <ha-icon icon="${moonPhaseIcon}" class="astronomy-moon-icon"></ha-icon>
@@ -3214,7 +3213,7 @@ class MeteocatCard extends HTMLElement {
             .astronomy-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.3)); background: var(--secondary-background-color, rgba(127, 127, 127, 0.08)); color: var(--primary-text-color); font: 600 0.8em/1.1 sans-serif; cursor: pointer; transition: border-color 0.2s ease, background-color 0.2s ease; }
             .astronomy-toggle ha-icon { --mdc-icon-size: 16px; width: 16px; height: 16px; }
             .astronomy-toggles--night .astronomy-toggle { background: linear-gradient(140deg, #0b4a63 0%, #073a52 55%, #04212f 100%); color: #e8f4ff; border-color: rgba(140, 200, 230, 0.3); }
-            .astronomy-toggles--day .astronomy-toggle { background: linear-gradient(140deg, rgba(255, 183, 77, 0.52), rgba(255, 138, 0, 0.34) 60%, rgba(206, 178, 142, 0.3)); color: var(--primary-text-color); border-color: rgba(160, 120, 70, 0.35); }
+            .astronomy-toggles--day .astronomy-toggle { background: linear-gradient(140deg, #c3e9f9 0%, #e6f5fd 60%, #f4e4ca 100%); color: #12303f; border-color: rgba(90, 130, 150, 0.4); }
             .astronomy-toggle .chevron { color: inherit; opacity: 0.65; transition: transform 0.2s ease; }
             .astronomy-toggle[aria-expanded="true"] { border-color: currentColor; }
             .astronomy-toggle[aria-expanded="true"] .chevron { transform: rotate(180deg); }
@@ -3227,7 +3226,17 @@ class MeteocatCard extends HTMLElement {
               .astronomy-grid, .astronomy-grid--single { grid-template-columns: minmax(0, 1fr); }
             }
             .astronomy-card { --astronomy-horizon: 65%; container-type: inline-size; position: relative; overflow: hidden; border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.25)); border-radius: 10px; padding: 10px 12px; background: var(--secondary-background-color, rgba(127, 127, 127, 0.08)); }
-            .astronomy-card--day { background: linear-gradient(to bottom, rgba(255, 183, 77, 0.26) 0%, rgba(255, 138, 0, 0.16) calc(var(--astronomy-horizon) - 12%), rgba(255, 199, 128, 0.14) var(--astronomy-horizon), rgba(206, 178, 142, 0.20) 100%); }
+            .astronomy-card--day { color: #12303f; border-color: rgba(120, 170, 200, 0.45); background: linear-gradient(to bottom, #c3e9f9 0%, #e6f5fd calc(var(--astronomy-horizon) - 12%), #ffe0a8 var(--astronomy-horizon), #f4e4ca 100%); }
+            .astronomy-card--day .astronomy-title { color: #12303f; }
+            .astronomy-card--day .astronomy-state { color: rgba(18, 48, 63, 0.65); }
+            .astronomy-card--day .astronomy-event span,
+            .astronomy-card--day .astronomy-event small { color: rgba(18, 48, 63, 0.65); }
+            .astronomy-card--day .astronomy-event strong { color: #12303f; }
+            .astronomy-card--day .astronomy-moon-icon { color: #4f6b7d; }
+            .astronomy-card--day .astronomy-arc { --secondary-text-color: #5b7a8c; }
+            .astronomy-card--day .astronomy-stat { background: rgba(255, 255, 255, 0.55); border-color: rgba(90, 130, 150, 0.25); }
+            .astronomy-card--day .astronomy-stat-head { color: rgba(18, 48, 63, 0.65); }
+            .astronomy-card--day .astronomy-stat-value { color: #12303f; }
             .astronomy-card--night { color: #e8f4ff; border-color: rgba(140, 200, 230, 0.28); background: linear-gradient(to bottom, #0b4a63 0%, #073a52 calc(var(--astronomy-horizon) - 10%), #05283b var(--astronomy-horizon), #04202e calc(var(--astronomy-horizon) + 10%), #021722 100%); }
             .astronomy-card--night::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--astronomy-horizon); z-index: 0; pointer-events: none; opacity: 0.9; background-image: radial-gradient(1.5px 1.5px at 18px 22px, rgba(255,255,255,0.95) 50%, transparent 51%), radial-gradient(1px 1px at 62px 10px, rgba(255,255,255,0.75) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 112px 40px, rgba(255,255,255,0.85) 50%, transparent 51%), radial-gradient(1px 1px at 148px 18px, rgba(255,255,255,0.65) 50%, transparent 51%), radial-gradient(1px 1px at 34px 62px, rgba(255,255,255,0.7) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 86px 78px, rgba(255,255,255,0.8) 50%, transparent 51%), radial-gradient(1px 1px at 132px 66px, rgba(255,255,255,0.6) 50%, transparent 51%), radial-gradient(1px 1px at 6px 44px, rgba(255,255,255,0.55) 50%, transparent 51%); background-size: 170px 100px; }
             .astronomy-card > * { position: relative; z-index: 1; }
@@ -3259,7 +3268,7 @@ class MeteocatCard extends HTMLElement {
             .astronomy-card--night .astronomy-stat-head { color: rgba(232, 244, 255, 0.64); }
             .astronomy-stat-value { margin-top: 2px; font-size: 0.9em; font-weight: 500; line-height: 1.15; color: var(--primary-text-color); font-variant-numeric: tabular-nums; }
             .astronomy-card--night .astronomy-stat-value { color: #f5fbff; }
-            .astronomy-stat-bar { position: absolute; left: 8px; right: 8px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--stat-accent, var(--primary-color)); opacity: 0.9; }
+            .astronomy-stat-bar { position: absolute; left: 8px; right: 8px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--stat-accent, var(--primary-color)); opacity: 0.9; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08); }
             .astronomy-unavailable { color: var(--secondary-text-color); padding: 8px; font-family: sans-serif; }
             .astronomy-hero-shell { container-type: inline-size; margin-bottom: 12px; }
             .astronomy-hero { --globe-size: clamp(140px, 42cqw, 210px); display: grid; grid-template-columns: var(--globe-size) minmax(0, 1fr); grid-template-areas: "globe head" "body body"; gap: 10px 14px; align-items: center; margin-bottom: 0; padding: 12px 14px; border: 1px solid rgba(140, 200, 230, 0.28); border-radius: 12px; color: #e8f4ff; background: linear-gradient(140deg, #0b4a63 0%, #073a52 55%, #04212f 100%); font-family: sans-serif; overflow: hidden; }
@@ -3274,7 +3283,20 @@ class MeteocatCard extends HTMLElement {
               .astronomy-hero-clock { font-size: 1.85rem; }
               .astronomy-hero-head { padding-left: 4%; }
             }
-            .astronomy-hero--day { background: radial-gradient(120% 160% at 10% 6%, rgba(255, 190, 92, 0.26), transparent 55%), linear-gradient(140deg, #0b4a63 0%, #073a52 60%, #04212f 100%); }
+            .astronomy-hero--day { color: #12303f; border-color: rgba(120, 180, 210, 0.5); background: radial-gradient(90% 120% at 12% 8%, rgba(255, 214, 140, 0.55), transparent 55%), linear-gradient(150deg, #bfe8f8 0%, #dff4fc 55%, #f6e7cc 100%); }
+            .astronomy-hero--day .astronomy-hero-clock { color: #0f2b3a; }
+            .astronomy-hero--day .astronomy-phase { color: rgba(18, 48, 63, 0.7); }
+            .astronomy-hero--day .astronomy-hero-k { color: rgba(18, 48, 63, 0.6); }
+            .astronomy-hero--day .astronomy-hero-v { color: #12303f; }
+            .astronomy-hero--day .astronomy-hero-bands { color: rgba(18, 48, 63, 0.7); }
+            .astronomy-hero--day .astronomy-band strong { color: #12303f; }
+            .astronomy-hero--day .astronomy-band-range { color: #12303f; text-decoration-color: rgba(18, 48, 63, 0.3); }
+            .astronomy-hero--day .astronomy-band-range:hover { text-decoration-color: rgba(18, 48, 63, 0.8); }
+            .astronomy-hero--day .astronomy-globe-hint { color: rgba(18, 48, 63, 0.6); }
+            .astronomy-hero--day .astronomy-slider-marks { color: rgba(18, 48, 63, 0.65); }
+            .astronomy-hero--day .astronomy-slider-mark { background: rgba(18, 48, 63, 0.45); }
+            .astronomy-hero--day .astronomy-now-btn { color: #12303f; border-color: rgba(18, 48, 63, 0.35); background: rgba(255, 255, 255, 0.4); }
+            .astronomy-hero--day .astronomy-now-btn:hover { background: rgba(255, 255, 255, 0.65); }
             .astronomy-globe-wrap { grid-area: globe; align-self: center; position: relative; width: var(--globe-size); max-width: 210px; margin: 0; cursor: grab; touch-action: none; }
             .astronomy-globe-wrap::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; background: radial-gradient(circle, rgba(92, 186, 235, 0.28), transparent 66%); filter: blur(10px); pointer-events: none; }
             .astronomy-globe-wrap.is-dragging { cursor: grabbing; }
