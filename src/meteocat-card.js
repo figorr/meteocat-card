@@ -33,6 +33,25 @@ const translations = {
     hourly_forecast: "Hourly Forecast",
     daily: "Daily",
     hourly: "Hourly",
+    astronomy: "Astronomy",
+    astronomy_unavailable: "Astronomy data unavailable",
+    sun_title: "Sun",
+    moon_title: "Moon",
+    sunrise_label: "Sunrise",
+    sunset_label: "Sunset",
+    moonrise_label: "Moonrise",
+    moonset_label: "Moonset",
+    daylight_duration: "Daylight",
+    solar_noon: "Solar noon",
+    next_sunrise: "Next sunrise",
+    next_sunset: "Next sunset",
+    next_full_moon: "Next full moon",
+    next_new_moon: "Next new moon",
+    moon_phase_label: "Moon phase",
+    moon_visibility: "Visible time",
+    azimuth_label: "Azimuth",
+    elevation: "Elevation",
+    elevation_azimuth: "Elevation / Azimuth",
     forecast_trend: "Forecast trend",
     chart_temperature: "Temperature",
     chart_max: "Max",
@@ -233,6 +252,25 @@ const translations = {
     hourly_forecast: "Pronóstico horario",
     daily: "Diario",
     hourly: "Horario",
+    astronomy: "Astronomía",
+    astronomy_unavailable: "Datos astronómicos no disponibles",
+    sun_title: "Sol",
+    moon_title: "Luna",
+    sunrise_label: "Amanecer",
+    sunset_label: "Atardecer",
+    moonrise_label: "Salida de la luna",
+    moonset_label: "Puesta de la luna",
+    daylight_duration: "Duración del día",
+    solar_noon: "Mediodía solar",
+    next_sunrise: "Próxima salida",
+    next_sunset: "Próxima puesta",
+    next_full_moon: "Próxima luna llena",
+    next_new_moon: "Próxima luna nueva",
+    moon_phase_label: "Fase lunar",
+    moon_visibility: "Tiempo visible",
+    azimuth_label: "Acimut",
+    elevation: "Elevación",
+    elevation_azimuth: "Elevación / Acimut",
     forecast_trend: "Tendencia de la previsión",
     chart_temperature: "Temperatura",
     chart_max: "Máx",
@@ -433,6 +471,25 @@ const translations = {
     hourly_forecast: "Previsió horària",
     daily: "Diari",
     hourly: "Horari",
+    astronomy: "Astronomia",
+    astronomy_unavailable: "Dades astronòmiques no disponibles",
+    sun_title: "Sol",
+    moon_title: "Lluna",
+    sunrise_label: "Sortida del sol",
+    sunset_label: "Posta del sol",
+    moonrise_label: "Sortida de la lluna",
+    moonset_label: "Posta de la lluna",
+    daylight_duration: "Durada del dia",
+    solar_noon: "Migdia solar",
+    next_sunrise: "Propera sortida",
+    next_sunset: "Propera posta",
+    next_full_moon: "Propera lluna plena",
+    next_new_moon: "Propera lluna nova",
+    moon_phase_label: "Fase lunar",
+    moon_visibility: "Temps visible",
+    azimuth_label: "Azimut",
+    elevation: "Elevació",
+    elevation_azimuth: "Elevació / Azimut",
     forecast_trend: "Tendència de la previsió",
     chart_temperature: "Temperatura",
     chart_max: "Màx",
@@ -887,6 +944,7 @@ class MeteocatCard extends HTMLElement {
       option_show_moon_info: true,
       option_show_moon_times: true,
       option_show_eto: true,
+      option_show_astronomy: false,
       option_show_chart: true,
       option_detail_tap_more_info: true,
       option_show_alert_badges: true,
@@ -909,6 +967,7 @@ class MeteocatCard extends HTMLElement {
       option_show_moon_info: true,
       option_show_moon_times: true,
       option_show_eto: true,
+      option_show_astronomy: false,
       option_show_chart: true,
       option_detail_tap_more_info: true,
       option_show_alert_badges: true,
@@ -1501,6 +1560,199 @@ class MeteocatCard extends HTMLElement {
     }
   }
 
+  _formatAstronomyMoment(value) {
+    if (!value) return { date: "-", time: "-" };
+    const date = new Date(value);
+    if (!isFinite(date.getTime())) return { date: "-", time: "-" };
+    const lang = this._hass?.language || "es-ES";
+    return {
+      date: date.toLocaleDateString(lang, { day: "2-digit", month: "2-digit", year: "numeric" }),
+      time: date.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }),
+    };
+  }
+
+  _formatAstronomyDate(value) {
+    if (!value) return "-";
+    const normalized = value.length <= 10 ? `${value}T12:00:00` : value;
+    const date = new Date(normalized);
+    if (!isFinite(date.getTime())) return "-";
+    const lang = this._hass?.language || "es-ES";
+    return date.toLocaleDateString(lang, { day: "2-digit", month: "2-digit", year: "numeric" });
+  }
+
+  _formatAstronomyHours(hours) {
+    const numeric = Number(hours);
+    if (!isFinite(numeric) || numeric < 0) return "-";
+    const totalMinutes = Math.round(numeric * 60);
+    return `${Math.floor(totalMinutes / 60)} h ${totalMinutes % 60} min`;
+  }
+
+  _astronomyProgress(start, end, now = new Date()) {
+    const startMs = start ? new Date(start).getTime() : NaN;
+    const endMs = end ? new Date(end).getTime() : NaN;
+    const nowMs = now.getTime();
+    if (!isFinite(startMs) || !isFinite(endMs) || endMs <= startMs) {
+      return { visible: false, progress: 0 };
+    }
+    if (nowMs < startMs) return { visible: false, progress: 0 };
+    if (nowMs > endMs) return { visible: false, progress: 1 };
+    return {
+      visible: true,
+      progress: Math.max(0, Math.min(1, (nowMs - startMs) / (endMs - startMs))),
+    };
+  }
+
+  _buildAstronomyArc(progress, visible, kind) {
+    const width = 320;
+    const height = 120;
+    const startX = 16;
+    const startY = 100;
+    const endX = 304;
+    const controlX = 160;
+    const controlY = -8;
+    const t = Math.max(0, Math.min(1, progress));
+    const oneMinusT = 1 - t;
+    const x = oneMinusT * oneMinusT * startX + 2 * oneMinusT * t * controlX + t * t * endX;
+    const y = oneMinusT * oneMinusT * startY + 2 * oneMinusT * t * controlY + t * t * startY;
+    const isSun = kind === "sun";
+    const gradientId = isSun ? "mc-astronomy-sun-arc" : "mc-astronomy-moon-arc";
+    const stroke = isSun ? `url(#${gradientId})` : "var(--secondary-text-color, #90a4ae)";
+    const marker = visible
+      ? `<circle cx="${x}" cy="${y}" r="${isSun ? 8 : 7}" fill="${isSun ? `url(#${gradientId})` : "var(--secondary-text-color, #90a4ae)"}" stroke="var(--ha-card-background, var(--card-background-color, #fff))" stroke-width="2" />`
+      : "";
+    const gradient = isSun
+      ? `<defs><linearGradient id="${gradientId}" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="var(--warning-color, #ef6c00)" stop-opacity="0.55"/><stop offset="50%" stop-color="var(--warning-color, #ef6c00)"/><stop offset="100%" stop-color="var(--warning-color, #ef6c00)" stop-opacity="0.55"/></linearGradient></defs>`
+      : "";
+    const dash = visible ? "" : ' stroke-dasharray="6 6"';
+    return `
+      <svg class="astronomy-arc" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="${getTranslation(this._hass, isSun ? "sun_title" : "moon_title")}">
+        ${gradient}
+        <line x1="${startX}" y1="${startY}" x2="${endX}" y2="${startY}" stroke="var(--divider-color, rgba(127,127,127,0.35))" stroke-width="1" />
+        <path d="M ${startX} ${startY} Q ${controlX} ${controlY} ${endX} ${startY}" fill="none" stroke="${stroke}" stroke-width="3" stroke-linecap="round"${dash} />
+        ${marker}
+      </svg>
+    `;
+  }
+
+  _renderAstronomyFact(label, value) {
+    return `<div class="astronomy-fact"><span>${label}</span><strong>${value}</strong></div>`;
+  }
+
+  _renderAstronomyTab(sun, sunToday, moonPhase, moonAttrs, moonrise, moonset) {
+    const sunRise = sunToday.sunrise
+      || sun?.attributes?.sunrise
+      || this._hass.states[this._config.sunrise_entity]?.state;
+    const sunSet = sunToday.sunset
+      || sun?.attributes?.sunset
+      || this._hass.states[this._config.sunset_entity]?.state;
+    const sunNoon = sunToday.noon || sun?.attributes?.noon;
+    const daylight = sunToday.daylight_duration ?? sun?.attributes?.daylight_duration;
+    const nextRise = sun?.attributes?.next_sunrise || sunRise;
+    const currentElevation = sun?.attributes?.elevation;
+    const currentAzimuth = sun?.attributes?.azimuth;
+
+    const moonRise = moonrise?.state;
+    const moonSet = moonset?.state;
+    const moonProgress = this._astronomyProgress(moonRise, moonSet);
+    const sunProgress = this._astronomyProgress(sunRise, sunSet);
+    const sunParts = this._formatAstronomyMoment(sunRise);
+    const sunSetParts = this._formatAstronomyMoment(sunSet);
+    const moonRiseParts = this._formatAstronomyMoment(moonRise);
+    const moonSetParts = this._formatAstronomyMoment(moonSet);
+    const nextRiseParts = this._formatAstronomyMoment(nextRise);
+
+    const sunDuration = daylight != null
+      ? this._formatAstronomyHours(daylight)
+      : this._formatAstronomyHours(
+        sunRise && sunSet ? (new Date(sunSet) - new Date(sunRise)) / 3600000 : null
+      );
+    const moonDuration = moonRise && moonSet
+      ? this._formatAstronomyHours(
+        ((new Date(moonSet) - new Date(moonRise) + 86400000) % 86400000) / 3600000
+      )
+      : "-";
+    const moonPhaseLabel = getTranslation(this._hass, moonPhase?.state || "unknown");
+    const moonPhaseIcon = this._getMoonIcon(moonPhase?.state);
+    const nextFull = this._formatAstronomyDate(moonAttrs.next_full_moon);
+    const nextNew = this._formatAstronomyDate(moonAttrs.next_new_moon);
+
+    const sunPositionFact = currentElevation != null
+      ? this._renderAstronomyFact(
+        getTranslation(this._hass, "elevation_azimuth"),
+        `${this._formatNumber(currentElevation, 0)}° / ${this._formatNumber(currentAzimuth, 0)}°`
+      )
+      : "";
+
+    if (!sunRise && !sunSet && !moonRise && !moonSet) {
+      return `
+        <div class="forecast-section astronomy-section">
+          <div class="astronomy-unavailable">${getTranslation(this._hass, "astronomy_unavailable")}</div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="forecast-section astronomy-section">
+        <div class="astronomy-grid">
+          <section class="astronomy-card">
+            <div class="astronomy-title">
+              <ha-icon icon="mdi:weather-sunny"></ha-icon>
+              <span>${getTranslation(this._hass, "sun_title")}</span>
+            </div>
+            <div class="astronomy-times">
+              <div class="astronomy-event">
+                <span>${getTranslation(this._hass, "sunrise_label")}</span>
+                <strong>${sunParts.time}</strong>
+                <small>${sunParts.date}</small>
+              </div>
+              <div class="astronomy-event astronomy-event--end">
+                <span>${getTranslation(this._hass, "sunset_label")}</span>
+                <strong>${sunSetParts.time}</strong>
+                <small>${sunSetParts.date}</small>
+              </div>
+            </div>
+            ${this._buildAstronomyArc(sunProgress.progress, sunProgress.visible, "sun")}
+            <div class="astronomy-facts">
+              ${this._renderAstronomyFact(getTranslation(this._hass, "daylight_duration"), sunDuration)}
+              ${this._renderAstronomyFact(getTranslation(this._hass, "next_sunrise"), nextRiseParts.time)}
+              ${this._renderAstronomyFact(getTranslation(this._hass, "solar_noon"), this._formatAstronomyMoment(sunNoon).time)}
+              ${sunPositionFact}
+            </div>
+          </section>
+          <section class="astronomy-card">
+            <div class="astronomy-title">
+              <ha-icon icon="${moonPhaseIcon}"></ha-icon>
+              <span>${getTranslation(this._hass, "moon_title")}</span>
+            </div>
+            <div class="astronomy-times">
+              <div class="astronomy-event">
+                <span>${getTranslation(this._hass, "moonrise_label")}</span>
+                <strong>${moonRiseParts.time}</strong>
+                <small>${moonRiseParts.date}</small>
+              </div>
+              <div class="astronomy-event astronomy-event--end">
+                <span>${getTranslation(this._hass, "moonset_label")}</span>
+                <strong>${moonSetParts.time}</strong>
+                <small>${moonSetParts.date}</small>
+              </div>
+            </div>
+            ${this._buildAstronomyArc(moonProgress.progress, moonProgress.visible, "moon")}
+            <div class="astronomy-facts">
+              ${this._renderAstronomyFact(
+                getTranslation(this._hass, "moon_phase_label"),
+                `${moonPhaseLabel} · ${this._formatNumber(moonAttrs.illuminated_percentage ?? "-", 0)}%`
+              )}
+              ${this._renderAstronomyFact(getTranslation(this._hass, "next_full_moon"), nextFull)}
+              ${this._renderAstronomyFact(getTranslation(this._hass, "next_new_moon"), nextNew)}
+              ${this._renderAstronomyFact(getTranslation(this._hass, "moon_visibility"), moonDuration)}
+            </div>
+          </section>
+        </div>
+      </div>
+    `;
+  }
+
+
   _getForecastPropFromWeather(forecast, date, propKey) {
     if (!forecast || !Array.isArray(forecast)) return undefined;
     const day = date.toDateString();
@@ -1681,6 +1933,9 @@ class MeteocatCard extends HTMLElement {
       const sun = this._config.sun_entity ? this._hass.states[this._config.sun_entity] : null;
       const sunState = sun?.state ? getTranslation(this._hass, sun.state, {}, sun.state) : "-";
       const sunAzimuth = sun?.attributes?.azimuth ?? "-";
+      const sunAttrs = sun?.attributes || {};
+      const sunToday = sunAttrs.today || {};
+      const moonAttrs = moonPhase?.attributes || {};
 
       if (!entity) {
         this._content.innerHTML = `<ha-card>
@@ -1708,19 +1963,34 @@ class MeteocatCard extends HTMLElement {
 
       this._dailyForecasts = await this._fetchForecasts("daily");
       this._hourlyForecasts = await this._fetchForecasts("hourly");
-      const chartHtml = this._buildForecastChart(
-        this._currentForecast,
-        this._currentForecast === "daily" ? this._dailyForecasts : this._hourlyForecasts
-      );
+      if (this._currentForecast === "astronomy" && !this._config.option_show_astronomy) {
+        this._currentForecast = "daily";
+      }
+      const chartHtml = this._currentForecast === "astronomy"
+        ? ""
+        : this._buildForecastChart(
+          this._currentForecast,
+          this._currentForecast === "daily" ? this._dailyForecasts : this._hourlyForecasts
+        );
 
       let forecastHtml = `
         <div class="forecast-toggle">
           <button class="toggle-btn ${this._currentForecast === 'daily' ? 'active' : ''}" id="daily-btn">${getTranslation(this._hass, 'daily')}</button>
           <button class="toggle-btn ${this._currentForecast === 'hourly' ? 'active' : ''}" id="hourly-btn">${getTranslation(this._hass, 'hourly')}</button>
+          ${this._config.option_show_astronomy ? `<button class="toggle-btn ${this._currentForecast === 'astronomy' ? 'active' : ''}" id="astronomy-btn">${getTranslation(this._hass, 'astronomy')}</button>` : ""}
         </div>
       `;
 
-      if (this._currentForecast === 'daily' && this._dailyForecasts.length > 0) {
+      if (this._currentForecast === 'astronomy' && this._config.option_show_astronomy) {
+        forecastHtml += this._renderAstronomyTab(
+          sun,
+          sunToday,
+          moonPhase,
+          moonAttrs,
+          moonrise,
+          moonset
+        );
+      } else if (this._currentForecast === 'daily' && this._dailyForecasts.length > 0) {
         forecastHtml += `
           <div class="forecast-section">
             <div class="forecast-title"><strong>${getTranslation(this._hass, 'daily_forecast')}</strong></div>
@@ -2127,6 +2397,23 @@ class MeteocatCard extends HTMLElement {
             .more-info-action:hover, .more-info-action:focus-visible { background: var(--secondary-background-color, rgba(127, 127, 127, 0.15)); }
             .more-info-action:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
             .forecast-toggle { display: flex; gap: 8px; padding: 8px 20px; }
+            .astronomy-section { padding: 8px 20px; }
+            .astronomy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+            .astronomy-card { border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.25)); border-radius: 8px; padding: 10px 12px; background: var(--secondary-background-color, rgba(127, 127, 127, 0.08)); }
+            .astronomy-title { display: flex; align-items: center; gap: 6px; font-weight: 600; font-family: sans-serif; margin-bottom: 6px; }
+            .astronomy-title ha-icon { color: var(--secondary-text-color); }
+            .astronomy-times { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85em; font-family: sans-serif; }
+            .astronomy-event { display: flex; flex-direction: column; gap: 1px; }
+            .astronomy-event--end { text-align: right; }
+            .astronomy-event span { color: var(--secondary-text-color); }
+            .astronomy-event strong { font-size: 1.05em; font-weight: 600; }
+            .astronomy-event small { color: var(--secondary-text-color); font-size: 0.9em; }
+            .astronomy-arc { display: block; width: 100%; height: 130px; margin: 2px 0; overflow: visible; }
+            .astronomy-facts { display: flex; flex-direction: column; gap: 4px; font-size: 0.9em; font-family: sans-serif; }
+            .astronomy-fact { display: flex; justify-content: space-between; gap: 8px; }
+            .astronomy-fact span { color: var(--secondary-text-color); }
+            .astronomy-fact strong { font-weight: 500; text-align: right; }
+            .astronomy-unavailable { color: var(--secondary-text-color); padding: 8px; font-family: sans-serif; }
             .toggle-btn { padding: 4px 8px; border: 1px solid var(--divider-color); background: none; cursor: pointer; border-radius: 4px; font-family: sans-serif; }
             .toggle-btn.active { background-color: var(--primary-color); color: white; }
             .forecast-section { padding: 8px 20px; opacity: 1; transition: opacity ${this._fadeDuration}s ease-in-out; }
@@ -2227,6 +2514,8 @@ class MeteocatCard extends HTMLElement {
             :host(.narrow) .current-feels { font-size: 0.8em; margin-top: 0; }
             :host(.narrow) .details { padding: 6px 12px 8px; font-size: 0.9em; }
             :host(.narrow) .forecast-toggle, :host(.narrow) .alerts-section, :host(.narrow) .attribution { padding-left: 12px; padding-right: 12px; }
+            :host(.narrow) .astronomy-section { padding: 8px 12px; }
+            :host(.narrow) .astronomy-grid { grid-template-columns: 1fr; }
             :host(.narrow) .forecast-section { padding: 8px 12px; }
           </style>
 
@@ -2257,6 +2546,7 @@ class MeteocatCard extends HTMLElement {
 
       const dailyBtn = this.shadowRoot.querySelector('#daily-btn');
       const hourlyBtn = this.shadowRoot.querySelector('#hourly-btn');
+      const astronomyBtn = this.shadowRoot.querySelector('#astronomy-btn');
       const sliderTrack = this.shadowRoot.querySelector('.slider-track');
       const sliderBar = this.shadowRoot.querySelector('.slider-bar');
       const sliderContainer = this.shadowRoot.querySelector('.slider-container');
@@ -2265,6 +2555,7 @@ class MeteocatCard extends HTMLElement {
 
       if (dailyBtn) dailyBtn.addEventListener('click', () => this._toggleForecast('daily'));
       if (hourlyBtn) hourlyBtn.addEventListener('click', () => this._toggleForecast('hourly'));
+      if (astronomyBtn) astronomyBtn.addEventListener('click', () => this._toggleForecast('astronomy'));
 
       const alertsDetails = this.shadowRoot.querySelector('.alerts-details');
       const alertsDetailsSummary = this.shadowRoot.querySelector('.alerts-details-summary');
