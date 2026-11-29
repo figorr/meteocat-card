@@ -1635,6 +1635,15 @@ class MeteocatCard extends HTMLElement {
     return date.toLocaleDateString(lang, { day: "2-digit", month: "2-digit" });
   }
 
+  _formatAstronomyShortDate(value) {
+    if (!value) return "-";
+    const normalized = value.length <= 10 ? `${value}T12:00:00` : value;
+    const date = new Date(normalized);
+    if (!isFinite(date.getTime())) return "-";
+    const lang = this._hass?.language || "es-ES";
+    return date.toLocaleDateString(lang, { day: "numeric", month: "short" });
+  }
+
   _formatAstronomyHours(hours) {
     const numeric = Number(hours);
     if (!isFinite(numeric) || numeric < 0) return "-";
@@ -2425,6 +2434,7 @@ class MeteocatCard extends HTMLElement {
     const sunNoon = sunToday.noon || sun?.attributes?.noon;
     const daylight = sunToday.daylight_duration ?? sun?.attributes?.daylight_duration;
     const nextRise = sun?.attributes?.next_sunrise || sunRise;
+    const nextSet = sun?.attributes?.next_sunset || sunSet;
 
     const moonRise = moonAttrs.moonrise_current || moonrise?.state;
     const moonSet = moonAttrs.moonset_current || moonset?.state;
@@ -2439,6 +2449,7 @@ class MeteocatCard extends HTMLElement {
     const moonRiseParts = this._formatAstronomyMoment(moonRise);
     const moonSetParts = this._formatAstronomyMoment(moonSet);
     const nextRiseParts = this._formatAstronomyMoment(nextRise);
+    const nextSetParts = this._formatAstronomyMoment(nextSet);
 
     const sunDuration = daylight != null
       ? this._formatAstronomyHours(daylight)
@@ -2467,9 +2478,6 @@ class MeteocatCard extends HTMLElement {
       .sort((a, b) => new Date(a.value) - new Date(b.value));
     const currentElevation = sun?.attributes?.elevation;
     const currentAzimuth = sun?.attributes?.azimuth;
-    const sunPositionValue = currentElevation != null
-      ? `${this._formatNumber(currentElevation, 0)}° / ${this._formatNumber(currentAzimuth, 0)}°`
-      : "-";
 
     const sunStateLabel = getTranslation(
       this._hass,
@@ -2519,11 +2527,13 @@ class MeteocatCard extends HTMLElement {
               </div>
             </div>
             ${this._buildAstronomyArc(sunProgress.progress, sunProgress.visible, "sun")}
-            <div class="astronomy-stats">
+            <div class="astronomy-stats astronomy-stats--sun">
               ${this._renderAstronomyStat(getTranslation(this._hass, "daylight_duration"), sunDuration, "mdi:white-balance-sunny", "#f2a33c")}
               ${this._renderAstronomyStat(getTranslation(this._hass, "next_sunrise"), nextRiseParts.time, "mdi:weather-sunset-up", "#5b9bd5")}
+              ${this._renderAstronomyStat(getTranslation(this._hass, "next_sunset"), nextSetParts.time, "mdi:weather-sunset-down", "#ff8a65")}
               ${this._renderAstronomyStat(getTranslation(this._hass, "solar_noon"), this._formatAstronomyMoment(sunNoon).time, "mdi:sun-clock-outline", "#ffd166")}
-              ${this._renderAstronomyStat(getTranslation(this._hass, "elevation_azimuth"), sunPositionValue, "mdi:compass-outline", "#68c2e3")}
+              ${this._renderAstronomyStat(getTranslation(this._hass, "elevation"), currentElevation != null ? `${this._formatNumber(currentElevation, 0)}°` : "-", "mdi:arrow-up-down", "#68c2e3")}
+              ${this._renderAstronomyStat(getTranslation(this._hass, "azimuth_label"), currentAzimuth != null ? `${this._formatNumber(currentAzimuth, 0)}°` : "-", "mdi:compass-outline", "#6fbf9a")}
             </div>
           </section>
           <section id="astronomy-moon-panel" data-panel-section="moon" ${showMoon ? "" : "hidden"} class="astronomy-card ${liveDayPalette ? "astronomy-card--day" : "astronomy-card--night"}">
@@ -2561,7 +2571,7 @@ class MeteocatCard extends HTMLElement {
               <div class="astronomy-stats astronomy-stats--events">
                 ${moonEvents.map((event) => this._renderAstronomyStat(
                   event.label,
-                  this._formatAstronomyDate(event.value),
+                  this._formatAstronomyShortDate(event.value),
                   event.icon,
                   event.color
                 )).join("")}
@@ -3269,6 +3279,7 @@ class MeteocatCard extends HTMLElement {
             .astronomy-stats + .astronomy-stats { margin-top: 6px; }
             @container (min-width: 400px) {
               .astronomy-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+              .astronomy-stats--sun { grid-template-columns: repeat(3, minmax(0, 1fr)); }
             }
             .astronomy-stat { position: relative; min-width: 0; padding: 6px 8px 9px; border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.25)); border-radius: 8px; background: var(--secondary-background-color, rgba(127, 127, 127, 0.08)); }
             .astronomy-card--night .astronomy-stat { background: rgba(2, 13, 20, 0.22); border-color: rgba(140, 200, 230, 0.18); }

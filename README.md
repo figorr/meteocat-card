@@ -299,8 +299,8 @@ The tab contains a sun hero and two panels:
 
 - **Sun hero:** an interactive globe with continents, the day/night terminator, the subsolar point, and the observer location, plus the current local time and light phase, the sun altitude and direction, the shadow length for a 1.80 m person, a daylight slider that previews any time of day, a **Now** button, and clickable golden/blue hour ranges.
 - **Sol / Luna toggles:** open and close the sun and moon panels below the hero. Both start collapsed.
-- **Sun:** today's sunrise and sunset, a solar arc with the current position when the sun is above the horizon, daylight duration, next sunrise, solar noon, and current elevation/azimuth.
-- **Moon:** moonrise and moonset, a lunar arc with the current position when the moon is above the horizon, and two rows of cells: phase and illumination, visible time, distance and lunar day; then the next new moon, first quarter, full moon and last quarter ordered by date.
+- **Sun:** today's sunrise and sunset, a solar arc with the current position when the sun is above the horizon, daylight duration, next sunrise, next sunset, solar noon, elevation and azimuth.
+- **Moon:** moonrise and moonset, a lunar arc with the current position when the moon is above the horizon, and two rows of cells: phase and illumination, visible time, distance and lunar day; then the next new moon, first quarter, full moon and last quarter ordered by date and shown as day plus abbreviated month.
 
 The panels are shown side by side when the card is wide enough and stacked on narrow layouts. The feature needs the astronomy attributes added in Meteocat integration 4.7.0 or later; with an older integration, enable it only for the basic fallback values.
 
