@@ -63,7 +63,7 @@ const translations = {
     sun_altitude: "Altitude",
     sun_direction: "Direction",
     shadow_1_8m: "Shadow (1.80 m)",
-    sun_globe_hint: "Drag to rotate · double-click to centre",
+    sun_globe_hint: "Drag to rotate · double-click or double-tap to centre",
     now: "Now",
     daylight_slider: "Time of day",
     azimuth_label: "Azimuth",
@@ -279,8 +279,8 @@ const translations = {
     moonset_label: "Puesta de la luna",
     daylight_duration: "Duración del día",
     solar_noon: "Mediodía solar",
-    next_sunrise: "Próxima salida",
-    next_sunset: "Próxima puesta",
+    next_sunrise: "Siguiente amanecer",
+    next_sunset: "Siguiente atardecer",
     next_full_moon: "Próxima luna llena",
     next_new_moon: "Próxima luna nueva",
     moon_phase_label: "Fase lunar",
@@ -297,7 +297,7 @@ const translations = {
     sun_altitude: "Altitud",
     sun_direction: "Dirección",
     shadow_1_8m: "Sombra (1,80 m)",
-    sun_globe_hint: "Arrastra para girar · doble clic para centrar",
+    sun_globe_hint: "Arrastra para girar · doble clic o doble toque para centrar",
     now: "Ahora",
     daylight_slider: "Hora del día",
     azimuth_label: "Acimut",
@@ -513,8 +513,8 @@ const translations = {
     moonset_label: "Posta de la lluna",
     daylight_duration: "Durada del dia",
     solar_noon: "Migdia solar",
-    next_sunrise: "Propera sortida",
-    next_sunset: "Propera posta",
+    next_sunrise: "Propera sortida del sol",
+    next_sunset: "Propera posta del sol",
     next_full_moon: "Propera lluna plena",
     next_new_moon: "Propera lluna nova",
     moon_phase_label: "Fase lunar",
@@ -531,7 +531,7 @@ const translations = {
     sun_altitude: "Altitud",
     sun_direction: "Direcció",
     shadow_1_8m: "Ombra (1,80 m)",
-    sun_globe_hint: "Arrossega per girar · doble clic per centrar",
+    sun_globe_hint: "Arrossega per girar · doble clic o doble toc per centrar",
     now: "Ara",
     daylight_slider: "Hora del dia",
     azimuth_label: "Azimut",
@@ -2232,6 +2232,16 @@ class MeteocatCard extends HTMLElement {
     `;
   }
 
+  _resetGlobeToObserver() {
+    const attrs = this._globeAttrs || {};
+    const lat = Number(attrs.latitude);
+    const lon = Number(attrs.longitude);
+    if (Number.isFinite(lat) && Number.isFinite(lon)) {
+      this._globeCenter = { lat, lon };
+      this._refreshSunGlobe();
+    }
+  }
+
   _scheduleSunGlobeRefresh() {
     if (this._globeFrame) return;
     this._globeFrame = requestAnimationFrame(() => {
@@ -2246,8 +2256,13 @@ class MeteocatCard extends HTMLElement {
     let dragging = false;
     let lastX = 0;
     let lastY = 0;
+    let moved = 0;
+    let lastTapAt = 0;
+    let lastTapX = 0;
+    let lastTapY = 0;
     host.addEventListener("pointerdown", (event) => {
       dragging = true;
+      moved = 0;
       lastX = event.clientX;
       lastY = event.clientY;
       host.classList.add("is-dragging");
@@ -2263,13 +2278,14 @@ class MeteocatCard extends HTMLElement {
       const dy = event.clientY - lastY;
       lastX = event.clientX;
       lastY = event.clientY;
+      moved += Math.abs(dx) + Math.abs(dy);
       const center = this._globeCenter || { lat: 0, lon: 0 };
       center.lon = (((center.lon - dx * 0.5 + 180) % 360) + 360) % 360 - 180;
       center.lat = Math.max(-75, Math.min(75, center.lat + dy * 0.5));
       this._globeCenter = center;
       this._scheduleSunGlobeRefresh();
     });
-    const endDrag = (event) => {
+    const endDrag = (event, cancelled = false) => {
       if (!dragging) return;
       dragging = false;
       host.classList.remove("is-dragging");
@@ -2278,18 +2294,24 @@ class MeteocatCard extends HTMLElement {
       } catch {
         // The pointer may not be captured; nothing to release.
       }
-    };
-    host.addEventListener("pointerup", endDrag);
-    host.addEventListener("pointercancel", endDrag);
-    host.addEventListener("dblclick", () => {
-      const attrs = this._globeAttrs || {};
-      const lat = Number(attrs.latitude);
-      const lon = Number(attrs.longitude);
-      if (Number.isFinite(lat) && Number.isFinite(lon)) {
-        this._globeCenter = { lat, lon };
-        this._refreshSunGlobe();
+      if (!cancelled && (event.pointerType === "touch" || event.pointerType === "pen") && moved < 10) {
+        const now = Date.now();
+        const isDoubleTap = now - lastTapAt < 320
+          && Math.abs(event.clientX - lastTapX) < 24
+          && Math.abs(event.clientY - lastTapY) < 24;
+        if (isDoubleTap) {
+          lastTapAt = 0;
+          this._resetGlobeToObserver();
+        } else {
+          lastTapAt = now;
+          lastTapX = event.clientX;
+          lastTapY = event.clientY;
+        }
       }
-    });
+    };
+    host.addEventListener("pointerup", (event) => endDrag(event, false));
+    host.addEventListener("pointercancel", (event) => endDrag(event, true));
+    host.addEventListener("dblclick", () => this._resetGlobeToObserver());
 
     const input = this.shadowRoot?.querySelector?.('[data-role="astronomy-input"]');
     if (input && !input.disabled) {
