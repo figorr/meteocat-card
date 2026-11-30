@@ -1061,6 +1061,7 @@ class MeteocatCard extends HTMLElement {
   }
 
   connectedCallback() {
+    this._astronomyPanels = { sun: false, moon: false };
     if (this._hass && this._config) {
       this._update();
     }
@@ -1569,6 +1570,7 @@ class MeteocatCard extends HTMLElement {
 
   _toggleForecast(type) {
     if (this._currentForecast === type) return;
+    this._astronomyPanels = { sun: false, moon: false };
     const section = this.shadowRoot.querySelector('.forecast-section');
     const fadeDurationMs = this._fadeDuration * 1000;
 
@@ -1843,6 +1845,13 @@ class MeteocatCard extends HTMLElement {
     return `${this._formatNumber(metres, 1)} m`;
   }
 
+  _formatElevation(value) {
+    const numeric = Number(value);
+    if (!Number.isFinite(numeric)) return "-";
+    const normalized = Math.abs(numeric) < 0.05 ? 0 : numeric;
+    return `${this._formatNumber(normalized, 1)}°`;
+  }
+
   _heroNowMinute(daylight) {
     const now = new Date();
     const start = daylight ? daylight.startMs : new Date(now).setHours(0, 0, 0, 0);
@@ -1910,14 +1919,23 @@ class MeteocatCard extends HTMLElement {
     };
     const nowMinute = this._heroNowMinute(daylight);
     const selectedMinute = this._sliderMinute != null ? this._sliderMinute : nowMinute;
-    const point = this._heroPoint(selectedMinute);
-    const elevation = point ? point.elevation : Number(attrs.elevation);
-    const azimuth = point ? point.azimuth : Number(attrs.azimuth);
+    const liveElevation = Number(attrs.elevation);
+    const liveAzimuth = Number(attrs.azimuth);
+    const useLivePosition = this._sliderMinute == null
+      && Number.isFinite(liveElevation)
+      && Number.isFinite(liveAzimuth);
+    const point = useLivePosition ? null : this._heroPoint(selectedMinute);
+    const elevation = useLivePosition
+      ? liveElevation
+      : (point ? point.elevation : liveElevation);
+    const azimuth = useLivePosition
+      ? liveAzimuth
+      : (point ? point.azimuth : liveAzimuth);
     const hasPosition = Number.isFinite(elevation) && Number.isFinite(azimuth);
     const phase = this._sunPhaseAt(selectedMinute, elevation);
     const phaseLabel = getTranslation(this._hass, phase.label);
     const timeLabel = this._heroTimeLabel(selectedMinute, daylight);
-    const altitudeLabel = hasPosition ? `${this._formatNumber(elevation, 1)}°` : "-";
+    const altitudeLabel = this._formatElevation(elevation);
     const directionLabel = hasPosition
       ? `${this._convertDegreesToCardinal(azimuth)} ${this._formatNumber(azimuth, 0)}°`
       : "-";
@@ -2370,6 +2388,14 @@ class MeteocatCard extends HTMLElement {
     const nowMinute = this._heroNowMinute(this._astronomyWindow);
     const atNow = Math.abs(minute - nowMinute) < 1;
     this._sliderMinute = fromUser && !atNow ? minute : null;
+    const attrs = this._globeAttrs || {};
+    const liveElevation = Number(attrs.elevation);
+    const liveAzimuth = Number(attrs.azimuth);
+    const useLivePosition = this._sliderMinute == null
+      && Number.isFinite(liveElevation)
+      && Number.isFinite(liveAzimuth);
+    const elevation = useLivePosition ? liveElevation : point.elevation;
+    const azimuth = useLivePosition ? liveAzimuth : point.azimuth;
 
     const setText = (role, text) => {
       const element = this.shadowRoot?.querySelector?.(`[data-role="${role}"]`);
@@ -2377,13 +2403,13 @@ class MeteocatCard extends HTMLElement {
     };
 
     setText("astronomy-clock", this._heroTimeLabel(minute, this._astronomyWindow));
-    const phase = this._sunPhaseAt(minute, point.elevation);
+    const phase = this._sunPhaseAt(minute, elevation);
     const pill = this.shadowRoot?.querySelector?.('[data-role="hero-phase"]');
     if (pill) pill.className = `astronomy-phase ${phase.className}`;
     setText("hero-phase-label", getTranslation(this._hass, phase.label));
-    setText("hero-altitude", `${this._formatNumber(point.elevation, 1)}°`);
-    setText("hero-direction", `${this._convertDegreesToCardinal(point.azimuth)} ${this._formatNumber(point.azimuth, 0)}°`);
-    setText("hero-shadow", this._formatShadow(point.elevation));
+    setText("hero-altitude", this._formatElevation(elevation));
+    setText("hero-direction", `${this._convertDegreesToCardinal(azimuth)} ${this._formatNumber(azimuth, 0)}°`);
+    setText("hero-shadow", this._formatShadow(elevation));
 
     const moment = new Date(this._astronomyWindow ? this._astronomyWindow.startMs : new Date().setHours(0, 0, 0, 0));
     moment.setMinutes(minute);
@@ -2446,6 +2472,7 @@ class MeteocatCard extends HTMLElement {
     if (this._currentForecast !== "astronomy" || !this._config.option_show_astronomy) {
       this._sliderMinute = null;
       this._globePreview = null;
+      this._astronomyPanels = { sun: false, moon: false };
       return;
     }
     this._astronomyTimer = setInterval(() => this._updateAstronomyClock(), 30000);
@@ -2468,7 +2495,12 @@ class MeteocatCard extends HTMLElement {
     const sunSet = sunToday.sunset
       || sun?.attributes?.sunset
       || this._hass.states[this._config.sunset_entity]?.state;
-    const sunNoon = sunToday.noon || sun?.attributes?.noon;
+    const noonToday = sunToday.noon || sun?.attributes?.noon;
+    const noonTomorrow = sun?.attributes?.tomorrow?.noon;
+    const noonTodayMs = noonToday ? new Date(noonToday).getTime() : NaN;
+    const sunNoon = Number.isFinite(noonTodayMs) && noonTodayMs > Date.now()
+      ? noonToday
+      : (noonTomorrow || noonToday);
     const daylight = sunToday.daylight_duration ?? sun?.attributes?.daylight_duration;
     const nextRise = sun?.attributes?.next_sunrise || sunRise;
     const nextSet = sun?.attributes?.next_sunset || sunSet;
@@ -2566,8 +2598,8 @@ class MeteocatCard extends HTMLElement {
               ${this._renderAstronomyStat(getTranslation(this._hass, "daylight_duration"), sunDuration, "mdi:white-balance-sunny", "#f2a33c")}
               ${this._renderAstronomyStat(getTranslation(this._hass, "next_sunrise"), this._formatNextSunMoment(nextRise), "mdi:weather-sunset-up", "#5b9bd5")}
               ${this._renderAstronomyStat(getTranslation(this._hass, "next_sunset"), this._formatNextSunMoment(nextSet), "mdi:weather-sunset-down", "#ff8a65")}
-              ${this._renderAstronomyStat(getTranslation(this._hass, "solar_noon"), this._formatAstronomyMoment(sunNoon).time, "mdi:sun-clock-outline", "#ffd166")}
-              ${this._renderAstronomyStat(getTranslation(this._hass, "elevation"), currentElevation != null ? `${this._formatNumber(currentElevation, 0)}°` : "-", "mdi:arrow-up-down", "#68c2e3")}
+              ${this._renderAstronomyStat(getTranslation(this._hass, "solar_noon"), this._formatNextSunMoment(sunNoon), "mdi:sun-clock-outline", "#ffd166")}
+              ${this._renderAstronomyStat(getTranslation(this._hass, "elevation"), this._formatElevation(currentElevation), "mdi:arrow-up-down", "#68c2e3")}
               ${this._renderAstronomyStat(getTranslation(this._hass, "azimuth_label"), currentAzimuth != null ? `${this._formatNumber(currentAzimuth, 0)}°` : "-", "mdi:compass-outline", "#6fbf9a")}
             </div>
           </section>
