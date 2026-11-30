@@ -3319,7 +3319,7 @@ class MeteocatCard extends HTMLElement {
             .astronomy-card--day .astronomy-event span,
             .astronomy-card--day .astronomy-event small { color: rgba(18, 48, 63, 0.65); }
             .astronomy-card--day .astronomy-event strong { color: #12303f; }
-            .astronomy-card--day .astronomy-moon-icon { color: #4f6b7d; }
+            .astronomy-card--day .astronomy-title .astronomy-moon-icon { color: #4f6b7d; filter: drop-shadow(0 0 6px rgba(79, 107, 125, 0.35)); }
             .astronomy-card--day .astronomy-arc { --secondary-text-color: #5b7a8c; }
             .astronomy-card--day .astronomy-stat { background: rgba(255, 255, 255, 0.55); border-color: rgba(90, 130, 150, 0.25); }
             .astronomy-card--day .astronomy-stat-head { color: rgba(18, 48, 63, 0.65); }
@@ -3330,8 +3330,9 @@ class MeteocatCard extends HTMLElement {
             .astronomy-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; font-family: sans-serif; margin-bottom: 6px; }
             .astronomy-title-main { display: flex; align-items: center; gap: 6px; }
             .astronomy-title ha-icon, .astronomy-moon-icon { --mdc-icon-size: 26px; width: 26px; height: 26px; color: var(--secondary-text-color); filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.25)); }
-            .astronomy-card--day .astronomy-title ha-icon { color: var(--warning-color, #ef6c00); filter: drop-shadow(0 0 8px rgba(255, 152, 0, 0.45)); }
+            .astronomy-card--day .astronomy-title ha-icon:not(.astronomy-moon-icon) { color: var(--warning-color, #ef6c00); filter: drop-shadow(0 0 8px rgba(255, 152, 0, 0.45)); }
             .astronomy-card--night .astronomy-title ha-icon { color: #d7efff; filter: drop-shadow(0 0 8px rgba(190, 230, 255, 0.45)); }
+            .astronomy-card--night .astronomy-title .astronomy-moon-icon { color: #d7e6f2; filter: drop-shadow(0 0 8px rgba(190, 230, 255, 0.4)); }
             .astronomy-state { font-size: 0.78em; font-weight: 500; color: var(--secondary-text-color); text-align: right; }
             .astronomy-card--night .astronomy-state { color: rgba(232, 244, 255, 0.75); }
             .astronomy-times { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85em; font-family: sans-serif; }
