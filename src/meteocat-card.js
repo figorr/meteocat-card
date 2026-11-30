@@ -1644,6 +1644,21 @@ class MeteocatCard extends HTMLElement {
     return date.toLocaleDateString(lang, { day: "numeric", month: "short" });
   }
 
+  _formatNextSunMoment(value) {
+    if (!value) return "-";
+    const date = new Date(value);
+    if (!isFinite(date.getTime())) return "-";
+    const time = this._formatAstronomyMoment(date).time;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const eventDay = new Date(date);
+    eventDay.setHours(0, 0, 0, 0);
+    const diffDays = Math.round((eventDay.getTime() - today.getTime()) / 86400000);
+    if (diffDays === 0) return time;
+    if (diffDays === 1) return `${getTranslation(this._hass, "tomorrow")} · ${time}`;
+    return `${this._formatAstronomyShortDate(date)} · ${time}`;
+  }
+
   _formatAstronomyHours(hours) {
     const numeric = Number(hours);
     if (!isFinite(numeric) || numeric < 0) return "-";
@@ -2470,8 +2485,6 @@ class MeteocatCard extends HTMLElement {
     const sunSetParts = this._formatAstronomyMoment(sunSet);
     const moonRiseParts = this._formatAstronomyMoment(moonRise);
     const moonSetParts = this._formatAstronomyMoment(moonSet);
-    const nextRiseParts = this._formatAstronomyMoment(nextRise);
-    const nextSetParts = this._formatAstronomyMoment(nextSet);
 
     const sunDuration = daylight != null
       ? this._formatAstronomyHours(daylight)
@@ -2551,8 +2564,8 @@ class MeteocatCard extends HTMLElement {
             ${this._buildAstronomyArc(sunProgress.progress, sunProgress.visible, "sun")}
             <div class="astronomy-stats astronomy-stats--sun">
               ${this._renderAstronomyStat(getTranslation(this._hass, "daylight_duration"), sunDuration, "mdi:white-balance-sunny", "#f2a33c")}
-              ${this._renderAstronomyStat(getTranslation(this._hass, "next_sunrise"), nextRiseParts.time, "mdi:weather-sunset-up", "#5b9bd5")}
-              ${this._renderAstronomyStat(getTranslation(this._hass, "next_sunset"), nextSetParts.time, "mdi:weather-sunset-down", "#ff8a65")}
+              ${this._renderAstronomyStat(getTranslation(this._hass, "next_sunrise"), this._formatNextSunMoment(nextRise), "mdi:weather-sunset-up", "#5b9bd5")}
+              ${this._renderAstronomyStat(getTranslation(this._hass, "next_sunset"), this._formatNextSunMoment(nextSet), "mdi:weather-sunset-down", "#ff8a65")}
               ${this._renderAstronomyStat(getTranslation(this._hass, "solar_noon"), this._formatAstronomyMoment(sunNoon).time, "mdi:sun-clock-outline", "#ffd166")}
               ${this._renderAstronomyStat(getTranslation(this._hass, "elevation"), currentElevation != null ? `${this._formatNumber(currentElevation, 0)}°` : "-", "mdi:arrow-up-down", "#68c2e3")}
               ${this._renderAstronomyStat(getTranslation(this._hass, "azimuth_label"), currentAzimuth != null ? `${this._formatNumber(currentAzimuth, 0)}°` : "-", "mdi:compass-outline", "#6fbf9a")}
