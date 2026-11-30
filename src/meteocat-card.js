@@ -2545,6 +2545,9 @@ class MeteocatCard extends HTMLElement {
       .sort((a, b) => new Date(a.value) - new Date(b.value));
     const currentElevation = sun?.attributes?.elevation;
     const currentAzimuth = sun?.attributes?.azimuth;
+    const currentAzimuthLabel = currentAzimuth != null && Number.isFinite(Number(currentAzimuth))
+      ? `${this._convertDegreesToCardinal(currentAzimuth)} ${this._formatNumber(currentAzimuth, 0)}°`
+      : "-";
 
     const sunStateLabel = getTranslation(
       this._hass,
@@ -2600,7 +2603,7 @@ class MeteocatCard extends HTMLElement {
               ${this._renderAstronomyStat(getTranslation(this._hass, "next_sunset"), this._formatNextSunMoment(nextSet), "mdi:weather-sunset-down", "#ff8a65")}
               ${this._renderAstronomyStat(getTranslation(this._hass, "solar_noon"), this._formatNextSunMoment(sunNoon), "mdi:sun-clock-outline", "#ffd166")}
               ${this._renderAstronomyStat(getTranslation(this._hass, "elevation"), this._formatElevation(currentElevation), "mdi:arrow-up-down", "#68c2e3")}
-              ${this._renderAstronomyStat(getTranslation(this._hass, "azimuth_label"), currentAzimuth != null ? `${this._formatNumber(currentAzimuth, 0)}°` : "-", "mdi:compass-outline", "#6fbf9a")}
+              ${this._renderAstronomyStat(getTranslation(this._hass, "azimuth_label"), currentAzimuthLabel, "mdi:compass-outline", "#6fbf9a")}
             </div>
           </section>
           <section id="astronomy-moon-panel" data-panel-section="moon" ${showMoon ? "" : "hidden"} class="astronomy-card ${liveDayPalette ? "astronomy-card--day" : "astronomy-card--night"}">
