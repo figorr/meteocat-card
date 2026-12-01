@@ -287,6 +287,8 @@ The forecast trend chart is shown by default; set `option_show_chart: false` to 
 
 The legend entries are interactive. In the daily view, **Max** and **Min** scroll to the day with the highest maximum or lowest minimum temperature. In the hourly view, the temperature group exposes **Max** and **Min** actions, and the rain group exposes **Start** and **Max** actions. The chart and forecast cards move together to the selected position. Only the circle for the highest maximum temperature and the circle for the lowest minimum temperature are enlarged; the rest keep their normal size, and the buttons only scroll to the relevant point. The peak rain badge and value are also enlarged. The actions inside the hourly legend are separated with a slash.
 
+The forecast slider supports keyboard navigation with the arrow keys, Home/End and PageUp/PageDown. When it is moved from the first item, a **Now** button appears next to the forecast tabs to return to the start.
+
 ![Meteocat Card daily forecast trend chart](images/chart_daily.png)
 
 ![Meteocat Card hourly forecast trend chart](images/chart_hourly.png)
@@ -303,6 +305,8 @@ The tab contains a sun hero and two panels:
 - **Moon:** moonrise and moonset, a lunar arc with the current position when the moon is above the horizon, and two rows of cells: phase and illumination, visible time, distance and lunar day; then the next new moon, first quarter, full moon and last quarter ordered by date and shown as day plus abbreviated month.
 
 The panels are shown side by side when the card is wide enough and stacked on narrow layouts. The feature needs the astronomy attributes added in Meteocat integration 4.7.0 or later; with an older integration, enable it only for the basic fallback values.
+
+When the globe is dragged, a small centre button appears to return it to the observer position. Double-click and double-tap do the same. The daylight slider is keyboard accessible.
 
 #### Legend actions
 
