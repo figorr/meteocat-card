@@ -68,6 +68,7 @@ const translations = {
     center_globe: "Centre globe",
     forecast_slider: "Forecast slider",
     forecast_slider_hint: "Drag or use the arrow keys",
+    forecast_start: "Start",
     daylight_slider: "Time of day",
     azimuth_label: "Azimuth",
     elevation: "Elevation",
@@ -305,6 +306,7 @@ const translations = {
     center_globe: "Centrar globo",
     forecast_slider: "Desplazar previsión",
     forecast_slider_hint: "Desliza o usa las flechas",
+    forecast_start: "Inicio",
     daylight_slider: "Hora del día",
     azimuth_label: "Acimut",
     elevation: "Elevación",
@@ -542,6 +544,7 @@ const translations = {
     center_globe: "Centrar globus",
     forecast_slider: "Desplaça la previsió",
     forecast_slider_hint: "Llisca o usa les fletxes",
+    forecast_start: "Inici",
     daylight_slider: "Hora del dia",
     azimuth_label: "Azimut",
     elevation: "Elevació",
@@ -2940,7 +2943,7 @@ class MeteocatCard extends HTMLElement {
           <button class="toggle-btn ${this._currentForecast === 'daily' ? 'active' : ''}" id="daily-btn">${getTranslation(this._hass, 'daily')}</button>
           <button class="toggle-btn ${this._currentForecast === 'hourly' ? 'active' : ''}" id="hourly-btn">${getTranslation(this._hass, 'hourly')}</button>
           ${this._config.option_show_astronomy ? `<button class="toggle-btn ${this._currentForecast === 'astronomy' ? 'active' : ''}" id="astronomy-btn">${getTranslation(this._hass, 'astronomy')}</button>` : ""}
-          ${this._currentForecast !== 'astronomy' ? `<button class="toggle-btn forecast-now-btn" id="forecast-now-btn" ${this._currentSlide > 0 ? "" : "hidden"}><ha-icon icon="mdi:restore"></ha-icon>${getTranslation(this._hass, 'now')}</button>` : ""}
+          ${this._currentForecast !== 'astronomy' ? `<button class="forecast-now-btn" id="forecast-now-btn" ${this._currentSlide > 0 ? "" : "hidden"}><ha-icon icon="mdi:restore"></ha-icon>${getTranslation(this._hass, 'forecast_start')}</button>` : ""}
         </div>
       `;
 
@@ -3360,10 +3363,9 @@ class MeteocatCard extends HTMLElement {
             .more-info-action:hover, .more-info-action:focus-visible { background: var(--secondary-background-color, rgba(127, 127, 127, 0.15)); }
             .more-info-action:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
             .forecast-toggle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 20px; }
-            .forecast-now-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; }
-            .forecast-now-btn:not([hidden]) { background: color-mix(in srgb, var(--primary-color, #03a9f4) 16%, transparent); border-color: var(--primary-color, #03a9f4); color: var(--primary-color, #03a9f4); font-weight: 600; }
-            .forecast-now-btn:hover { background: color-mix(in srgb, var(--primary-color, #03a9f4) 24%, transparent); }
-            .forecast-now-btn ha-icon { --mdc-icon-size: 15px; width: 15px; height: 15px; }
+            .forecast-now-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--primary-color, #03a9f4) 45%, transparent); background: color-mix(in srgb, var(--primary-color, #03a9f4) 10%, transparent); color: var(--primary-text-color); font: 600 0.72em/1.1 sans-serif; cursor: pointer; }
+            .forecast-now-btn:hover { border-color: var(--primary-color, #03a9f4); background: color-mix(in srgb, var(--primary-color, #03a9f4) 18%, transparent); }
+            .forecast-now-btn ha-icon { --mdc-icon-size: 15px; width: 15px; height: 15px; color: var(--primary-color, #03a9f4); }
             .forecast-now-btn[hidden] { display: none; }
             .astronomy-section { padding: 8px 20px; container-type: inline-size; }
             .astronomy-toggles { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
@@ -3857,6 +3859,7 @@ class MeteocatCard extends HTMLElement {
     const onContainerPointerDown = (event) => {
       if (totalItems <= this.visibleItems) return;
       event.preventDefault();
+      sliderBar.focus({ preventScroll: true });
       this._isDragging = true;
       activeDragSurface = event.currentTarget;
       activeDragSurface.classList.add('dragging');

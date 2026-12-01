@@ -287,7 +287,7 @@ The forecast trend chart is shown by default; set `option_show_chart: false` to 
 
 The legend entries are interactive. In the daily view, **Max** and **Min** scroll to the day with the highest maximum or lowest minimum temperature. In the hourly view, the temperature group exposes **Max** and **Min** actions, and the rain group exposes **Start** and **Max** actions. The chart and forecast cards move together to the selected position. Only the circle for the highest maximum temperature and the circle for the lowest minimum temperature are enlarged; the rest keep their normal size, and the buttons only scroll to the relevant point. The peak rain badge and value are also enlarged. The actions inside the hourly legend are separated with a slash.
 
-Click the forecast slider bar (or reach it with Tab) and use the arrow keys, Home/End and PageUp/PageDown. When it is moved from the first item, a highlighted **Now** button appears next to the forecast tabs to return to the start.
+Click the forecast slider bar (or reach it with Tab) and use the arrow keys, Home/End and PageUp/PageDown. When it is moved from the first item, a highlighted **Start** button appears next to the forecast tabs to return to the first item.
 
 ![Meteocat Card daily forecast trend chart](images/chart_daily.png)
 
