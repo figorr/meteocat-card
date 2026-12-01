@@ -67,6 +67,7 @@ const translations = {
     now: "Now",
     center_globe: "Centre globe",
     forecast_slider: "Forecast slider",
+    forecast_slider_hint: "Drag or use the arrow keys",
     daylight_slider: "Time of day",
     azimuth_label: "Azimuth",
     elevation: "Elevation",
@@ -303,6 +304,7 @@ const translations = {
     now: "Ahora",
     center_globe: "Centrar globo",
     forecast_slider: "Desplazar previsión",
+    forecast_slider_hint: "Desliza o usa las flechas",
     daylight_slider: "Hora del día",
     azimuth_label: "Acimut",
     elevation: "Elevación",
@@ -539,6 +541,7 @@ const translations = {
     now: "Ara",
     center_globe: "Centrar globus",
     forecast_slider: "Desplaça la previsió",
+    forecast_slider_hint: "Llisca o usa les fletxes",
     daylight_slider: "Hora del dia",
     azimuth_label: "Azimut",
     elevation: "Elevació",
@@ -870,6 +873,7 @@ class MeteocatCard extends HTMLElement {
     this._isDragging = false;
     this._legacySliderTouchCapture = null;
     this._updateTimeout = null;
+    this._pendingUpdate = false;
     this._updateDebounceDelay = 200; // 0.2 segundos
     this._alertsExpanded = null;
     this._selectedAlertKey = null;
@@ -1063,6 +1067,23 @@ class MeteocatCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     this._discoverEntities();
+    if (this._shouldDeferUpdateForFocusedSlider()) {
+      this._pendingUpdate = true;
+      return;
+    }
+    this._pendingUpdate = false;
+    this._update();
+  }
+
+  _shouldDeferUpdateForFocusedSlider() {
+    const active = this.shadowRoot?.activeElement;
+    if (!active) return false;
+    return Boolean(active.matches?.('[data-role="astronomy-input"], .slider-bar'));
+  }
+
+  _flushPendingUpdate() {
+    if (!this._pendingUpdate) return;
+    this._pendingUpdate = false;
     this._update();
   }
 
@@ -2386,6 +2407,7 @@ class MeteocatCard extends HTMLElement {
       input.addEventListener("input", (event) => {
         this._applyHeroMinute(Number(event.target.value), true);
       });
+      input.addEventListener("blur", () => this._flushPendingUpdate());
     }
     const reset = this.shadowRoot?.querySelector?.('[data-role="astronomy-reset"]');
     if (reset) {
@@ -2918,7 +2940,7 @@ class MeteocatCard extends HTMLElement {
           <button class="toggle-btn ${this._currentForecast === 'daily' ? 'active' : ''}" id="daily-btn">${getTranslation(this._hass, 'daily')}</button>
           <button class="toggle-btn ${this._currentForecast === 'hourly' ? 'active' : ''}" id="hourly-btn">${getTranslation(this._hass, 'hourly')}</button>
           ${this._config.option_show_astronomy ? `<button class="toggle-btn ${this._currentForecast === 'astronomy' ? 'active' : ''}" id="astronomy-btn">${getTranslation(this._hass, 'astronomy')}</button>` : ""}
-          ${this._currentForecast !== 'astronomy' ? `<button class="toggle-btn forecast-now-btn" id="forecast-now-btn" ${this._currentSlide > 0 ? "" : "hidden"}>${getTranslation(this._hass, 'now')}</button>` : ""}
+          ${this._currentForecast !== 'astronomy' ? `<button class="toggle-btn forecast-now-btn" id="forecast-now-btn" ${this._currentSlide > 0 ? "" : "hidden"}><ha-icon icon="mdi:restore"></ha-icon>${getTranslation(this._hass, 'now')}</button>` : ""}
         </div>
       `;
 
@@ -2960,7 +2982,7 @@ class MeteocatCard extends HTMLElement {
                 </div>
               </div>
               ${chartHtml}
-              <div class="slider-bar" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="${forecastMaxSlides}" aria-valuenow="${Math.min(this._currentSlide, forecastMaxSlides)}" aria-label="${getTranslation(this._hass, 'forecast_slider')}">
+              <div class="slider-bar" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="${forecastMaxSlides}" aria-valuenow="${Math.min(this._currentSlide, forecastMaxSlides)}" aria-label="${getTranslation(this._hass, 'forecast_slider')}" title="${getTranslation(this._hass, 'forecast_slider_hint')}">
                 <div class="slider-bg"></div>
               </div>
             </div>
@@ -2997,7 +3019,7 @@ class MeteocatCard extends HTMLElement {
                 </div>
               </div>
               ${chartHtml}
-              <div class="slider-bar" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="${forecastMaxSlides}" aria-valuenow="${Math.min(this._currentSlide, forecastMaxSlides)}" aria-label="${getTranslation(this._hass, 'forecast_slider')}">
+              <div class="slider-bar" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="${forecastMaxSlides}" aria-valuenow="${Math.min(this._currentSlide, forecastMaxSlides)}" aria-label="${getTranslation(this._hass, 'forecast_slider')}" title="${getTranslation(this._hass, 'forecast_slider_hint')}">
                 <div class="slider-bg"></div>
               </div>
             </div>
@@ -3338,7 +3360,10 @@ class MeteocatCard extends HTMLElement {
             .more-info-action:hover, .more-info-action:focus-visible { background: var(--secondary-background-color, rgba(127, 127, 127, 0.15)); }
             .more-info-action:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
             .forecast-toggle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 20px; }
-            .forecast-now-btn { margin-left: auto; }
+            .forecast-now-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; }
+            .forecast-now-btn:not([hidden]) { background: color-mix(in srgb, var(--primary-color, #03a9f4) 16%, transparent); border-color: var(--primary-color, #03a9f4); color: var(--primary-color, #03a9f4); font-weight: 600; }
+            .forecast-now-btn:hover { background: color-mix(in srgb, var(--primary-color, #03a9f4) 24%, transparent); }
+            .forecast-now-btn ha-icon { --mdc-icon-size: 15px; width: 15px; height: 15px; }
             .forecast-now-btn[hidden] { display: none; }
             .astronomy-section { padding: 8px 20px; container-type: inline-size; }
             .astronomy-toggles { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
@@ -3535,7 +3560,7 @@ class MeteocatCard extends HTMLElement {
             .forecast-precip, .forecast-wind { font-size: 0.9em; display: flex; align-items: center; gap: 2px; font-family: sans-serif; }
             .forecast-precip ha-icon, .forecast-wind ha-icon, .forecast-humidity ha-icon { font-size: 0.8em; }
             .slider-bar { position: relative; height: 8px; background: var(--slider-track-color, #e0e0e0); border-radius: 4px; margin: 8px 0; cursor: pointer; }
-            .slider-bar:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 4px; }
+            .slider-bar:focus { outline: 2px solid var(--primary-color); outline-offset: 4px; }
             .slider-bg { position: absolute; top: 0; left: 0; height: 100%; width: var(--slider-value, 0%); background: var(--slider-color, var(--primary-color, #03a9f4)); border-radius: 4px; transition: width 0.3s cubic-bezier(0.25, 0.1, 0.25, 1); }
             .slider-bar.dragging .slider-bg { transition: none; }
             .alerts-section { padding: 8px 20px; }
@@ -3760,6 +3785,7 @@ class MeteocatCard extends HTMLElement {
     const onBarPointerDown = (event) => {
       if (totalItems <= this.visibleItems) return;
       event.preventDefault();
+      sliderBar.focus({ preventScroll: true });
       this._isDragging = true;
       sliderBar.classList.add('dragging');
       sliderBar.setPointerCapture(event.pointerId);
@@ -3786,6 +3812,7 @@ class MeteocatCard extends HTMLElement {
     const onBarClick = (event) => {
       if (totalItems <= this.visibleItems) return;
       event.preventDefault();
+      sliderBar.focus({ preventScroll: true });
       const { left, width } = sliderBar.getBoundingClientRect();
       const x = Math.max(0, Math.min(width, event.clientX - left));
       const percentage = (x / width) * 100;
@@ -3951,6 +3978,7 @@ class MeteocatCard extends HTMLElement {
     sliderBar.addEventListener('pointerup', onBarPointerUp);
     sliderBar.addEventListener('click', onBarClick);
     sliderBar.addEventListener('keydown', onBarKeyDown);
+    sliderBar.addEventListener('blur', () => this._flushPendingUpdate());
     sliderBar.addEventListener('touchstart', onBarTouchStart, { passive: false });
     sliderBar.addEventListener('touchmove', onBarTouchMove, { passive: false });
     sliderBar.addEventListener('touchend', onBarTouchEnd);
