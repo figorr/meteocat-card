@@ -65,6 +65,8 @@ const translations = {
     shadow_1_8m: "Shadow (1.80 m)",
     sun_globe_hint: "Drag to rotate · double-click or double-tap to centre",
     now: "Now",
+    center_globe: "Centre globe",
+    forecast_slider: "Forecast slider",
     daylight_slider: "Time of day",
     azimuth_label: "Azimuth",
     elevation: "Elevation",
@@ -299,6 +301,8 @@ const translations = {
     shadow_1_8m: "Sombra (1,80 m)",
     sun_globe_hint: "Arrastra para girar · doble clic o doble toque para centrar",
     now: "Ahora",
+    center_globe: "Centrar globo",
+    forecast_slider: "Desplazar previsión",
     daylight_slider: "Hora del día",
     azimuth_label: "Acimut",
     elevation: "Elevación",
@@ -533,6 +537,8 @@ const translations = {
     shadow_1_8m: "Ombra (1,80 m)",
     sun_globe_hint: "Arrossega per girar · doble clic o doble toc per centrar",
     now: "Ara",
+    center_globe: "Centrar globus",
+    forecast_slider: "Desplaça la previsió",
     daylight_slider: "Hora del dia",
     azimuth_label: "Azimut",
     elevation: "Elevació",
@@ -2012,9 +2018,14 @@ class MeteocatCard extends HTMLElement {
     return `
       <div class="astronomy-hero-shell">
       <section class="astronomy-hero ${isNightHero ? "astronomy-hero--night" : "astronomy-hero--day"}" data-role="sun-hero">
-        <div class="astronomy-globe-wrap" data-role="sun-globe" role="img" aria-label="${getTranslation(this._hass, "sun_title")}">
-          ${this._buildSunGlobe(globeAttrs)}
-          <div class="astronomy-globe-hint">${getTranslation(this._hass, "sun_globe_hint")}</div>
+        <div class="astronomy-globe-stack">
+          <div class="astronomy-globe-wrap" data-role="sun-globe" role="img" aria-label="${getTranslation(this._hass, "sun_title")}">
+            ${this._buildSunGlobe(globeAttrs)}
+            <div class="astronomy-globe-hint">${getTranslation(this._hass, "sun_globe_hint")}</div>
+          </div>
+          <button type="button" class="astronomy-globe-center" data-role="globe-center" hidden aria-label="${getTranslation(this._hass, "center_globe")}" title="${getTranslation(this._hass, "center_globe")}">
+            <ha-icon icon="mdi:crosshairs-gps"></ha-icon>
+          </button>
         </div>
         <div class="astronomy-hero-head">
           <span class="astronomy-hero-clock" data-role="astronomy-clock">${timeLabel}</span>
@@ -2272,7 +2283,25 @@ class MeteocatCard extends HTMLElement {
     if (Number.isFinite(lat) && Number.isFinite(lon)) {
       this._globeCenter = { lat, lon };
       this._refreshSunGlobe();
+      this._updateGlobeCenterButton();
     }
+  }
+
+  _updateGlobeCenterButton() {
+    const button = this.shadowRoot?.querySelector?.('[data-role="globe-center"]');
+    if (!button) return;
+    const attrs = this._globeAttrs || {};
+    const lat = Number(attrs.latitude);
+    const lon = Number(attrs.longitude);
+    const center = this._globeCenter;
+    const displaced = Boolean(center)
+      && Number.isFinite(lat)
+      && Number.isFinite(lon)
+      && (
+        Math.abs(center.lat - lat) > 0.5
+        || Math.abs(((center.lon - lon + 540) % 360) - 180) > 0.5
+      );
+    button.hidden = !displaced;
   }
 
   _scheduleSunGlobeRefresh() {
@@ -2316,6 +2345,7 @@ class MeteocatCard extends HTMLElement {
       center.lon = (((center.lon - dx * 0.5 + 180) % 360) + 360) % 360 - 180;
       center.lat = Math.max(-75, Math.min(75, center.lat + dy * 0.5));
       this._globeCenter = center;
+      this._updateGlobeCenterButton();
       this._scheduleSunGlobeRefresh();
     });
     const endDrag = (event, cancelled = false) => {
@@ -2345,6 +2375,11 @@ class MeteocatCard extends HTMLElement {
     host.addEventListener("pointerup", (event) => endDrag(event, false));
     host.addEventListener("pointercancel", (event) => endDrag(event, true));
     host.addEventListener("dblclick", () => this._resetGlobeToObserver());
+    const centerButton = this.shadowRoot?.querySelector?.('[data-role="globe-center"]');
+    if (centerButton) {
+      centerButton.addEventListener("click", () => this._resetGlobeToObserver());
+    }
+    this._updateGlobeCenterButton();
 
     const input = this.shadowRoot?.querySelector?.('[data-role="astronomy-input"]');
     if (input && !input.disabled) {
@@ -2864,6 +2899,10 @@ class MeteocatCard extends HTMLElement {
 
       this._dailyForecasts = await this._fetchForecasts("daily");
       this._hourlyForecasts = await this._fetchForecasts("hourly");
+      const forecastCount = this._currentForecast === "daily"
+        ? this._dailyForecasts.length
+        : this._hourlyForecasts.length;
+      const forecastMaxSlides = Math.max(0, forecastCount - this.visibleItems);
       if (this._currentForecast === "astronomy" && !this._config.option_show_astronomy) {
         this._currentForecast = "daily";
       }
@@ -2879,6 +2918,7 @@ class MeteocatCard extends HTMLElement {
           <button class="toggle-btn ${this._currentForecast === 'daily' ? 'active' : ''}" id="daily-btn">${getTranslation(this._hass, 'daily')}</button>
           <button class="toggle-btn ${this._currentForecast === 'hourly' ? 'active' : ''}" id="hourly-btn">${getTranslation(this._hass, 'hourly')}</button>
           ${this._config.option_show_astronomy ? `<button class="toggle-btn ${this._currentForecast === 'astronomy' ? 'active' : ''}" id="astronomy-btn">${getTranslation(this._hass, 'astronomy')}</button>` : ""}
+          ${this._currentForecast !== 'astronomy' ? `<button class="toggle-btn forecast-now-btn" id="forecast-now-btn" ${this._currentSlide > 0 ? "" : "hidden"}>${getTranslation(this._hass, 'now')}</button>` : ""}
         </div>
       `;
 
@@ -2920,7 +2960,7 @@ class MeteocatCard extends HTMLElement {
                 </div>
               </div>
               ${chartHtml}
-              <div class="slider-bar">
+              <div class="slider-bar" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="${forecastMaxSlides}" aria-valuenow="${Math.min(this._currentSlide, forecastMaxSlides)}" aria-label="${getTranslation(this._hass, 'forecast_slider')}">
                 <div class="slider-bg"></div>
               </div>
             </div>
@@ -2957,7 +2997,7 @@ class MeteocatCard extends HTMLElement {
                 </div>
               </div>
               ${chartHtml}
-              <div class="slider-bar">
+              <div class="slider-bar" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="${forecastMaxSlides}" aria-valuenow="${Math.min(this._currentSlide, forecastMaxSlides)}" aria-label="${getTranslation(this._hass, 'forecast_slider')}">
                 <div class="slider-bg"></div>
               </div>
             </div>
@@ -3297,7 +3337,9 @@ class MeteocatCard extends HTMLElement {
             .current-temp.more-info-action, .current-feels.more-info-action { padding: 0 6px; margin-left: -6px; margin-right: -6px; }
             .more-info-action:hover, .more-info-action:focus-visible { background: var(--secondary-background-color, rgba(127, 127, 127, 0.15)); }
             .more-info-action:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
-            .forecast-toggle { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 20px; }
+            .forecast-toggle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 20px; }
+            .forecast-now-btn { margin-left: auto; }
+            .forecast-now-btn[hidden] { display: none; }
             .astronomy-section { padding: 8px 20px; container-type: inline-size; }
             .astronomy-toggles { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
             .astronomy-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.3)); background: var(--secondary-background-color, rgba(127, 127, 127, 0.08)); color: var(--primary-text-color); font: 600 0.8em/1.1 sans-serif; cursor: pointer; transition: border-color 0.2s ease, background-color 0.2s ease; }
@@ -3389,9 +3431,15 @@ class MeteocatCard extends HTMLElement {
             .astronomy-hero--day .astronomy-slider-mark { background: rgba(18, 48, 63, 0.45); }
             .astronomy-hero--day .astronomy-now-btn { color: #12303f; border-color: rgba(18, 48, 63, 0.35); background: rgba(255, 255, 255, 0.4); }
             .astronomy-hero--day .astronomy-now-btn:hover { background: rgba(255, 255, 255, 0.65); }
-            .astronomy-globe-wrap { grid-area: globe; align-self: center; position: relative; width: var(--globe-size); max-width: 210px; margin: 0; cursor: grab; touch-action: none; }
+            .astronomy-globe-stack { grid-area: globe; align-self: center; position: relative; width: var(--globe-size); max-width: 210px; margin: 0 auto; }
+            .astronomy-globe-wrap { position: relative; width: 100%; cursor: grab; touch-action: none; }
             .astronomy-globe-wrap::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; background: radial-gradient(circle, rgba(92, 186, 235, 0.28), transparent 66%); filter: blur(10px); pointer-events: none; }
             .astronomy-globe-wrap.is-dragging { cursor: grabbing; }
+            .astronomy-globe-center { position: absolute; top: 6px; right: 6px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid rgba(232, 244, 255, 0.35); background: rgba(4, 20, 30, 0.55); color: #e8f4ff; cursor: pointer; backdrop-filter: blur(2px); }
+            .astronomy-globe-center ha-icon { --mdc-icon-size: 16px; width: 16px; height: 16px; }
+            .astronomy-globe-center:hover { background: rgba(4, 20, 30, 0.8); }
+            .astronomy-globe-center:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+            .astronomy-globe-center[hidden] { display: none; }
             .astronomy-globe { position: relative; display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.32)); }
             .astronomy-globe-hint { margin-top: 4px; text-align: center; font-size: 0.68em; line-height: 1.35; color: rgba(232, 244, 255, 0.6); }
             .astronomy-hero-body { grid-area: body; align-self: stretch; display: flex; flex-direction: column; gap: 9px; }
@@ -3487,6 +3535,7 @@ class MeteocatCard extends HTMLElement {
             .forecast-precip, .forecast-wind { font-size: 0.9em; display: flex; align-items: center; gap: 2px; font-family: sans-serif; }
             .forecast-precip ha-icon, .forecast-wind ha-icon, .forecast-humidity ha-icon { font-size: 0.8em; }
             .slider-bar { position: relative; height: 8px; background: var(--slider-track-color, #e0e0e0); border-radius: 4px; margin: 8px 0; cursor: pointer; }
+            .slider-bar:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 4px; }
             .slider-bg { position: absolute; top: 0; left: 0; height: 100%; width: var(--slider-value, 0%); background: var(--slider-color, var(--primary-color, #03a9f4)); border-radius: 4px; transition: width 0.3s cubic-bezier(0.25, 0.1, 0.25, 1); }
             .slider-bar.dragging .slider-bg { transition: none; }
             .alerts-section { padding: 8px 20px; }
@@ -3648,6 +3697,7 @@ class MeteocatCard extends HTMLElement {
     const sliderContainer = this.shadowRoot.querySelector('.slider-container');
     const chartTrack = this.shadowRoot.querySelector('.chart-track');
     const chartViewport = this.shadowRoot.querySelector('.chart-viewport');
+    const nowButton = this.shadowRoot.querySelector('#forecast-now-btn');
 
     if (!sliderTrack || !sliderBar || !sliderContainer) return;
 
@@ -3670,8 +3720,10 @@ class MeteocatCard extends HTMLElement {
     const updateSliderPosition = (percentage, animate = true) => {
       if (totalItems <= this.visibleItems) {
         this._sliderValue = 0;
+        this._currentSlide = 0;
         setTrackTranslate(0, false);
         sliderBar.style.setProperty('--slider-value', `0%`);
+        if (nowButton) nowButton.hidden = true;
         return;
       }
       this._sliderValue = Math.max(0, Math.min(100, percentage));
@@ -3679,6 +3731,9 @@ class MeteocatCard extends HTMLElement {
       this._currentSlide = Math.round(translateX / itemWidth);
       setTrackTranslate(-translateX, animate);
       sliderBar.style.setProperty('--slider-value', `${this._sliderValue}%`);
+      sliderBar.setAttribute('aria-valuemax', String(maxSlides));
+      sliderBar.setAttribute('aria-valuenow', String(this._currentSlide));
+      if (nowButton) nowButton.hidden = this._currentSlide <= 0;
       if (animate) {
         const onTransitionEnd = () => {
           sliderTrack.removeEventListener('transitionend', onTransitionEnd);
@@ -3686,6 +3741,10 @@ class MeteocatCard extends HTMLElement {
         sliderTrack.addEventListener('transitionend', onTransitionEnd);
       }
     };
+
+    if (nowButton) {
+      nowButton.onclick = () => updateSliderPosition(0);
+    }
 
     this.shadowRoot.querySelectorAll('.chart-legend-action').forEach((legendAction) => {
       legendAction.onclick = () => {
@@ -3733,6 +3792,36 @@ class MeteocatCard extends HTMLElement {
       const newSlide = Math.round((percentage / 100) * maxSlides);
       const adjustedPercentage = (newSlide / maxSlides) * 100;
       updateSliderPosition(adjustedPercentage);
+    };
+
+    const onBarKeyDown = (event) => {
+      if (totalItems <= this.visibleItems) return;
+      let target = this._currentSlide;
+      switch (event.key) {
+        case 'ArrowLeft':
+          target -= 1;
+          break;
+        case 'ArrowRight':
+          target += 1;
+          break;
+        case 'Home':
+          target = 0;
+          break;
+        case 'End':
+          target = maxSlides;
+          break;
+        case 'PageUp':
+          target -= Math.max(1, this.visibleItems);
+          break;
+        case 'PageDown':
+          target += Math.max(1, this.visibleItems);
+          break;
+        default:
+          return;
+      }
+      event.preventDefault();
+      target = Math.max(0, Math.min(maxSlides, target));
+      updateSliderPosition((target / maxSlides) * 100);
     };
 
     // Eventos para drag en container (carrusel)
@@ -3826,6 +3915,7 @@ class MeteocatCard extends HTMLElement {
     sliderBar.removeEventListener('pointermove', this._onBarPointerMove);
     sliderBar.removeEventListener('pointerup', this._onBarPointerUp);
     sliderBar.removeEventListener('click', this._onBarClick);
+    sliderBar.removeEventListener('keydown', this._onBarKeyDown);
     sliderBar.removeEventListener('touchstart', this._onBarTouchStart);
     sliderBar.removeEventListener('touchmove', this._onBarTouchMove);
     sliderBar.removeEventListener('touchend', this._onBarTouchEnd);
@@ -3846,6 +3936,7 @@ class MeteocatCard extends HTMLElement {
     this._onBarPointerMove = onBarPointerMove;
     this._onBarPointerUp = onBarPointerUp;
     this._onBarClick = onBarClick;
+    this._onBarKeyDown = onBarKeyDown;
     this._onBarTouchStart = onBarTouchStart;
     this._onBarTouchMove = onBarTouchMove;
     this._onBarTouchEnd = onBarTouchEnd;
@@ -3859,6 +3950,7 @@ class MeteocatCard extends HTMLElement {
     sliderBar.addEventListener('pointermove', onBarPointerMove);
     sliderBar.addEventListener('pointerup', onBarPointerUp);
     sliderBar.addEventListener('click', onBarClick);
+    sliderBar.addEventListener('keydown', onBarKeyDown);
     sliderBar.addEventListener('touchstart', onBarTouchStart, { passive: false });
     sliderBar.addEventListener('touchmove', onBarTouchMove, { passive: false });
     sliderBar.addEventListener('touchend', onBarTouchEnd);
