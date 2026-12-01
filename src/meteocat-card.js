@@ -877,6 +877,8 @@ class MeteocatCard extends HTMLElement {
     this._legacySliderTouchCapture = null;
     this._updateTimeout = null;
     this._pendingUpdate = false;
+    this._sliderInteracting = false;
+    this._sliderInteractionTimer = null;
     this._updateDebounceDelay = 200; // 0.2 segundos
     this._alertsExpanded = null;
     this._selectedAlertKey = null;
@@ -1070,7 +1072,7 @@ class MeteocatCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     this._discoverEntities();
-    if (this._shouldDeferUpdateForFocusedSlider()) {
+    if (this._sliderInteracting) {
       this._pendingUpdate = true;
       return;
     }
@@ -1078,16 +1080,45 @@ class MeteocatCard extends HTMLElement {
     this._update();
   }
 
-  _shouldDeferUpdateForFocusedSlider() {
-    const active = this.shadowRoot?.activeElement;
-    if (!active) return false;
-    return Boolean(active.matches?.('[data-role="astronomy-input"], .slider-bar'));
+  _markSliderInteraction() {
+    this._sliderInteracting = true;
+    if (this._sliderInteractionTimer) {
+      clearTimeout(this._sliderInteractionTimer);
+    }
+    this._sliderInteractionTimer = setTimeout(() => {
+      this._sliderInteractionTimer = null;
+      this._sliderInteracting = false;
+      this._flushPendingUpdate();
+    }, 1200);
   }
 
   _flushPendingUpdate() {
+    if (this._sliderInteractionTimer) {
+      clearTimeout(this._sliderInteractionTimer);
+      this._sliderInteractionTimer = null;
+    }
+    this._sliderInteracting = false;
     if (!this._pendingUpdate) return;
     this._pendingUpdate = false;
     this._update();
+  }
+
+  _captureSliderFocus() {
+    const active = this.shadowRoot?.activeElement;
+    if (!active) return null;
+    if (active.matches?.(".slider-bar")) return { type: "forecast" };
+    if (active.matches?.('[data-role="astronomy-input"]')) return { type: "astronomy" };
+    return null;
+  }
+
+  _restoreSliderFocus(snapshot) {
+    if (!snapshot) return;
+    const target = this.shadowRoot?.querySelector(
+      snapshot.type === "forecast" ? ".slider-bar" : '[data-role="astronomy-input"]',
+    );
+    if (target && !target.disabled) {
+      target.focus({ preventScroll: true });
+    }
   }
 
   connectedCallback() {
@@ -2408,6 +2439,7 @@ class MeteocatCard extends HTMLElement {
     const input = this.shadowRoot?.querySelector?.('[data-role="astronomy-input"]');
     if (input && !input.disabled) {
       input.addEventListener("input", (event) => {
+        this._markSliderInteraction();
         this._applyHeroMinute(Number(event.target.value), true);
       });
       input.addEventListener("blur", () => this._flushPendingUpdate());
@@ -3340,6 +3372,7 @@ class MeteocatCard extends HTMLElement {
 
       const temperatureInfo = this._getMoreInfoEntity(this._config.temperature_entity);
       const feelsLikeInfo = this._getMoreInfoEntity(this._config.feels_like_entity);
+      const sliderFocus = this._captureSliderFocus();
 
       this._content.innerHTML = `
         <ha-card>
@@ -3714,6 +3747,7 @@ class MeteocatCard extends HTMLElement {
       requestAnimationFrame(() => this._updateAstronomyHorizon());
       this._bindSunGlobe();
       this._setupAstronomyClock();
+      this._restoreSliderFocus(sliderFocus);
       this._log("Update completed");
     }, this._updateDebounceDelay);
   }
@@ -3777,6 +3811,7 @@ class MeteocatCard extends HTMLElement {
       legendAction.onclick = () => {
         const targetIndex = Number(legendAction.dataset.chartIndex);
         if (!Number.isInteger(targetIndex) || targetIndex < 0 || maxSlides <= 0) return;
+        this._markSliderInteraction();
         const centerOffset = Math.floor((this.visibleItems - 1) / 2);
         const targetSlide = Math.max(0, Math.min(maxSlides, targetIndex - centerOffset));
         updateSliderPosition((targetSlide / maxSlides) * 100);
@@ -3788,6 +3823,7 @@ class MeteocatCard extends HTMLElement {
       if (totalItems <= this.visibleItems) return;
       event.preventDefault();
       sliderBar.focus({ preventScroll: true });
+      this._markSliderInteraction();
       this._isDragging = true;
       sliderBar.classList.add('dragging');
       sliderBar.setPointerCapture(event.pointerId);
@@ -3795,6 +3831,7 @@ class MeteocatCard extends HTMLElement {
 
     const onBarPointerMove = (event) => {
       if (!this._isDragging) return;
+      this._markSliderInteraction();
       const { left, width } = sliderBar.getBoundingClientRect();
       const x = Math.max(0, Math.min(width, event.clientX - left));
       const percentage = (x / width) * 100;
@@ -3805,6 +3842,7 @@ class MeteocatCard extends HTMLElement {
       if (!this._isDragging) return;
       this._isDragging = false;
       sliderBar.classList.remove('dragging');
+      this._markSliderInteraction();
       sliderBar.releasePointerCapture(event.pointerId);
       const newSlide = Math.round((this._sliderValue / 100) * maxSlides);
       const percentage = (newSlide / maxSlides) * 100;
@@ -3815,6 +3853,7 @@ class MeteocatCard extends HTMLElement {
       if (totalItems <= this.visibleItems) return;
       event.preventDefault();
       sliderBar.focus({ preventScroll: true });
+      this._markSliderInteraction();
       const { left, width } = sliderBar.getBoundingClientRect();
       const x = Math.max(0, Math.min(width, event.clientX - left));
       const percentage = (x / width) * 100;
@@ -3825,6 +3864,7 @@ class MeteocatCard extends HTMLElement {
 
     const onBarKeyDown = (event) => {
       if (totalItems <= this.visibleItems) return;
+      this._markSliderInteraction();
       let target = this._currentSlide;
       switch (event.key) {
         case 'ArrowLeft':
@@ -3860,6 +3900,7 @@ class MeteocatCard extends HTMLElement {
       if (totalItems <= this.visibleItems) return;
       event.preventDefault();
       sliderBar.focus({ preventScroll: true });
+      this._markSliderInteraction();
       this._isDragging = true;
       activeDragSurface = event.currentTarget;
       activeDragSurface.classList.add('dragging');
@@ -3871,6 +3912,7 @@ class MeteocatCard extends HTMLElement {
 
     const onContainerPointerMove = (event) => {
       if (!this._isDragging) return;
+      this._markSliderInteraction();
       const delta = event.clientX - containerStartX;
       let newTranslate = containerStartTranslate + delta;
       newTranslate = Math.min(0, Math.max(-maxTranslate, newTranslate));
@@ -3883,6 +3925,7 @@ class MeteocatCard extends HTMLElement {
     const onContainerPointerUp = (event) => {
       if (!this._isDragging) return;
       this._isDragging = false;
+      this._markSliderInteraction();
       if (activeDragSurface) {
         activeDragSurface.classList.remove('dragging');
         if (activeDragSurface.hasPointerCapture(event.pointerId)) {
@@ -3899,6 +3942,7 @@ class MeteocatCard extends HTMLElement {
     const onContainerPointerCancel = (event) => {
       if (!this._isDragging) return;
       this._isDragging = false;
+      this._markSliderInteraction();
       if (activeDragSurface) {
         activeDragSurface.classList.remove('dragging');
         if (activeDragSurface.hasPointerCapture(event.pointerId)) {
