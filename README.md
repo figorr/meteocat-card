@@ -308,6 +308,19 @@ The panels are shown side by side when the card is wide enough and stacked on na
 
 When the globe is dragged, a small centre button appears to return it to the observer position. Double-click and double-tap do the same. The daylight slider is keyboard accessible: click it or reach it with Tab, then use the arrow keys.
 
+![Meteocat Card Astronomy tab](images/astronomy_tab.png)
+
+<table>
+  <tr>
+    <td><img src="images/astronomy_hero_day.png" alt="Astronomy hero during the day" width="420"></td>
+    <td><img src="images/astronomy_hero_night.png" alt="Astronomy hero during the night" width="420"></td>
+  </tr>
+  <tr>
+    <td><img src="images/astronomy_sun_panel.png" alt="Sun panel" width="420"></td>
+    <td><img src="images/astronomy_moon_panel.png" alt="Moon panel" width="420"></td>
+  </tr>
+</table>
+
 #### Legend actions
 
 <table>
