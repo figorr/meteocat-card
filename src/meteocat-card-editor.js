@@ -92,10 +92,9 @@ const translations = {
   },
 };
 
-const MARKETPLACE_ICON_PATH = "/local/community/meteocat-card/";
+const MARKETPLACE_ICON_PATH = "/local/community/meteocat-card/icons/";
 const MANUAL_ICON_PATH = "/local/meteocat-card/icons/";
 const LEGACY_HACS_ICON_PREFIX = "/hacsfiles/meteocat-card";
-const MARKETPLACE_ICON_PREFIX = "/local/community/meteocat-card";
 
 function normalizeIconPathType(type) {
   return type === "manual" ? "manual" : "marketplace";
@@ -105,16 +104,21 @@ function isLegacyHacsIconPath(path) {
   return typeof path === "string" && path.startsWith(LEGACY_HACS_ICON_PREFIX);
 }
 
+function withIconFolder(path) {
+  if (typeof path !== "string" || !path) return path;
+  const withSlash = path.endsWith("/") ? path : `${path}/`;
+  if (withSlash.endsWith("/icons/")) return withSlash;
+  if (/\/meteocat-card\/$/.test(withSlash)) return `${withSlash}icons/`;
+  return withSlash;
+}
+
 function resolveIconPath(config) {
   const type = normalizeIconPathType(config.icon_path_type);
   if (isLegacyHacsIconPath(config.iconPath)) {
-    return config.iconPath.replace(
-      LEGACY_HACS_ICON_PREFIX,
-      MARKETPLACE_ICON_PREFIX
-    );
+    return MARKETPLACE_ICON_PATH;
   }
   if (config.iconPath) {
-    return config.iconPath;
+    return withIconFolder(config.iconPath);
   }
   return type === "manual" ? MANUAL_ICON_PATH : MARKETPLACE_ICON_PATH;
 }

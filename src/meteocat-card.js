@@ -798,10 +798,9 @@ function getCardinalDirections(hass) {
   return translations[lang]?.cardinal_directions || translations.en.cardinal_directions;
 }
 
-const MARKETPLACE_ICON_PATH = "/local/community/meteocat-card/";
+const MARKETPLACE_ICON_PATH = "/local/community/meteocat-card/icons/";
 const MANUAL_ICON_PATH = "/local/meteocat-card/icons/";
 const LEGACY_HACS_ICON_PREFIX = "/hacsfiles/meteocat-card";
-const MARKETPLACE_ICON_PREFIX = "/local/community/meteocat-card";
 const FORECAST_ITEM_WIDTH = 108;
 const FORECAST_ITEM_CENTER = 50;
 const FORECAST_CHART_HEIGHT = 150;
@@ -814,16 +813,21 @@ function isLegacyHacsIconPath(path) {
   return typeof path === "string" && path.startsWith(LEGACY_HACS_ICON_PREFIX);
 }
 
+function withIconFolder(path) {
+  if (typeof path !== "string" || !path) return path;
+  const withSlash = path.endsWith("/") ? path : `${path}/`;
+  if (withSlash.endsWith("/icons/")) return withSlash;
+  if (/\/meteocat-card\/$/.test(withSlash)) return `${withSlash}icons/`;
+  return withSlash;
+}
+
 function resolveIconPath(config) {
   const type = normalizeIconPathType(config.icon_path_type);
   if (isLegacyHacsIconPath(config.iconPath)) {
-    return config.iconPath.replace(
-      LEGACY_HACS_ICON_PREFIX,
-      MARKETPLACE_ICON_PREFIX
-    );
+    return MARKETPLACE_ICON_PATH;
   }
   if (config.iconPath) {
-    return config.iconPath;
+    return withIconFolder(config.iconPath);
   }
   return type === "manual" ? MANUAL_ICON_PATH : MARKETPLACE_ICON_PATH;
 }
@@ -831,14 +835,14 @@ function resolveIconPath(config) {
 function detectInstalledIconPath() {
   try {
     const basePath = new URL("./", import.meta.url).pathname;
-    if (basePath.includes("/community/meteocat-card/")) {
-      return { type: "marketplace", path: basePath };
-    }
     if (basePath.startsWith(LEGACY_HACS_ICON_PREFIX)) {
       return { type: "marketplace", path: MARKETPLACE_ICON_PATH };
     }
-    if (basePath.endsWith("/meteocat-card/")) {
-      return { type: "manual", path: `${basePath}icons/` };
+    if (/\/meteocat-card\/$/.test(basePath)) {
+      const type = basePath.includes("/community/meteocat-card/")
+        ? "marketplace"
+        : "manual";
+      return { type, path: `${basePath}icons/` };
     }
   } catch {
     return { type: "marketplace", path: MARKETPLACE_ICON_PATH };

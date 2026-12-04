@@ -108,9 +108,9 @@ You can edit the icon path if you placed the icons somewhere else. Change **icon
 
 ### Marketplace installation:
 
-`/local/community/meteocat-card/`
+`/local/community/meteocat-card/icons/`
 
-Marketplace installs the icons in the same folder as the card. Existing configurations using `icon_path_type: hacs` or an `/hacsfiles/...` path are migrated automatically to the equivalent `/local/...` path.
+Marketplace installs the icons in the `icons` subfolder next to the card files. Existing configurations using `icon_path_type: hacs` or an `/hacsfiles/...` path are migrated automatically to the equivalent `/local/...` path.
 
 ### Manual installation:
 
@@ -176,7 +176,7 @@ s-rainy-night.svg
    default_forecast_view: daily
    option_static_icons: false  # set true for static icons
    icon_path_type: marketplace
-   iconPath: /local/community/meteocat-card/
+   iconPath: /local/community/meteocat-card/icons/
    option_show_sun_info: true
    option_show_sun_times: true
    option_show_moon_info: true
@@ -242,7 +242,7 @@ s-rainy-night.svg
 | `option_alert_details_collapsed` | boolean | `true`                  | Use `false` to show alert details expanded by default. |
 | `option_highlight_alert_details` | boolean | `true`                  | Use `false` to highlight only the selected alert instead of coloring every detail block. |
 | `icon_path_type`         | string  | `marketplace`                     | Use `marketplace` or `manual` according to your installation. Legacy `hacs` is migrated automatically. |
-| `iconPath`               | string  | `/local/community/meteocat-card/` | Path to the folder containing the SVG icons.          |
+| `iconPath`               | string  | `/local/community/meteocat-card/icons/` | Path to the folder containing the SVG icons.          |
 | `option_show_sun_info`   | boolean | `true`                            | Use `false` to disable sun info sensors.                   |
 | `option_show_sun_times`  | boolean | `true`                            | Use `false` to disable sunrise and sunset sensors.         |
 | `option_show_moon_info`  | boolean | `true`                            | Use `false` to disable moon info sensors.                  |
@@ -356,7 +356,7 @@ entity: weather.meteocat_station_id_weather_town_name
 default_forecast_view: daily
 option_static_icons: false
 icon_path_type: marketplace
-iconPath: /local/community/meteocat-card/
+iconPath: /local/community/meteocat-card/icons/
 option_show_sun_info: true
 option_show_sun_times: true
 option_show_moon_info: true
@@ -378,7 +378,7 @@ entity: weather.meteocat_station_id_weather_town_name
 default_forecast_view: daily
 option_static_icons: false
 icon_path_type: marketplace
-iconPath: /local/community/meteocat-card/
+iconPath: /local/community/meteocat-card/icons/
 option_show_sun_info: true
 option_show_sun_times: true
 option_show_moon_info: true
@@ -400,7 +400,7 @@ entity: weather.meteocat_station_id_weather_town_name
 default_forecast_view: daily
 option_static_icons: true
 icon_path_type: marketplace
-iconPath: /local/community/meteocat-card/
+iconPath: /local/community/meteocat-card/icons/
 option_show_sun_info: true
 option_show_sun_times: true
 option_show_moon_info: true
