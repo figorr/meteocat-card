@@ -1,3 +1,11 @@
+## [3.9.1](https://github.com/figorr/meteocat-card/compare/v3.9.0...v3.9.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* fall back to the legacy icon layout when the icons subfolder is missing ([9ac0f87](https://github.com/figorr/meteocat-card/commit/9ac0f878f10a3ca32778c5ca322412838db937c0))
+* resolve icons from the icons subfolder after the Marketplace layout change ([100970c](https://github.com/figorr/meteocat-card/commit/100970c0cc594e70d3a2137a7c51a6a79ad3981e))
+
 # [3.9.0](https://github.com/figorr/meteocat-card/compare/v3.8.0...v3.9.0) (2026-12-04)
 
 
