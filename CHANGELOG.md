@@ -1,3 +1,33 @@
+# [3.9.0](https://github.com/figorr/meteocat-card/compare/v3.8.0...v3.9.0) (2026-12-04)
+
+
+### Bug Fixes
+
+* highlight the forecast Now button and keep slider focus ([1358c1c](https://github.com/figorr/meteocat-card/commit/1358c1cd6e680f1f80a7602f41747fdf43f9c6a9))
+* keep refreshing the card while a slider keeps focus ([d6ed4ec](https://github.com/figorr/meteocat-card/commit/d6ed4ecdcd969c91f9d71940cfbf4fe9f3190398))
+* keep the hero palette on the scrubbed time after updates ([c188217](https://github.com/figorr/meteocat-card/commit/c18821729d9109a0823cd9d576399e62277ebb0d))
+* keep the sun and moon arcs uniformly scaled and round ([7c034dc](https://github.com/figorr/meteocat-card/commit/7c034dc4af35496db1a3da44da002f0e70b140b4))
+* keep the sun and moon panels on the real day palette ([a08bdef](https://github.com/figorr/meteocat-card/commit/a08bdef1ac17899d516fd9d8ee8bf68994f7f03d))
+* label light bands from their real intervals and align their text ([838aa83](https://github.com/figorr/meteocat-card/commit/838aa83f8f6bc70c06f67d23ddb9ad00025f8cda))
+* support double-tap on the globe and clarify next sun labels ([bdadcfb](https://github.com/figorr/meteocat-card/commit/bdadcfb4beba376f7aa949a3adbc2d2638396b9d))
+* use the current moon cycle for the panel and arc ([c150c9f](https://github.com/figorr/meteocat-card/commit/c150c9f5558cf7298f68bff4689e9e60941566c3))
+* use the day palette during the golden hour ([3b134df](https://github.com/figorr/meteocat-card/commit/3b134dfc67cb6e4807dc38ffdf68c0d6223c203b))
+
+
+### Features
+
+* add a daylight cycle bar with golden and blue hours ([ec0980c](https://github.com/figorr/meteocat-card/commit/ec0980c7baaa428bf08cf3c4b41d1b340bae8359))
+* add a globe centre button and keyboard forecast controls ([b2fb37d](https://github.com/figorr/meteocat-card/commit/b2fb37d5f7997f9365fc0d816431855e2e959862))
+* add a second moon row with distance, lunar day and next phases ([1fe40b8](https://github.com/figorr/meteocat-card/commit/1fe40b8e4f2029aaf58fb401a4907e2c2425e9ad))
+* add continents and an interactive daylight slider to the sun hero ([12581a3](https://github.com/figorr/meteocat-card/commit/12581a34c05a761987f976a09b34c31515470fd0))
+* add optional astronomy tab ([b0906e7](https://github.com/figorr/meteocat-card/commit/b0906e75c8cd8647b717bff1e6264221327c11b6))
+* add the next sunset and short moon event dates ([2934e7f](https://github.com/figorr/meteocat-card/commit/2934e7f65141a259833134c6c31f2556da94d102))
+* collapse the sun and moon panels behind toggle buttons ([c31f383](https://github.com/figorr/meteocat-card/commit/c31f383c6caa548791c83d178e8105dfd4afb9f2))
+* replace the daylight bar with a sun hero globe ([39869a1](https://github.com/figorr/meteocat-card/commit/39869a1ea46e2122b7f2982f3ab1de7cd77171c6))
+* show the next solar noon and sync the live sun values ([2bf86c9](https://github.com/figorr/meteocat-card/commit/2bf86c9b074c094b4a4da078d72e2d159d3e79c7))
+* show when the next sunrise or sunset is tomorrow ([52eb381](https://github.com/figorr/meteocat-card/commit/52eb381ed683d3c7dc8e1e425288c17237a623b0))
+* use independent buttons for each light band range ([039ef3e](https://github.com/figorr/meteocat-card/commit/039ef3e93e342090e8b72f70af59fee4967e07ad))
+
 # [3.8.0](https://github.com/figorr/meteocat-card/compare/v3.7.1...v3.8.0) (2026-11-28)
 
 
