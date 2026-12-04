@@ -1064,6 +1064,8 @@ class MeteocatCard extends HTMLElement {
     );
     this.iconPath = resolveIconPath(this._config);
     this._config.iconPath = this.iconPath;
+    this._iconProbeId = (this._iconProbeId || 0) + 1;
+    this._verifyIconPath(this._iconProbeId);
     this._fadeDuration = parseFloat(this._config.fade_duration) || 0.3; // Configuración de duración del fade
     this._debug = !!this._config.debug;
     this._log("iconPath set to", this.iconPath, "fadeDuration set to", this._fadeDuration);
@@ -4047,6 +4049,40 @@ class MeteocatCard extends HTMLElement {
 
     // Inicializar posición
     updateSliderPosition(this._sliderValue, false);
+  }
+
+  _alternateIconBase(path) {
+    if (typeof path !== "string" || !path) return null;
+    if (path.endsWith("/icons/")) return path.slice(0, -"icons/".length);
+    if (/\/meteocat-card\/$/.test(path)) return `${path}icons/`;
+    return null;
+  }
+
+  _iconExists(url) {
+    return new Promise((resolve) => {
+      const image = new Image();
+      image.onload = () => resolve(true);
+      image.onerror = () => resolve(false);
+      image.src = url;
+    });
+  }
+
+  async _verifyIconPath(probeId) {
+    const current = this.iconPath;
+    if (typeof current !== "string" || !current.includes("/meteocat-card/")) {
+      return;
+    }
+    const alternate = this._alternateIconBase(current);
+    if (!alternate) return;
+    if (await this._iconExists(`${current}s-unknown.svg`)) return;
+    if (!(await this._iconExists(`${alternate}s-unknown.svg`))) return;
+    if (this._iconProbeId !== probeId) return;
+    this._log("Icon path fallback:", alternate);
+    this.iconPath = alternate;
+    this._config.iconPath = alternate;
+    if (this._hass) {
+      this._update();
+    }
   }
 
   _getIconFile(condition, isDay) {

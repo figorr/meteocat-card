@@ -110,7 +110,7 @@ You can edit the icon path if you placed the icons somewhere else. Change **icon
 
 `/local/community/meteocat-card/icons/`
 
-Marketplace installs the icons in the `icons` subfolder next to the card files. Existing configurations using `icon_path_type: hacs` or an `/hacsfiles/...` path are migrated automatically to the equivalent `/local/...` path.
+Marketplace installs the icons in the `icons` subfolder next to the card files. The card checks that folder first and falls back to the legacy layout (icons next to the JS), so older HACS installations keep working. Existing configurations using `icon_path_type: hacs` or an `/hacsfiles/...` path are migrated automatically to the equivalent `/local/...` path.
 
 ### Manual installation:
 
