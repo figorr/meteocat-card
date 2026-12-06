@@ -19,10 +19,10 @@ reviews:
   path_instructions:
     - path: "src/**/*.js"
       instructions: |
-        Home Assistant custom card implemented as a web component with shadow DOM:
+        Home Assistant custom card implemented as a web component with shadow DOM. Focus on lifecycle, security, accessibility and Home Assistant integration. Do not repeat ESLint style findings or suggest LitElement lifecycle methods: this card is a plain web component, not Lit.
         - `setConfig` must validate and normalize the configuration without side effects, keep existing YAML keys working and migrate legacy values.
         - The `hass` setter must avoid expensive work and render loops; debounce or defer heavy updates.
-        - Remove event listeners, observers, timers and intervals in `disconnectedCallback`; flag leaks across re-renders.
+        - Remove event listeners, `clearInterval`/`clearTimeout`, `ResizeObserver.disconnect` and `cancelAnimationFrame` in `disconnectedCallback`; flag leaks across re-renders.
         - Use Home Assistant CSS variables and theme colours; do not hardcode theme colours.
         - Accessibility: keyboard operation, visible focus, aria labels, no keyboard traps.
         - Route user-facing text through the translation helper; do not hardcode UI strings.
