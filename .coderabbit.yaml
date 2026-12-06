@@ -1,0 +1,67 @@
+language: en-US
+
+reviews:
+  profile: chill
+  high_level_summary: true
+  poem: false
+  in_progress_fortune: false
+  sequence_diagrams: false
+  review_status: true
+
+  path_filters:
+    - "!dist/**"
+    - "!icons/**"
+    - "!images/**"
+    - "!node_modules/**"
+    - "!package-lock.json"
+    - "!**/*.zip"
+
+  path_instructions:
+    - path: "src/**/*.js"
+      instructions: |
+        Home Assistant custom card implemented as a web component with shadow DOM:
+        - `setConfig` must validate and normalize the configuration without side effects, keep existing YAML keys working and migrate legacy values.
+        - The `hass` setter must avoid expensive work and render loops; debounce or defer heavy updates.
+        - Remove event listeners, observers, timers and intervals in `disconnectedCallback`; flag leaks across re-renders.
+        - Use Home Assistant CSS variables and theme colours; do not hardcode theme colours.
+        - Accessibility: keyboard operation, visible focus, aria labels, no keyboard traps.
+        - Route user-facing text through the translation helper; do not hardcode UI strings.
+        - Do not inject untrusted state values with `innerHTML`; build DOM nodes or escape them.
+        - Keep `getCardSize`, `getStubConfig` and the visual editor consistent with the configuration.
+    - path: "src/meteocat-card-editor.js"
+      instructions: |
+        - The editor must round-trip the configuration without dropping unknown keys.
+        - Provide sensible defaults and validate numeric and boolean options.
+    - path: "src/meteocat-card.js"
+      instructions: |
+        - Preserve the public custom element API: `setConfig`, `hass`, `getCardSize`, `getStubConfig`.
+        - Flag duplicate event listeners, memory leaks and work that runs on every state update.
+    - path: "scripts/**"
+      instructions: |
+        - Build and release scripts must not contain credentials and must fail safely.
+    - path: ".github/workflows/**"
+      instructions: |
+        - Flag unpinned actions, excessive `permissions`, secret exposure in logs and shell injection in `run` blocks.
+    - path: "README.md"
+      instructions: |
+        - Keep documented options, defaults and YAML examples in sync with the code.
+
+  tools:
+    eslint:
+      enabled: true
+      config_file: ".eslintrc.cjs"
+    yamllint:
+      enabled: true
+    actionlint:
+      enabled: true
+    gitleaks:
+      enabled: true
+    markdownlint:
+      enabled: false
+    biome:
+      enabled: false
+    oxc:
+      enabled: false
+
+chat:
+  auto_reply: true
