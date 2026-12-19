@@ -941,8 +941,8 @@ const WEATHER_EFFECTS_CSS = `
   }
 
   .mc-fx-star {
-    left: var(--x);
-    top: var(--y);
+    left: 0;
+    top: 0;
     width: var(--s, 2px);
     height: var(--s, 2px);
     border-radius: 50%;
@@ -4596,6 +4596,80 @@ class MeteocatCard extends HTMLElement {
       layer.style.setProperty("--mc-fx-cloud-zone", `${Math.round(zone)}px`);
     }
     this._positionClouds();
+    this._positionStars();
+  }
+
+  _positionStars() {
+    const layer = this._effectsLayer;
+    if (!layer || layer.style.display === "none") return;
+    const stars = Array.from(layer.querySelectorAll(".mc-fx-star"));
+    if (!stars.length) return;
+    const layerRect = layer.getBoundingClientRect();
+    const W = layerRect.width;
+    if (!W) return;
+    const details = this.shadowRoot.querySelector(".details");
+    const detailsRect = details?.getBoundingClientRect();
+    const Z = detailsRect && detailsRect.top > layerRect.top
+      ? detailsRect.top - layerRect.top
+      : layerRect.height;
+    if (Z <= 0) return;
+
+    const blocked = [];
+    for (const cloud of layer.querySelectorAll(".mc-fx-cloud")) {
+      const w = parseFloat(cloud.style.getPropertyValue("--w")) || 150;
+      const h = parseFloat(cloud.style.getPropertyValue("--h")) || 70;
+      const left = parseFloat(cloud.style.left);
+      const top = parseFloat(cloud.style.top);
+      if (Number.isNaN(left) || Number.isNaN(top)) continue;
+      const travel = parseFloat(cloud.style.getPropertyValue("--travel")) || 0;
+      const isHeader = cloud.dataset.role === "header-backdrop";
+      const x1 = isHeader ? left : left - travel;
+      const x2 = left + w + travel;
+      const pad = 8;
+      blocked.push({
+        left: x1 - pad,
+        right: x2 + pad,
+        top: top - pad,
+        bottom: top + h + pad,
+      });
+    }
+
+    const rand = fxRandom(
+      fxSeed(`stars|${stars.length}|${Math.round(W)}|${Math.round(Z)}|${blocked.length}`)
+    );
+    const placed = [];
+    for (const el of stars) {
+      const size = parseFloat(el.style.getPropertyValue("--s")) || 2;
+      const radius = size / 2 + 2;
+      const minX = 4 + radius;
+      const maxX = Math.max(minX, W - 4 - radius);
+      const minY = 4 + radius;
+      const maxY = Math.max(minY, Z - 4 - radius);
+      let best = null;
+      for (let attempt = 0; attempt < 140; attempt++) {
+        const x = minX + rand() * (maxX - minX);
+        const y = minY + rand() * (maxY - minY);
+        const inCloud = blocked.some(
+          (b) => x > b.left && x < b.right && y > b.top && y < b.bottom
+        );
+        if (inCloud) continue;
+        const spread = placed.length
+          ? Math.min(...placed.map((p) => Math.hypot(x - p.x, y - p.y)))
+          : Infinity;
+        if (!best || spread > best.spread) {
+          best = { x, y, spread };
+          if (placed.length && spread > Math.min(W, Z) * 0.22) break;
+        }
+      }
+      if (!best) {
+        el.style.display = "none";
+        continue;
+      }
+      el.style.display = "";
+      el.style.left = `${Math.round(best.x)}px`;
+      el.style.top = `${Math.round(best.y)}px`;
+      placed.push({ x: best.x, y: best.y });
+    }
   }
 
   _positionClouds() {
@@ -4949,7 +5023,7 @@ class MeteocatCard extends HTMLElement {
       for (let i = 0; i < count(base); i++) {
         const t = jitter(2.4, 5.5);
         parts.push(
-          `<i class="mc-fx-p mc-fx-star" style="--x:${jitter(1, 99).toFixed(1)}%;--y:${jitter(1, 62).toFixed(1)}%;--s:${jitter(1.5, 3.4).toFixed(1)}px;--t:${t.toFixed(2)}s;--d:${(-jitter(0, t)).toFixed(2)}s;--o:${jitter(0.55, 0.98).toFixed(2)}"></i>`
+          `<i class="mc-fx-p mc-fx-star" style="--s:${jitter(1.5, 3.4).toFixed(1)}px;--t:${t.toFixed(2)}s;--d:${(-jitter(0, t)).toFixed(2)}s;--o:${jitter(0.55, 0.98).toFixed(2)}"></i>`
         );
       }
     };
