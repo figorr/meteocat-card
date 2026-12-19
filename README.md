@@ -154,6 +154,16 @@ s-rainy-night.svg
 
 `option_static_icons` is ignored when `icon_pack: photoreal` is selected. If the pack is missing from an older installation, the card automatically falls back to the classic icons.
 
+### Weather effects
+
+`option_weather_effects` adds a decorative CSS animation layer on top of the card, independent of the selected icon pack:
+
+- `off` (default): no effects, the card looks exactly as before.
+- `subtle`: fewer particles, softer ambient tint, no sun rays or lightning bolt.
+- `full`: more particles, stronger tint, sun rays for sunny weather and a lightning bolt in storms.
+
+The effects follow the current condition and day/night state: sun rays and floating motes for clear days, twinkling stars for clear nights, drifting clouds, rain, heavy rain, snow, sleet, hail, fog, wind gusts, dust haze, lightning flashes and thunderstorm rain. `unknown` conditions show no effects. The layer is decorative (`aria-hidden`), never blocks clicks, does not restart on every entity update, and is hidden when printing. With `prefers-reduced-motion: reduce` the particles and flashes are removed and only the static tint remains.
+
 ## Configuration
 
 ### Pick the card
@@ -246,6 +256,7 @@ s-rainy-night.svg
 | `default_forecast_view`  | boolean | `daily`                           | Use daily view (`daily`) or hourly view (`hourly`).        |
 | `option_static_icons`    | boolean | `false`                           | Use static icons (`true`) or animated icons (`false`).     |
 | `icon_pack`              | string  | `classic`                         | Icon set: `classic` (animated or static SVG, controlled by `option_static_icons`), `photoreal` (realistic WebP pictures, static, with day/night variants) or `photoreal_header` (photoreal only for the header, classic for the forecasts). |
+| `option_weather_effects` | string  | `off`                             | CSS weather effects layer: `off`, `subtle` or `full`. Adds animated rain, snow, hail, clouds, fog, wind, stars, sun rays and lightning independent of the icon pack. Disabled automatically with `prefers-reduced-motion`. |
 | `option_show_chart`      | boolean | `true`                            | Use `false` to hide the forecast trend chart.              |
 | `option_show_astronomy`  | boolean | `false`                           | Use `true` to add the Astronomy tab with a sun hero, sun/moon arcs, and next events. |
 | `option_detail_tap_more_info` | boolean | `true`                         | Use `false` to disable opening the entity more-info dialog from current metrics, temperature, and feels-like. |

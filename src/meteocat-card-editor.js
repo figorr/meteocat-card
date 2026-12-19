@@ -14,6 +14,10 @@ const translations = {
     icon_pack_classic: "Classic",
     icon_pack_photoreal: "Photoreal",
     icon_pack_photoreal_header: "Photoreal (header only)",
+    option_weather_effects: "Weather effects",
+    weather_effects_off: "Off",
+    weather_effects_subtle: "Subtle",
+    weather_effects_full: "Full",
     icon_path_type: "Icons path",
     icon_path_type_marketplace: "Marketplace installation",
     icon_path_type_manual: "Manual installation",
@@ -48,6 +52,10 @@ const translations = {
     icon_pack_classic: "Clásico",
     icon_pack_photoreal: "Fotorrealista",
     icon_pack_photoreal_header: "Fotorrealista (solo cabecera)",
+    option_weather_effects: "Efectos meteorológicos",
+    weather_effects_off: "Desactivados",
+    weather_effects_subtle: "Sutiles",
+    weather_effects_full: "Completos",
     icon_path_type: "Ruta de iconos",
     icon_path_type_marketplace: "Instalación Marketplace",
     icon_path_type_manual: "Instalación manual",
@@ -82,6 +90,10 @@ const translations = {
     icon_pack_classic: "Clàssic",
     icon_pack_photoreal: "Fotorrealista",
     icon_pack_photoreal_header: "Fotorrealista (només capçalera)",
+    option_weather_effects: "Efectes meteorològics",
+    weather_effects_off: "Desactivats",
+    weather_effects_subtle: "Subtils",
+    weather_effects_full: "Complets",
     icon_path_type: "Ruta d'icones",
     icon_path_type_marketplace: "Instal·lació Marketplace",
     icon_path_type_manual: "Instal·lació manual",
@@ -110,6 +122,10 @@ const LEGACY_HACS_ICON_PREFIX = "/hacsfiles/meteocat-card";
 
 function normalizeIconPathType(type) {
   return type === "manual" ? "manual" : "marketplace";
+}
+
+function normalizeWeatherEffects(value) {
+  return value === "subtle" || value === "full" ? value : "off";
 }
 
 function isLegacyHacsIconPath(path) {
@@ -167,6 +183,7 @@ class MeteocatCardEditor extends HTMLElement {
       default_forecast_view: "daily",
       option_static_icons: false,
       icon_pack: "classic",
+      option_weather_effects: "off",
       icon_path_type: "marketplace",
       option_show_sun_info: true,
       option_show_sun_times: true,
@@ -191,6 +208,9 @@ class MeteocatCardEditor extends HTMLElement {
       this._config.icon_pack === "photoreal_header"
         ? this._config.icon_pack
         : "classic";
+    this._config.option_weather_effects = normalizeWeatherEffects(
+      this._config.option_weather_effects
+    );
     this._config.iconPath = resolveIconPath(this._config);
 
     // Limpieza de claves no necesarias
@@ -375,6 +395,7 @@ class MeteocatCardEditor extends HTMLElement {
           entity: this._config.entity,
           default_forecast_view: this._config.default_forecast_view || "daily",
           icon_pack: this._config.icon_pack,
+          option_weather_effects: this._config.option_weather_effects,
           icon_path_type: this._config.icon_path_type,
           option_static_icons: this._config.option_static_icons,
           option_show_astronomy: this._config.option_show_astronomy,
@@ -413,6 +434,18 @@ class MeteocatCardEditor extends HTMLElement {
                   { value: "classic", label: getTranslation(this._hass, "icon_pack_classic") },
                   { value: "photoreal", label: getTranslation(this._hass, "icon_pack_photoreal") },
                   { value: "photoreal_header", label: getTranslation(this._hass, "icon_pack_photoreal_header") },
+                ],
+              },
+            },
+          },
+          {
+            name: "option_weather_effects",
+            selector: {
+              select: {
+                options: [
+                  { value: "off", label: getTranslation(this._hass, "weather_effects_off") },
+                  { value: "subtle", label: getTranslation(this._hass, "weather_effects_subtle") },
+                  { value: "full", label: getTranslation(this._hass, "weather_effects_full") },
                 ],
               },
             },
@@ -486,6 +519,9 @@ class MeteocatCardEditor extends HTMLElement {
           updated.icon_pack === "photoreal_header"
             ? updated.icon_pack
             : "classic";
+        updated.option_weather_effects = normalizeWeatherEffects(
+          updated.option_weather_effects
+        );
         const iconPathType = normalizeIconPathType(v.icon_path_type);
         if (
           v.icon_path_type !== undefined &&

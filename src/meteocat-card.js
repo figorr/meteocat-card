@@ -815,6 +815,335 @@ function normalizeIconPack(pack) {
     : "classic";
 }
 
+function normalizeWeatherEffects(value) {
+  return value === "subtle" || value === "full" ? value : "off";
+}
+
+function fxRandom(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
+
+function fxSeed(text) {
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+const WEATHER_EFFECTS_CSS = `
+  :host { position: relative; display: block; }
+  .mc-effects {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    border-radius: var(--ha-card-border-radius, 12px);
+    pointer-events: none;
+    contain: layout paint;
+    --mc-fx-sun-x: 66px;
+    --mc-fx-sun-y: 136px;
+    --mc-fx-snow: #ffffff;
+    --mc-fx-snow-shadow: rgba(62, 104, 136, 0.55);
+    --mc-fx-star: #ffffff;
+    --mc-fx-star-glow: rgba(200, 228, 255, 0.95);
+    --mc-fx-rain: rgba(176, 216, 255, 0.9);
+    --mc-fx-cloud: rgba(244, 250, 255, 0.55);
+    --mc-fx-cloud-soft: rgba(222, 236, 246, 0.16);
+    --mc-fx-fog: rgba(222, 232, 238, 0.55);
+    --mc-fx-wind: rgba(214, 238, 255, 0.8);
+    --mc-fx-flash-max: 0.34;
+  }
+  :host(.narrow) .mc-effects { --mc-fx-sun-x: 40px; --mc-fx-sun-y: 106px; }
+  @media (prefers-color-scheme: light) {
+    .mc-effects {
+      --mc-fx-snow: #93c6ea;
+      --mc-fx-snow-shadow: rgba(40, 80, 110, 0.35);
+      --mc-fx-star: #f5b942;
+      --mc-fx-star-glow: rgba(245, 185, 66, 0.85);
+      --mc-fx-rain: rgba(84, 142, 202, 0.85);
+      --mc-fx-cloud: rgba(255, 255, 255, 0.7);
+      --mc-fx-cloud-soft: rgba(160, 185, 205, 0.2);
+      --mc-fx-fog: rgba(128, 150, 166, 0.42);
+      --mc-fx-wind: rgba(112, 164, 204, 0.75);
+    }
+  }
+  .mc-fx-level-full { --mc-fx-flash-max: 0.72; }
+  .mc-fx-off { display: none; }
+  .mc-effects::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--mc-fx-ambient, none);
+    opacity: 0.72;
+  }
+  .mc-fx-level-full::before { opacity: 1; }
+  .mc-fx-p { position: absolute; display: block; pointer-events: none; will-change: transform, opacity; }
+
+  .mc-fx-rain {
+    top: -10%;
+    left: var(--x);
+    width: var(--w, 1.6px);
+    height: var(--l, 15px);
+    border-radius: 1px;
+    background: linear-gradient(to bottom, transparent 0%, var(--mc-fx-rain) 100%);
+    opacity: var(--o, 0.6);
+    transform: rotate(8deg);
+    animation: mc-fx-rain var(--t, 1s) linear var(--d, 0s) infinite;
+  }
+  @keyframes mc-fx-rain {
+    0% { transform: translate3d(0, 0, 0) rotate(8deg); }
+    100% { transform: translate3d(var(--dx, -36px), 1150px, 0) rotate(8deg); }
+  }
+
+  .mc-fx-snow {
+    top: -8%;
+    left: var(--x);
+    width: var(--s, 8px);
+    height: var(--s, 8px);
+    border-radius: 50%;
+    background: var(--mc-fx-snow);
+    box-shadow: 0 1px 3px var(--mc-fx-snow-shadow);
+    opacity: var(--o, 0.85);
+    animation: mc-fx-snow var(--t, 9s) linear var(--d, 0s) infinite;
+  }
+  @keyframes mc-fx-snow {
+    0% { transform: translate3d(0, 0, 0); }
+    25% { transform: translate3d(var(--sway, 18px), 300px, 0); }
+    50% { transform: translate3d(calc(var(--sway, 18px) * -1), 600px, 0); }
+    75% { transform: translate3d(var(--sway, 18px), 900px, 0); }
+    100% { transform: translate3d(0, 1200px, 0); }
+  }
+
+  .mc-fx-hail {
+    top: -6%;
+    left: var(--x);
+    width: var(--s, 5px);
+    height: var(--s, 5px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff, #cfe7ff 60%, #9cc5e8);
+    box-shadow: 0 0 3px rgba(255, 255, 255, 0.8), 0 1px 2px rgba(40, 80, 120, 0.4);
+    opacity: var(--o, 0.95);
+    animation: mc-fx-hail var(--t, 1s) linear var(--d, 0s) infinite;
+  }
+  @keyframes mc-fx-hail {
+    0% { transform: translate3d(0, 0, 0); }
+    100% { transform: translate3d(var(--dx, -18px), 1200px, 0); }
+  }
+
+  .mc-fx-star {
+    left: var(--x);
+    top: var(--y);
+    width: var(--s, 2px);
+    height: var(--s, 2px);
+    border-radius: 50%;
+    background: var(--mc-fx-star);
+    box-shadow: 0 0 6px var(--mc-fx-star-glow);
+    opacity: 0.15;
+    animation: mc-fx-twinkle var(--t, 3s) ease-in-out var(--d, 0s) infinite;
+  }
+  @keyframes mc-fx-twinkle {
+    0%, 100% { opacity: 0.15; transform: scale(0.75); }
+    50% { opacity: var(--o, 0.95); transform: scale(1.25); }
+  }
+
+  .mc-fx-mote {
+    left: var(--x);
+    top: var(--y);
+    width: var(--s, 4px);
+    height: var(--s, 4px);
+    border-radius: 50%;
+    background: rgba(255, 224, 150, 0.92);
+    box-shadow: 0 0 7px rgba(255, 196, 92, 0.85);
+    opacity: 0.2;
+    animation: mc-fx-mote var(--t, 11s) ease-in-out var(--d, 0s) infinite alternate;
+  }
+  @keyframes mc-fx-mote {
+    0% { transform: translate3d(0, 0, 0) scale(0.7); opacity: 0.15; }
+    50% { opacity: var(--o, 0.85); }
+    100% { transform: translate3d(var(--dx, 18px), var(--dy, -42px), 0) scale(1.05); opacity: 0.65; }
+  }
+
+  .mc-fx-dust {
+    left: var(--x);
+    top: var(--y);
+    width: var(--s, 4px);
+    height: var(--s, 4px);
+    border-radius: 50%;
+    background: rgba(208, 164, 96, 0.8);
+    filter: blur(0.4px);
+    opacity: 0.2;
+    animation: mc-fx-dust var(--t, 6s) ease-in-out var(--d, 0s) infinite alternate;
+  }
+  @keyframes mc-fx-dust {
+    0% { transform: translate3d(calc(var(--dx, 60px) * -1), 0, 0); opacity: 0.12; }
+    50% { opacity: var(--o, 0.6); }
+    100% { transform: translate3d(var(--dx, 60px), var(--dy, -18px), 0); opacity: 0.25; }
+  }
+
+  .mc-fx-cloud {
+    left: var(--x);
+    top: var(--y);
+    width: var(--w, 200px);
+    height: calc(var(--w, 200px) * 0.42);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--mc-fx-cloud), var(--mc-fx-cloud-soft) 55%, transparent 100%);
+    filter: blur(10px);
+    opacity: var(--o, 0.6);
+    animation: mc-fx-drift var(--t, 32s) ease-in-out var(--d, 0s) infinite alternate;
+  }
+  .mc-fx-night .mc-fx-cloud {
+    background: radial-gradient(closest-side, rgba(190, 212, 235, 0.45), rgba(150, 180, 215, 0.14) 55%, transparent 100%);
+  }
+  @keyframes mc-fx-drift {
+    from { transform: translate3d(calc(var(--travel, 140px) * -1), 0, 0); }
+    to { transform: translate3d(var(--travel, 140px), 0, 0); }
+  }
+
+  .mc-fx-fog {
+    left: var(--x, -25%);
+    top: var(--y);
+    width: 150%;
+    height: var(--h, 24%);
+    border-radius: 50%;
+    background: linear-gradient(90deg, transparent 0%, var(--mc-fx-fog) 30%, var(--mc-fx-fog) 62%, transparent 100%);
+    filter: blur(16px);
+    opacity: var(--o, 0.55);
+    animation: mc-fx-fog var(--t, 24s) ease-in-out var(--d, 0s) infinite alternate;
+  }
+  @keyframes mc-fx-fog {
+    from { transform: translate3d(calc(var(--travel, 70px) * -1), 0, 0); }
+    to { transform: translate3d(var(--travel, 70px), 0, 0); }
+  }
+
+  .mc-fx-gust {
+    left: -35%;
+    top: var(--y);
+    width: var(--w, 100px);
+    height: var(--h, 2px);
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, var(--mc-fx-wind) 45%, rgba(255, 255, 255, 0.9) 55%, transparent);
+    opacity: 0;
+    animation: mc-fx-gust var(--t, 3.6s) linear var(--d, 0s) infinite;
+  }
+  @keyframes mc-fx-gust {
+    0% { transform: translate3d(0, 0, 0) scaleX(0.7); opacity: 0; }
+    12% { opacity: var(--o, 0.7); }
+    70% { opacity: var(--o, 0.5); }
+    100% { transform: translate3d(var(--travel, 900px), 0, 0) scaleX(1.2); opacity: 0; }
+  }
+
+  .mc-fx-rays {
+    position: absolute;
+    left: var(--mc-fx-sun-x);
+    top: var(--mc-fx-sun-y);
+    width: 300px;
+    height: 300px;
+    margin: -150px 0 0 -150px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(from 0deg, rgba(255, 214, 130, 0.45) 0deg 5deg, transparent 5deg 22deg);
+    -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 32%, transparent 66%);
+    mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 32%, transparent 66%);
+    opacity: 0.5;
+    animation: mc-fx-rotate 90s linear infinite;
+    will-change: transform;
+  }
+  @keyframes mc-fx-rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .mc-fx-flash {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 32% 26%, rgba(220, 238, 255, 0.95), rgba(150, 194, 255, 0.35) 45%, transparent 78%);
+    opacity: 0;
+    animation: mc-fx-flash var(--t, 7s) linear var(--d, -1.5s) infinite;
+    will-change: opacity;
+  }
+  .mc-fx-bolt {
+    position: absolute;
+    left: var(--x, 64%);
+    top: var(--y, 12%);
+    width: 34px;
+    height: 88px;
+    background: linear-gradient(180deg, #ffffff 0%, #b9deff 55%, #8fc2ff 100%);
+    clip-path: polygon(56% 0%, 14% 54%, 44% 54%, 20% 100%, 88% 38%, 55% 38%, 78% 0%);
+    filter: drop-shadow(0 0 10px rgba(170, 214, 255, 0.95));
+    opacity: 0;
+    animation: mc-fx-flash var(--t, 7s) linear var(--d, -1.5s) infinite;
+    will-change: opacity;
+  }
+  @keyframes mc-fx-flash {
+    0%, 74%, 100% { opacity: 0; }
+    76% { opacity: var(--mc-fx-flash-max, 0.35); }
+    78% { opacity: 0.04; }
+    80% { opacity: calc(var(--mc-fx-flash-max, 0.35) * 0.75); }
+    84% { opacity: 0; }
+  }
+
+  .mc-fx-kind-sun {
+    --mc-fx-ambient: radial-gradient(280px circle at var(--mc-fx-sun-x) var(--mc-fx-sun-y), rgba(255, 202, 98, 0.38), rgba(255, 214, 130, 0.12) 45%, transparent 72%);
+  }
+  .mc-fx-kind-night {
+    --mc-fx-ambient: radial-gradient(300px circle at var(--mc-fx-sun-x) var(--mc-fx-sun-y), rgba(150, 196, 255, 0.28), rgba(110, 160, 230, 0.08) 50%, transparent 75%), linear-gradient(180deg, rgba(12, 34, 70, 0.22), transparent 65%);
+  }
+  .mc-fx-kind-partly-day {
+    --mc-fx-ambient: radial-gradient(260px circle at var(--mc-fx-sun-x) var(--mc-fx-sun-y), rgba(255, 202, 98, 0.3), transparent 70%), linear-gradient(180deg, rgba(150, 185, 215, 0.16), transparent 65%);
+  }
+  .mc-fx-kind-partly-night {
+    --mc-fx-ambient: radial-gradient(280px circle at var(--mc-fx-sun-x) var(--mc-fx-sun-y), rgba(150, 196, 255, 0.24), transparent 72%), linear-gradient(180deg, rgba(12, 34, 70, 0.2), transparent 65%);
+  }
+  .mc-fx-kind-cloudy {
+    --mc-fx-ambient: linear-gradient(180deg, rgba(140, 165, 185, 0.22), rgba(140, 165, 185, 0.04) 60%, transparent);
+  }
+  .mc-fx-kind-rain {
+    --mc-fx-ambient: linear-gradient(180deg, rgba(84, 132, 182, 0.26), rgba(84, 132, 182, 0.06) 70%, transparent);
+  }
+  .mc-fx-kind-pouring {
+    --mc-fx-ambient: linear-gradient(180deg, rgba(54, 96, 146, 0.36), rgba(54, 96, 146, 0.08) 75%, transparent);
+  }
+  .mc-fx-kind-storm,
+  .mc-fx-kind-storm-rain,
+  .mc-fx-kind-exceptional {
+    --mc-fx-ambient: radial-gradient(260px circle at 70% 8%, rgba(150, 190, 255, 0.16), transparent 70%), linear-gradient(180deg, rgba(36, 44, 84, 0.4), rgba(36, 44, 84, 0.1) 75%, transparent);
+  }
+  .mc-fx-kind-hail {
+    --mc-fx-ambient: linear-gradient(180deg, rgba(104, 140, 175, 0.24), transparent 70%);
+  }
+  .mc-fx-kind-snow {
+    --mc-fx-ambient: linear-gradient(180deg, rgba(160, 200, 235, 0.28), rgba(200, 225, 245, 0.08) 70%, transparent);
+  }
+  .mc-fx-kind-sleet {
+    --mc-fx-ambient: linear-gradient(180deg, rgba(122, 160, 200, 0.26), rgba(122, 160, 200, 0.05) 72%, transparent);
+  }
+  .mc-fx-kind-fog {
+    --mc-fx-ambient: linear-gradient(180deg, transparent, rgba(170, 185, 195, 0.22) 35%, rgba(190, 202, 210, 0.3) 70%, transparent);
+  }
+  .mc-fx-kind-wind {
+    --mc-fx-ambient: linear-gradient(110deg, rgba(160, 205, 235, 0.26), transparent 55%);
+  }
+  .mc-fx-kind-dust {
+    --mc-fx-ambient: radial-gradient(120% 90% at 50% 100%, rgba(206, 152, 76, 0.36), rgba(206, 152, 76, 0.12) 50%, transparent 78%);
+  }
+  .mc-fx-kind-tropical {
+    --mc-fx-ambient: linear-gradient(150deg, rgba(40, 84, 120, 0.38), rgba(60, 110, 140, 0.12) 65%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mc-effects .mc-fx-p,
+    .mc-effects .mc-fx-rays { display: none !important; animation: none !important; }
+  }
+  @media print {
+    .mc-effects { display: none !important; }
+  }
+`;
+
 function isLegacyHacsIconPath(path) {
   return typeof path === "string" && path.startsWith(LEGACY_HACS_ICON_PREFIX);
 }
@@ -860,10 +1189,21 @@ class MeteocatCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
+    const effectsStyle = document.createElement("style");
+    effectsStyle.dataset.meteocatEffects = "true";
+    effectsStyle.textContent = WEATHER_EFFECTS_CSS;
+    this.shadowRoot.appendChild(effectsStyle);
     this._content = document.createElement("div");
     this.shadowRoot.appendChild(this._content);
     this._content.addEventListener("click", (event) => this._handleMoreInfoClick(event));
     this._content.addEventListener("keydown", (event) => this._handleMoreInfoKeyDown(event));
+    this._effectsLayer = document.createElement("div");
+    this._effectsLayer.className = "mc-effects mc-fx-off";
+    this._effectsLayer.setAttribute("aria-hidden", "true");
+    this._effectsLayer.style.display = "none";
+    this.shadowRoot.appendChild(this._effectsLayer);
+    this._weatherEffects = "off";
+    this._effectsKey = null;
     this.iconPath = MARKETPLACE_ICON_PATH;
     this.useStaticIcons = false;
     this._currentForecast = "daily";
@@ -1016,6 +1356,7 @@ class MeteocatCard extends HTMLElement {
       entity: meteocatWeather || weatherEntities[0] || "weather.home",
       option_static_icons: false,
       icon_pack: "classic",
+      option_weather_effects: "off",
       icon_path_type: iconConfig.type,
       iconPath: iconConfig.path,
       debug: false,
@@ -1041,6 +1382,7 @@ class MeteocatCard extends HTMLElement {
       default_forecast_view: "daily",
       option_static_icons: false,
       icon_pack: "classic",
+      option_weather_effects: "off",
       icon_path_type: "marketplace",
       debug: false,
       fade_duration: 0.3, // Duración por defecto del fade
@@ -1072,6 +1414,10 @@ class MeteocatCard extends HTMLElement {
     );
     this._config.icon_pack = normalizeIconPack(this._config.icon_pack);
     this._iconPack = this._config.icon_pack;
+    this._config.option_weather_effects = normalizeWeatherEffects(
+      this._config.option_weather_effects
+    );
+    this._weatherEffects = this._config.option_weather_effects;
     this.iconPath = resolveIconPath(this._config);
     this._config.iconPath = this.iconPath;
     this._iconProbeId = (this._iconProbeId || 0) + 1;
@@ -2947,6 +3293,7 @@ class MeteocatCard extends HTMLElement {
       const moonAttrs = moonPhase?.attributes || {};
 
       if (!entity) {
+        this._applyWeatherEffects("unknown", true);
         this._content.innerHTML = `<ha-card>
           <div style="padding:16px">${getTranslation(this._hass, 'entity_not_found', { entity: this._config.entity })}</div>
         </ha-card>`;
@@ -2958,6 +3305,7 @@ class MeteocatCard extends HTMLElement {
       const now = new Date();
       const isDay = rawCondition !== "clear_night" && this._isDaytime(now);
 
+      this._applyWeatherEffects(rawCondition, isDay);
       const iconFile = this._getIconFile(rawCondition, isDay);
       const friendlyName = entity.attributes?.friendly_name || this._config.entity;
       this._log("friendly_name =", friendlyName);
@@ -4148,6 +4496,264 @@ class MeteocatCard extends HTMLElement {
       tropical_storm: "tropical-storm",
     };
     return map[raw] || "unknown";
+  }
+
+  _getWeatherEffectKind(rawCondition, isDay) {
+    const raw = String(rawCondition || "unknown")
+      .toLowerCase()
+      .replace(/-/g, "_")
+      .replace(/\s+/g, "_");
+    switch (raw) {
+      case "clear_night":
+        return "night";
+      case "sunny":
+      case "clear":
+      case "clear_day":
+        return "sun";
+      case "partlycloudy":
+      case "partly_cloudy":
+        return isDay ? "partly-day" : "partly-night";
+      case "cloudy":
+        return "cloudy";
+      case "rainy":
+      case "rain":
+        return "rain";
+      case "pouring":
+        return "pouring";
+      case "lightning":
+        return "storm";
+      case "lightning_rainy":
+        return "storm-rain";
+      case "hail":
+        return "hail";
+      case "snowy":
+        return "snow";
+      case "snowy_rainy":
+        return "sleet";
+      case "fog":
+        return "fog";
+      case "windy":
+      case "windy_variant":
+        return "wind";
+      case "exceptional":
+        return "exceptional";
+      case "dust":
+        return "dust";
+      case "tropical_storm":
+        return "tropical";
+      default:
+        return "none";
+    }
+  }
+
+  _applyWeatherEffects(rawCondition, isDay) {
+    const layer = this._effectsLayer;
+    if (!layer) return;
+    const mode = normalizeWeatherEffects(this._config?.option_weather_effects);
+    this._weatherEffects = mode;
+    const kind = mode === "off" ? "none" : this._getWeatherEffectKind(rawCondition, isDay);
+    const key = kind === "none"
+      ? "off"
+      : `${mode}|${kind}|${isDay ? "day" : "night"}`;
+
+    if (key === this._effectsKey) {
+      layer.style.display = key === "off" ? "none" : "block";
+      return;
+    }
+    this._effectsKey = key;
+
+    if (key === "off") {
+      layer.style.display = "none";
+      layer.className = "mc-effects mc-fx-off";
+      layer.innerHTML = "";
+      return;
+    }
+
+    layer.style.display = "block";
+    layer.className = `mc-effects mc-fx-on mc-fx-level-${mode} mc-fx-kind-${kind}${isDay ? "" : " mc-fx-night"}`;
+    layer.innerHTML = this._buildWeatherEffectsHtml(kind, isDay, mode === "full");
+    this._log("Weather effects applied:", key);
+  }
+
+  _buildWeatherEffectsHtml(kind, isDay, full) {
+    const rand = fxRandom(fxSeed(`${kind}|${isDay ? "day" : "night"}`));
+    const jitter = (min, max) => min + rand() * (max - min);
+    const count = (base) => Math.max(1, Math.round(base * (full ? 1.8 : 1)));
+    const parts = [];
+
+    const addRain = (base, opts = {}) => {
+      const speed = opts.speed || [0.75, 1.25];
+      const len = opts.len || [12, 20];
+      const opacity = opts.opacity || [0.4, 0.75];
+      const width = opts.width || 1.6;
+      const slant = opts.slant || [0, 42];
+      for (let i = 0; i < count(base); i++) {
+        const t = jitter(speed[0], speed[1]);
+        parts.push(
+          `<i class="mc-fx-p mc-fx-rain" style="--x:${jitter(-2, 102).toFixed(1)}%;--t:${t.toFixed(2)}s;--d:${(-jitter(0, t)).toFixed(2)}s;--l:${jitter(len[0], len[1]).toFixed(1)}px;--o:${jitter(opacity[0], opacity[1]).toFixed(2)};--w:${width}px;--dx:${(-jitter(slant[0], slant[1])).toFixed(0)}px"></i>`
+        );
+      }
+    };
+
+    const addSnow = (base) => {
+      for (let i = 0; i < count(base); i++) {
+        const t = jitter(7, 14);
+        parts.push(
+          `<i class="mc-fx-p mc-fx-snow" style="--x:${jitter(0, 100).toFixed(1)}%;--t:${t.toFixed(2)}s;--d:${(-jitter(0, t)).toFixed(2)}s;--s:${jitter(5, 10).toFixed(1)}px;--o:${jitter(0.55, 0.95).toFixed(2)};--sway:${jitter(10, 26).toFixed(0)}px"></i>`
+        );
+      }
+    };
+
+    const addHail = (base) => {
+      for (let i = 0; i < count(base); i++) {
+        const t = jitter(0.85, 1.45);
+        parts.push(
+          `<i class="mc-fx-p mc-fx-hail" style="--x:${jitter(0, 100).toFixed(1)}%;--t:${t.toFixed(2)}s;--d:${(-jitter(0, t)).toFixed(2)}s;--s:${jitter(4, 7).toFixed(1)}px;--o:${jitter(0.75, 0.98).toFixed(2)};--dx:${jitter(-28, 6).toFixed(0)}px"></i>`
+        );
+      }
+    };
+
+    const addStars = (base) => {
+      for (let i = 0; i < count(base); i++) {
+        const t = jitter(2.4, 5.5);
+        parts.push(
+          `<i class="mc-fx-p mc-fx-star" style="--x:${jitter(1, 99).toFixed(1)}%;--y:${jitter(1, 62).toFixed(1)}%;--s:${jitter(1.5, 3.4).toFixed(1)}px;--t:${t.toFixed(2)}s;--d:${(-jitter(0, t)).toFixed(2)}s;--o:${jitter(0.55, 0.98).toFixed(2)}"></i>`
+        );
+      }
+    };
+
+    const addMotes = (base) => {
+      for (let i = 0; i < count(base); i++) {
+        const t = jitter(9, 17);
+        parts.push(
+          `<i class="mc-fx-p mc-fx-mote" style="--x:${jitter(3, 97).toFixed(1)}%;--y:${jitter(20, 92).toFixed(1)}%;--s:${jitter(2.5, 5).toFixed(1)}px;--t:${t.toFixed(2)}s;--d:${(-jitter(0, t)).toFixed(2)}s;--dx:${jitter(-22, 28).toFixed(0)}px;--dy:${jitter(-70, -28).toFixed(0)}px;--o:${jitter(0.45, 0.85).toFixed(2)}"></i>`
+        );
+      }
+    };
+
+    const addDust = (base) => {
+      for (let i = 0; i < count(base); i++) {
+        const t = jitter(4.5, 9);
+        parts.push(
+          `<i class="mc-fx-p mc-fx-dust" style="--x:${jitter(-5, 100).toFixed(1)}%;--y:${jitter(15, 95).toFixed(1)}%;--s:${jitter(2.5, 6).toFixed(1)}px;--t:${t.toFixed(2)}s;--d:${(-jitter(0, t)).toFixed(2)}s;--dx:${jitter(40, 110).toFixed(0)}px;--dy:${jitter(-26, 10).toFixed(0)}px;--o:${jitter(0.3, 0.65).toFixed(2)}"></i>`
+        );
+      }
+    };
+
+    const addClouds = (base, opacity = [0.35, 0.62]) => {
+      for (let i = 0; i < count(base); i++) {
+        const t = jitter(26, 48);
+        const o = jitter(opacity[0], opacity[1]) * (isDay ? 1 : 0.55);
+        parts.push(
+          `<i class="mc-fx-p mc-fx-cloud" style="--x:${jitter(-10, 78).toFixed(1)}%;--y:${jitter(8, 46).toFixed(1)}%;--w:${jitter(170, 280).toFixed(0)}px;--o:${o.toFixed(2)};--travel:${jitter(70, 150).toFixed(0)}px;--t:${t.toFixed(1)}s;--d:${(-jitter(0, t)).toFixed(1)}s"></i>`
+        );
+      }
+    };
+
+    const addFog = (base) => {
+      for (let i = 0; i < count(base); i++) {
+        const t = jitter(18, 34);
+        parts.push(
+          `<i class="mc-fx-p mc-fx-fog" style="--x:${jitter(-24, -10).toFixed(1)}%;--y:${jitter(18, 70).toFixed(1)}%;--h:${jitter(18, 30).toFixed(0)}%;--o:${jitter(0.35, 0.62).toFixed(2)};--travel:${jitter(40, 90).toFixed(0)}px;--t:${t.toFixed(1)}s;--d:${(-jitter(0, t)).toFixed(1)}s"></i>`
+        );
+      }
+    };
+
+    const addWind = (base) => {
+      for (let i = 0; i < count(base); i++) {
+        const t = jitter(2.6, 5.2);
+        parts.push(
+          `<i class="mc-fx-p mc-fx-gust" style="--y:${jitter(8, 88).toFixed(1)}%;--w:${jitter(70, 150).toFixed(0)}px;--o:${jitter(0.35, 0.7).toFixed(2)};--travel:${jitter(760, 980).toFixed(0)}px;--t:${t.toFixed(2)}s;--d:${(-jitter(0, t)).toFixed(2)}s"></i>`
+        );
+      }
+    };
+
+    const addStorm = (allowBolt) => {
+      const t = full ? jitter(5, 8) : jitter(8, 12);
+      const style = `--t:${t.toFixed(2)}s;--d:${(-jitter(0.5, t - 0.5)).toFixed(2)}s`;
+      parts.push(`<i class="mc-fx-p mc-fx-flash" style="${style}"></i>`);
+      if (allowBolt && full) {
+        parts.push(
+          `<i class="mc-fx-p mc-fx-bolt" style="${style};--x:${jitter(56, 78).toFixed(0)}%;--y:${jitter(6, 18).toFixed(0)}%"></i>`
+        );
+      }
+    };
+
+    switch (kind) {
+      case "sun":
+        if (full) parts.push(`<i class="mc-fx-rays"></i>`);
+        addMotes(full ? 12 : 6);
+        break;
+      case "night":
+        addStars(full ? 34 : 18);
+        break;
+      case "partly-day":
+        addClouds(full ? 5 : 3);
+        if (full) parts.push(`<i class="mc-fx-rays"></i>`);
+        addMotes(full ? 8 : 4);
+        break;
+      case "partly-night":
+        addStars(full ? 26 : 14);
+        addClouds(full ? 4 : 2);
+        break;
+      case "cloudy":
+        addClouds(full ? 7 : 4, [0.45, 0.75]);
+        break;
+      case "rain":
+        addClouds(full ? 3 : 2);
+        addRain(full ? 26 : 15, { speed: [0.75, 1.15] });
+        break;
+      case "pouring":
+        addClouds(full ? 4 : 3, [0.5, 0.8]);
+        addRain(full ? 46 : 26, { speed: [0.55, 0.9], len: [16, 26], opacity: [0.5, 0.85], width: 1.9, slant: [30, 70] });
+        break;
+      case "storm":
+        addClouds(full ? 4 : 3, [0.55, 0.85]);
+        addStorm(true);
+        break;
+      case "storm-rain":
+        addClouds(full ? 4 : 3, [0.55, 0.85]);
+        addRain(full ? 30 : 17, { speed: [0.65, 1.0], len: [14, 22], opacity: [0.45, 0.8], slant: [26, 60] });
+        addStorm(true);
+        break;
+      case "hail":
+        addClouds(full ? 3 : 2, [0.45, 0.75]);
+        addHail(full ? 26 : 14);
+        break;
+      case "snow":
+        addClouds(full ? 3 : 2, [0.35, 0.6]);
+        addSnow(full ? 34 : 18);
+        break;
+      case "sleet":
+        addClouds(full ? 3 : 2);
+        addSnow(full ? 20 : 11);
+        addRain(full ? 20 : 11, { speed: [0.8, 1.2], len: [10, 16], opacity: [0.4, 0.7] });
+        break;
+      case "fog":
+        addFog(full ? 4 : 2);
+        break;
+      case "wind":
+        addWind(full ? 14 : 7);
+        break;
+      case "exceptional":
+        addClouds(full ? 5 : 3, [0.55, 0.85]);
+        addRain(full ? 44 : 24, { speed: [0.55, 0.9], len: [16, 26], opacity: [0.5, 0.85], width: 1.9, slant: [30, 70] });
+        addWind(full ? 8 : 4);
+        addStorm(true);
+        break;
+      case "dust":
+        addDust(full ? 26 : 14);
+        break;
+      case "tropical":
+        addClouds(full ? 4 : 3, [0.5, 0.8]);
+        addRain(full ? 38 : 20, { speed: [0.6, 0.95], len: [16, 24], opacity: [0.5, 0.85], width: 1.8, slant: [40, 80] });
+        addWind(full ? 10 : 5);
+        addStorm(full);
+        break;
+      default:
+        break;
+    }
+    return parts.join("");
   }
 
   _getIconFile(condition, isDay, scope = "current") {
