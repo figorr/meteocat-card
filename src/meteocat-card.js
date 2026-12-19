@@ -991,8 +991,8 @@ const WEATHER_EFFECTS_CSS = `
   }
 
   .mc-fx-cloud {
-    left: var(--x);
-    top: max(4px, calc(4px + (var(--mc-fx-cloud-zone, 220px) - var(--h, 70px) - 8px) * var(--yf, 0.5)));
+    left: 0;
+    top: 4px;
     width: var(--w, 190px);
     height: var(--h, 84px);
     opacity: var(--o, 0.6);
@@ -4588,6 +4588,120 @@ class MeteocatCard extends HTMLElement {
     if (zone > 0) {
       layer.style.setProperty("--mc-fx-cloud-zone", `${Math.round(zone)}px`);
     }
+    this._positionClouds();
+  }
+
+  _positionClouds() {
+    const layer = this._effectsLayer;
+    if (!layer || layer.style.display === "none") return;
+    const clouds = Array.from(layer.querySelectorAll(".mc-fx-cloud"));
+    if (!clouds.length) return;
+
+    const layerRect = layer.getBoundingClientRect();
+    const W = layerRect.width;
+    if (!W) return;
+    const details = this.shadowRoot.querySelector(".details");
+    const detailsRect = details?.getBoundingClientRect();
+    const Z = detailsRect && detailsRect.top > layerRect.top
+      ? detailsRect.top - layerRect.top
+      : layerRect.height;
+    if (Z <= 0) return;
+
+    const iconEl =
+      this.shadowRoot.querySelector(".current-left img") ||
+      this.shadowRoot.querySelector(".current-left");
+    let avoid = null;
+    if (iconEl) {
+      const r = iconEl.getBoundingClientRect();
+      avoid = {
+        left: r.left - layerRect.left - 14,
+        right: r.right - layerRect.left + 14,
+        top: r.top - layerRect.top - 10,
+        bottom: r.bottom - layerRect.top + 10,
+      };
+    }
+
+    const rand = fxRandom(
+      fxSeed(
+        `clouds|${clouds.length}|${Math.round(W)}|${Math.round(Z)}|${avoid ? Math.round(avoid.top) : 0}`
+      )
+    );
+    const placed = [];
+
+    for (const el of clouds) {
+      const w = parseFloat(el.style.getPropertyValue("--w")) || 150;
+      const h = parseFloat(el.style.getPropertyValue("--h")) || Math.round(w * 0.44);
+      const travel = parseFloat(el.style.getPropertyValue("--travel")) || 60;
+      const maxX = Math.max(0, W - w);
+      const topMin = 4;
+      const topMax = Math.max(topMin, Z - h - 8);
+      const nx = W >= 460 ? 5 : 4;
+      const ny = topMax - topMin > 24 ? 3 : 1;
+      const raw = [];
+
+      for (let yi = 0; yi < ny; yi++) {
+        for (let xi = 0; xi < nx; xi++) {
+          const baseX = nx === 1 ? maxX / 2 : (xi / (nx - 1)) * maxX;
+          const baseY = ny === 1 ? (topMin + topMax) / 2 : topMin + (yi / (ny - 1)) * (topMax - topMin);
+          const jx = nx === 1 ? 0 : (maxX / nx) * 0.28;
+          const jy = ny === 1 ? 0 : ((topMax - topMin) / ny) * 0.28;
+          raw.push({
+            x: Math.min(maxX, Math.max(0, baseX + (rand() * 2 - 1) * jx)),
+            y: Math.min(topMax, Math.max(topMin, baseY + (rand() * 2 - 1) * jy)),
+          });
+        }
+      }
+      if (avoid) {
+        const yAbove = avoid.top - h - 4;
+        if (yAbove >= topMin) {
+          const y = Math.min(topMax, yAbove);
+          for (const t of [0, 0.5, 1]) {
+            raw.push({ x: t * maxX, y });
+          }
+        }
+        const xRight = avoid.right + travel;
+        if (xRight <= maxX) {
+          for (const y of [topMin, (topMin + topMax) / 2, topMax]) {
+            raw.push({ x: xRight, y });
+          }
+        }
+      }
+
+      const candidates = raw.map(({ x, y }) => {
+        const overlapIcon = Boolean(
+          avoid &&
+            x - travel < avoid.right &&
+            x + travel + w > avoid.left &&
+            y < avoid.bottom &&
+            y + h > avoid.top
+        );
+        const overlapArea = avoid
+          ? Math.max(0, Math.min(x + travel + w, avoid.right) - Math.max(x - travel, avoid.left)) *
+            Math.max(0, Math.min(y + h, avoid.bottom) - Math.max(y, avoid.top))
+          : 0;
+        const cx = x + w / 2;
+        const cy = y + h / 2;
+        const spread = placed.length
+          ? Math.min(
+              ...placed.map((p) =>
+                Math.hypot((cx - p.cx) / W, (cy - p.cy) / Math.max(Z, 1))
+              )
+            )
+          : -(x / W + y / Math.max(Z, 1));
+        return { x, y, cx, cy, overlapIcon, overlapArea, spread };
+      });
+
+      const valid = candidates.filter((c) => !c.overlapIcon);
+      let best;
+      if (valid.length) {
+        best = valid.reduce((a, b) => (b.spread > a.spread ? b : a));
+      } else {
+        best = candidates.reduce((a, b) => (b.overlapArea < a.overlapArea ? b : a));
+      }
+      placed.push({ cx: best.cx, cy: best.cy });
+      el.style.left = `${Math.round(best.x)}px`;
+      el.style.top = `${Math.round(best.y)}px`;
+    }
   }
 
   _applyWeatherEffects(rawCondition, isDay) {
@@ -4691,7 +4805,7 @@ class MeteocatCard extends HTMLElement {
         const w = Math.round(jitter(120, 190));
         const h = Math.round(w * 0.44);
         parts.push(
-          `<i class="mc-fx-p mc-fx-cloud" style="--x:${jitter(-8, 82).toFixed(1)}%;--yf:${jitter(0, 1).toFixed(2)};--w:${w}px;--h:${h}px;--o:${o.toFixed(2)};--travel:${jitter(40, 90).toFixed(0)}px;--t:${t.toFixed(1)}s;--d:${(-jitter(0, t)).toFixed(1)}s"><b></b><c></c><d></d></i>`
+          `<i class="mc-fx-p mc-fx-cloud" style="--w:${w}px;--h:${h}px;--o:${o.toFixed(2)};--travel:${jitter(40, 90).toFixed(0)}px;--t:${t.toFixed(1)}s;--d:${(-jitter(0, t)).toFixed(1)}s"><b></b><c></c><d></d></i>`
         );
       }
     };
