@@ -55,7 +55,11 @@ flat vector, 2D, emoji or clip-art styles.
 ## Post-processing
 
 1. Keep the 1024×1024 PNG masters.
-2. Crop to the main content (alpha above ~32), scale the longest side to ~346 px and centre on
-   a 384×384 transparent canvas.
-3. Export WebP (quality 88, alpha) to `icons/photoreal/`.
-4. Check the whole set on white and dark backgrounds.
+2. Clean low-alpha background noise (alpha up to ~10 is zeroed and the remaining alpha is
+   remapped) so soft glows do not leave a faint veil across the canvas.
+3. Crop to the remaining alpha content, scale the longest side to ~346 px and centre on a
+   384×384 transparent canvas.
+4. Feather the outer ~11 % of the placed content (10–34 px) down to alpha 0 so halos, mist and
+   soft edges fade out instead of being cut by a rectangular crop.
+5. Export WebP (quality 88, alpha) to `icons/photoreal/`.
+6. Check the whole set on white and dark backgrounds.

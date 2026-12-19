@@ -6,6 +6,7 @@ not taken from any third-party icon pack. The prompts used to generate them are 
 
 - 18 WebP files, 384×384, transparent background.
 - Normalised framing: the main content fills about 90 % of the canvas.
+- Soft glows, halos and mist are feathered to transparency (no rectangular crop edges).
 - Masters were 1024×1024 PNG files; the WebP files are the ones shipped with the card.
 - Names match the condition mapping used by the `photoreal` icon pack:
   `clear-day`, `clear-night`, `partlycloudy-day`, `partlycloudy-night`, `cloudy`, `rain`,
