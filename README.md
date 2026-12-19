@@ -146,10 +146,17 @@ s-rainy-night.svg
 
 ### Header style (visual editor)
 
-In the visual editor, the **Cabecera** selector offers two options:
+In the visual editor, the **Cabecera** selector offers three options:
 
 - **Clásica** (default): classic icons in the header and no CSS weather effects (`icon_pack: classic`, `option_weather_effects: off`).
-- **Realista**: photoreal picture in the current-condition header plus subtle CSS weather effects; the forecasts keep the classic icons (`icon_pack: photoreal_header`, `option_weather_effects: subtle`). Recommended: at forecast size the realistic pictures make rain, snow or hail harder to tell apart.
+- **Clásica (con efectos)**: classic icons in the header (and forecasts) plus subtle CSS weather effects (`icon_pack: classic`, `option_weather_effects: subtle`).
+- **Realista**: photoreal picture in the current-condition header plus subtle CSS weather effects; the forecasts keep the classic icons (`icon_pack: photoreal_header`, `option_weather_effects: subtle`). Recommended when you want the realistic header: at forecast size the realistic pictures make rain, snow or hail harder to tell apart.
+
+### Installing the photoreal icons
+
+- **Manual installation**: copy the `icons` folder (classic `.svg` files plus the `photoreal` subfolder with the `.webp` files) to `/config/www/meteocat-card/icons/`, served as `/local/meteocat-card/icons/`. The photoreal files live in `/config/www/meteocat-card/icons/photoreal/`.
+- **Marketplace / HACS installation**: the card looks for them in `/local/community/meteocat-card/icons/photoreal/`, inside the installed `meteocat-card/icons/photoreal/` folder. The release archive includes the whole `icons/` tree.
+- If `icons/photoreal/` is missing, the card falls back to the classic icons automatically.
 
 ### Advanced options (YAML only)
 
@@ -258,7 +265,7 @@ The effects follow the current condition and day/night state: sun rays and float
 | `default_forecast_view`  | boolean | `daily`                           | Use daily view (`daily`) or hourly view (`hourly`).        |
 | `option_static_icons`    | boolean | `false`                           | Use static icons (`true`) or animated icons (`false`).     |
 | `icon_pack`              | string  | `classic`                         | Icon set: `classic` (animated or static SVG, controlled by `option_static_icons`), `photoreal_header` (photoreal header, classic forecasts) or `photoreal` (all forecasts). YAML only; in the visual editor use **Cabecera**. |
-| `option_weather_effects` | string  | `off`                             | CSS weather effects layer: `off`, `subtle` or `full`. The visual editor sets `off` with **Cabecera → Clásica** and `subtle` with **Cabecera → Realista**; `full` is YAML only. Disabled automatically with `prefers-reduced-motion`. |
+| `option_weather_effects` | string  | `off`                             | CSS weather effects layer: `off`, `subtle` or `full`. The visual editor sets `off` with **Cabecera → Clásica** and `subtle` with **Cabecera → Clásica (con efectos)** or **Cabecera → Realista**; `full` is YAML only. Disabled automatically with `prefers-reduced-motion`. |
 | `option_show_chart`      | boolean | `true`                            | Use `false` to hide the forecast trend chart.              |
 | `option_show_astronomy`  | boolean | `false`                           | Use `true` to add the Astronomy tab with a sun hero, sun/moon arcs, and next events. |
 | `option_detail_tap_more_info` | boolean | `true`                         | Use `false` to disable opening the entity more-info dialog from current metrics, temperature, and feels-like. |

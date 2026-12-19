@@ -12,6 +12,7 @@ const translations = {
     option_static_icons: "Static icons",
     header_style: "Header",
     header_style_classic: "Classic",
+    header_style_classic_effects: "Classic (with effects)",
     header_style_realistic: "Realistic",
     icon_path_type: "Icons path",
     icon_path_type_marketplace: "Marketplace installation",
@@ -45,6 +46,7 @@ const translations = {
     option_static_icons: "Iconos estáticos",
     header_style: "Cabecera",
     header_style_classic: "Clásica",
+    header_style_classic_effects: "Clásica (con efectos)",
     header_style_realistic: "Realista",
     icon_path_type: "Ruta de iconos",
     icon_path_type_marketplace: "Instalación Marketplace",
@@ -78,6 +80,7 @@ const translations = {
     option_static_icons: "Icones estàtiques",
     header_style: "Capçalera",
     header_style_classic: "Clàssica",
+    header_style_classic_effects: "Clàssica (amb efectes)",
     header_style_realistic: "Realista",
     icon_path_type: "Ruta d'icones",
     icon_path_type_marketplace: "Instal·lació Marketplace",
@@ -114,8 +117,11 @@ function normalizeWeatherEffects(value) {
 }
 
 function getHeaderStyle(config) {
-  return config?.icon_pack === "photoreal_header" || config?.icon_pack === "photoreal"
-    ? "realistic"
+  if (config?.icon_pack === "photoreal_header" || config?.icon_pack === "photoreal") {
+    return "realistic";
+  }
+  return normalizeWeatherEffects(config?.option_weather_effects) !== "off"
+    ? "classic_effects"
     : "classic";
 }
 
@@ -422,6 +428,7 @@ class MeteocatCardEditor extends HTMLElement {
               select: {
                 options: [
                   { value: "classic", label: getTranslation(this._hass, "header_style_classic") },
+                  { value: "classic_effects", label: getTranslation(this._hass, "header_style_classic_effects") },
                   { value: "realistic", label: getTranslation(this._hass, "header_style_realistic") },
                 ],
               },
@@ -494,6 +501,9 @@ class MeteocatCardEditor extends HTMLElement {
         updated.type = "custom:meteocat-card";
         if (v.header_style === "realistic") {
           updated.icon_pack = "photoreal_header";
+          updated.option_weather_effects = "subtle";
+        } else if (v.header_style === "classic_effects") {
+          updated.icon_pack = "classic";
           updated.option_weather_effects = "subtle";
         } else if (v.header_style === "classic") {
           updated.icon_pack = "classic";

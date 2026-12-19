@@ -58,6 +58,8 @@ jobs:
           test -f dist/meteocat-card-editor.js
           test -f meteocat-card.zip
           test "$(find icons -maxdepth 1 -name '*.svg' | wc -l)" -gt 0
+          test "$(find icons/photoreal -maxdepth 1 -name '*.webp' | wc -l)" -eq 18
+          unzip -l meteocat-card.zip | grep -q "meteocat-card/icons/photoreal/clear-night.webp"
           echo "Release assets are ready"
 
       # 8️⃣ Configurar Git author para semantic-release

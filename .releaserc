@@ -27,6 +27,7 @@
           "dist/meteocat-card.js",
           "dist/meteocat-card-editor.js",
           "icons/*",
+          "icons/photoreal/*",
           "meteocat-card.zip"
         ]
       }
