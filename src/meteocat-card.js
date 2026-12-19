@@ -4613,11 +4613,12 @@ class MeteocatCard extends HTMLElement {
     let avoid = null;
     if (iconEl) {
       const r = iconEl.getBoundingClientRect();
+      const margin = 4;
       avoid = {
-        left: r.left - layerRect.left - 14,
-        right: r.right - layerRect.left + 14,
-        top: r.top - layerRect.top - 10,
-        bottom: r.bottom - layerRect.top + 10,
+        left: r.left - layerRect.left - margin,
+        right: r.right - layerRect.left + margin,
+        top: r.top - layerRect.top - margin,
+        bottom: r.bottom - layerRect.top + margin,
       };
     }
 
@@ -4631,36 +4632,44 @@ class MeteocatCard extends HTMLElement {
     for (const el of clouds) {
       const w = parseFloat(el.style.getPropertyValue("--w")) || 150;
       const h = parseFloat(el.style.getPropertyValue("--h")) || Math.round(w * 0.44);
-      const travel = parseFloat(el.style.getPropertyValue("--travel")) || 60;
-      const maxX = Math.max(0, W - w);
+      const baseTravel =
+        parseFloat(el.dataset.travel) ||
+        parseFloat(el.style.getPropertyValue("--travel")) ||
+        60;
+      const sideMargin = Math.min(baseTravel, Math.max(0, (W - w) / 2));
+      const minX = sideMargin;
+      const maxX = Math.max(minX, W - w - sideMargin);
+      const spanX = maxX - minX;
       const topMin = 4;
       const topMax = Math.max(topMin, Z - h - 8);
       const nx = W >= 460 ? 5 : 4;
       const ny = topMax - topMin > 24 ? 3 : 1;
       const raw = [];
 
-      for (let yi = 0; yi < ny; yi++) {
-        for (let xi = 0; xi < nx; xi++) {
-          const baseX = nx === 1 ? maxX / 2 : (xi / (nx - 1)) * maxX;
+      for (let xi = 0; xi < nx; xi++) {
+        const baseX = nx === 1 ? minX + spanX / 2 : minX + (xi / (nx - 1)) * spanX;
+        const jx = nx === 1 ? 0 : (spanX / nx) * 0.28;
+        for (let yi = 0; yi < ny; yi++) {
           const baseY = ny === 1 ? (topMin + topMax) / 2 : topMin + (yi / (ny - 1)) * (topMax - topMin);
-          const jx = nx === 1 ? 0 : (maxX / nx) * 0.28;
           const jy = ny === 1 ? 0 : ((topMax - topMin) / ny) * 0.28;
           raw.push({
-            x: Math.min(maxX, Math.max(0, baseX + (rand() * 2 - 1) * jx)),
+            x: Math.min(maxX, Math.max(minX, baseX + (rand() * 2 - 1) * jx)),
             y: Math.min(topMax, Math.max(topMin, baseY + (rand() * 2 - 1) * jy)),
           });
         }
+        raw.push({ x: baseX, y: topMin });
+        if (topMax > topMin + 8) raw.push({ x: baseX, y: topMax });
       }
       if (avoid) {
         const yAbove = avoid.top - h - 4;
         if (yAbove >= topMin) {
           const y = Math.min(topMax, yAbove);
           for (const t of [0, 0.5, 1]) {
-            raw.push({ x: t * maxX, y });
+            raw.push({ x: minX + t * spanX, y });
           }
         }
-        const xRight = avoid.right + travel;
-        if (xRight <= maxX) {
+        const xRight = avoid.right + baseTravel;
+        if (xRight >= minX && xRight <= maxX) {
           for (const y of [topMin, (topMin + topMax) / 2, topMax]) {
             raw.push({ x: xRight, y });
           }
@@ -4668,17 +4677,39 @@ class MeteocatCard extends HTMLElement {
       }
 
       const candidates = raw.map(({ x, y }) => {
+        const overlapsIconVertically =
+          avoid && y < avoid.bottom && y + h > avoid.top;
         const overlapIcon = Boolean(
           avoid &&
-            x - travel < avoid.right &&
-            x + travel + w > avoid.left &&
-            y < avoid.bottom &&
-            y + h > avoid.top
+            x < avoid.right &&
+            x + w > avoid.left &&
+            overlapsIconVertically
         );
         const overlapArea = avoid
-          ? Math.max(0, Math.min(x + travel + w, avoid.right) - Math.max(x - travel, avoid.left)) *
+          ? Math.max(0, Math.min(x + w, avoid.right) - Math.max(x, avoid.left)) *
             Math.max(0, Math.min(y + h, avoid.bottom) - Math.max(y, avoid.top))
           : 0;
+        let travel = baseTravel;
+        if (avoid && !overlapIcon && overlapsIconVertically) {
+          if (x >= avoid.right) {
+            travel = Math.min(baseTravel, x - avoid.right);
+          } else if (x + w <= avoid.left) {
+            travel = Math.min(baseTravel, avoid.left - (x + w));
+          }
+        }
+        travel = Math.max(0, Math.round(travel));
+        const cloudPad = 6;
+        let overlapCloudsArea = 0;
+        for (const p of placed) {
+          const ox =
+            Math.min(x + w + cloudPad, p.right + cloudPad) -
+            Math.max(x - cloudPad, p.left - cloudPad);
+          const oy =
+            Math.min(y + h + cloudPad, p.bottom + cloudPad) -
+            Math.max(y - cloudPad, p.top - cloudPad);
+          if (ox > 0 && oy > 0) overlapCloudsArea += ox * oy;
+        }
+        const overlapsClouds = overlapCloudsArea > 0;
         const cx = x + w / 2;
         const cy = y + h / 2;
         const spread = placed.length
@@ -4688,19 +4719,39 @@ class MeteocatCard extends HTMLElement {
               )
             )
           : -(x / W + y / Math.max(Z, 1));
-        return { x, y, cx, cy, overlapIcon, overlapArea, spread };
+        return {
+          x, y, w, h, cx, cy, travel,
+          overlapIcon, overlapArea, overlapsClouds, overlapCloudsArea, spread,
+        };
       });
 
-      const valid = candidates.filter((c) => !c.overlapIcon);
+      const valid = candidates.filter((c) => !c.overlapIcon && !c.overlapsClouds);
+      const noIcon = candidates.filter((c) => !c.overlapIcon);
       let best;
       if (valid.length) {
         best = valid.reduce((a, b) => (b.spread > a.spread ? b : a));
+      } else if (noIcon.length) {
+        best = noIcon.reduce((a, b) =>
+          b.overlapCloudsArea < a.overlapCloudsArea ? b : a
+        );
       } else {
-        best = candidates.reduce((a, b) => (b.overlapArea < a.overlapArea ? b : a));
+        best = candidates.reduce((a, b) =>
+          b.overlapArea + b.overlapCloudsArea < a.overlapArea + a.overlapCloudsArea
+            ? b
+            : a
+        );
       }
-      placed.push({ cx: best.cx, cy: best.cy });
+      placed.push({
+        cx: best.cx,
+        cy: best.cy,
+        left: best.x,
+        right: best.x + best.w,
+        top: best.y,
+        bottom: best.y + best.h,
+      });
       el.style.left = `${Math.round(best.x)}px`;
       el.style.top = `${Math.round(best.y)}px`;
+      el.style.setProperty("--travel", `${best.travel}px`);
     }
   }
 
@@ -4802,10 +4853,11 @@ class MeteocatCard extends HTMLElement {
       for (let i = 0; i < count(base); i++) {
         const t = jitter(26, 48);
         const o = jitter(opacity[0], opacity[1]) * (isDay ? 1 : 0.72);
-        const w = Math.round(jitter(120, 190));
+        const w = Math.round(jitter(115, 160));
         const h = Math.round(w * 0.44);
+        const travel = Math.round(jitter(40, 90));
         parts.push(
-          `<i class="mc-fx-p mc-fx-cloud" style="--w:${w}px;--h:${h}px;--o:${o.toFixed(2)};--travel:${jitter(40, 90).toFixed(0)}px;--t:${t.toFixed(1)}s;--d:${(-jitter(0, t)).toFixed(1)}s"><b></b><c></c><d></d></i>`
+          `<i class="mc-fx-p mc-fx-cloud" data-travel="${travel}" style="--w:${w}px;--h:${h}px;--o:${o.toFixed(2)};--travel:${travel}px;--t:${t.toFixed(1)}s;--d:${(-jitter(0, t)).toFixed(1)}s"><b></b><c></c><d></d></i>`
         );
       }
     };
@@ -4857,7 +4909,7 @@ class MeteocatCard extends HTMLElement {
         addClouds(2, [0.4, 0.65]);
         break;
       case "cloudy":
-        addClouds(3, [0.55, 0.82]);
+        addClouds(4, [0.55, 0.82]);
         break;
       case "rain":
         addClouds(2);
