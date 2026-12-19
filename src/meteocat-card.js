@@ -992,9 +992,9 @@ const WEATHER_EFFECTS_CSS = `
 
   .mc-fx-cloud {
     left: var(--x);
-    top: var(--y);
+    top: max(4px, calc(4px + (var(--mc-fx-cloud-zone, 220px) - var(--h, 70px) - 8px) * var(--yf, 0.5)));
     width: var(--w, 190px);
-    height: calc(var(--w, 190px) * 0.44);
+    height: var(--h, 84px);
     opacity: var(--o, 0.6);
     filter: blur(0.7px) drop-shadow(0 6px 12px var(--mc-fx-cloud-shadow));
     animation: mc-fx-drift var(--t, 32s) ease-in-out var(--d, 0s) infinite alternate;
@@ -4069,6 +4069,7 @@ class MeteocatCard extends HTMLElement {
       const sliderContainer = this.shadowRoot.querySelector('.slider-container');
       const chartViewport = this.shadowRoot.querySelector('.chart-viewport');
       const card = this.shadowRoot.querySelector('ha-card');
+      this._updateEffectsGeometry();
 
       if (dailyBtn) dailyBtn.addEventListener('click', () => this._toggleForecast('daily'));
       if (hourlyBtn) hourlyBtn.addEventListener('click', () => this._toggleForecast('hourly'));
@@ -4129,6 +4130,7 @@ class MeteocatCard extends HTMLElement {
         }
         this._setupSlider();
         this._updateAstronomyHorizon();
+        this._updateEffectsGeometry();
       });
       if (card) {
         this.resizeObserver.observe(card);
@@ -4575,6 +4577,19 @@ class MeteocatCard extends HTMLElement {
     }
   }
 
+  _updateEffectsGeometry() {
+    const layer = this._effectsLayer;
+    const details = this.shadowRoot.querySelector(".details");
+    if (!layer || !details) return;
+    const layerRect = layer.getBoundingClientRect();
+    const detailsRect = details.getBoundingClientRect();
+    if (!layerRect.height) return;
+    const zone = detailsRect.top - layerRect.top;
+    if (zone > 0) {
+      layer.style.setProperty("--mc-fx-cloud-zone", `${Math.round(zone)}px`);
+    }
+  }
+
   _applyWeatherEffects(rawCondition, isDay) {
     const layer = this._effectsLayer;
     if (!layer) return;
@@ -4673,8 +4688,10 @@ class MeteocatCard extends HTMLElement {
       for (let i = 0; i < count(base); i++) {
         const t = jitter(26, 48);
         const o = jitter(opacity[0], opacity[1]) * (isDay ? 1 : 0.72);
+        const w = Math.round(jitter(120, 190));
+        const h = Math.round(w * 0.44);
         parts.push(
-          `<i class="mc-fx-p mc-fx-cloud" style="--x:${jitter(-8, 82).toFixed(1)}%;--y:${jitter(-3, 7).toFixed(1)}%;--w:${jitter(120, 190).toFixed(0)}px;--o:${o.toFixed(2)};--travel:${jitter(40, 90).toFixed(0)}px;--t:${t.toFixed(1)}s;--d:${(-jitter(0, t)).toFixed(1)}s"><b></b><c></c><d></d></i>`
+          `<i class="mc-fx-p mc-fx-cloud" style="--x:${jitter(-8, 82).toFixed(1)}%;--yf:${jitter(0, 1).toFixed(2)};--w:${w}px;--h:${h}px;--o:${o.toFixed(2)};--travel:${jitter(40, 90).toFixed(0)}px;--t:${t.toFixed(1)}s;--d:${(-jitter(0, t)).toFixed(1)}s"><b></b><c></c><d></d></i>`
         );
       }
     };
