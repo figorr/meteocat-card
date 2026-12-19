@@ -10,6 +10,9 @@ const translations = {
     hourly: "Hourly",
     default_forecast_view: "Default forecast view",
     option_static_icons: "Static icons",
+    icon_pack: "Icon pack",
+    icon_pack_classic: "Classic",
+    icon_pack_photoreal: "Photoreal",
     icon_path_type: "Icons path",
     icon_path_type_marketplace: "Marketplace installation",
     icon_path_type_manual: "Manual installation",
@@ -40,6 +43,9 @@ const translations = {
     hourly: "Horario",
     default_forecast_view: "Vista de previsión por defecto",
     option_static_icons: "Iconos estáticos",
+    icon_pack: "Pack de iconos",
+    icon_pack_classic: "Clásico",
+    icon_pack_photoreal: "Fotorrealista",
     icon_path_type: "Ruta de iconos",
     icon_path_type_marketplace: "Instalación Marketplace",
     icon_path_type_manual: "Instalación manual",
@@ -70,6 +76,9 @@ const translations = {
     hourly: "Horari",
     default_forecast_view: "Vista de previsió per defecte",
     option_static_icons: "Icones estàtiques",
+    icon_pack: "Pack d'icones",
+    icon_pack_classic: "Clàssic",
+    icon_pack_photoreal: "Fotorrealista",
     icon_path_type: "Ruta d'icones",
     icon_path_type_marketplace: "Instal·lació Marketplace",
     icon_path_type_manual: "Instal·lació manual",
@@ -154,6 +163,7 @@ class MeteocatCardEditor extends HTMLElement {
       entity: "weather.home",
       default_forecast_view: "daily",
       option_static_icons: false,
+      icon_pack: "classic",
       icon_path_type: "marketplace",
       option_show_sun_info: true,
       option_show_sun_times: true,
@@ -173,6 +183,8 @@ class MeteocatCardEditor extends HTMLElement {
     this._config.icon_path_type = normalizeIconPathType(
       this._config.icon_path_type
     );
+    this._config.icon_pack =
+      this._config.icon_pack === "photoreal" ? "photoreal" : "classic";
     this._config.iconPath = resolveIconPath(this._config);
 
     // Limpieza de claves no necesarias
@@ -356,6 +368,7 @@ class MeteocatCardEditor extends HTMLElement {
         {
           entity: this._config.entity,
           default_forecast_view: this._config.default_forecast_view || "daily",
+          icon_pack: this._config.icon_pack,
           icon_path_type: this._config.icon_path_type,
           option_static_icons: this._config.option_static_icons,
           option_show_astronomy: this._config.option_show_astronomy,
@@ -382,6 +395,17 @@ class MeteocatCardEditor extends HTMLElement {
                 options: [
                   { value: "marketplace", label: getTranslation(this._hass, "icon_path_type_marketplace") },
                   { value: "manual", label: getTranslation(this._hass, "icon_path_type_manual") },
+                ],
+              },
+            },
+          },
+          {
+            name: "icon_pack",
+            selector: {
+              select: {
+                options: [
+                  { value: "classic", label: getTranslation(this._hass, "icon_pack_classic") },
+                  { value: "photoreal", label: getTranslation(this._hass, "icon_pack_photoreal") },
                 ],
               },
             },
@@ -450,6 +474,8 @@ class MeteocatCardEditor extends HTMLElement {
         const v = ev.detail.value || {};
         const updated = { ...this._config, ...v };
         updated.type = "custom:meteocat-card";
+        updated.icon_pack =
+          updated.icon_pack === "photoreal" ? "photoreal" : "classic";
         const iconPathType = normalizeIconPathType(v.icon_path_type);
         if (
           v.icon_path_type !== undefined &&

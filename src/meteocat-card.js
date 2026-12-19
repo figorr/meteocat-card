@@ -809,6 +809,10 @@ function normalizeIconPathType(type) {
   return type === "manual" ? "manual" : "marketplace";
 }
 
+function normalizeIconPack(pack) {
+  return pack === "photoreal" ? "photoreal" : "classic";
+}
+
 function isLegacyHacsIconPath(path) {
   return typeof path === "string" && path.startsWith(LEGACY_HACS_ICON_PREFIX);
 }
@@ -1009,6 +1013,7 @@ class MeteocatCard extends HTMLElement {
     return {
       entity: meteocatWeather || weatherEntities[0] || "weather.home",
       option_static_icons: false,
+      icon_pack: "classic",
       icon_path_type: iconConfig.type,
       iconPath: iconConfig.path,
       debug: false,
@@ -1033,6 +1038,7 @@ class MeteocatCard extends HTMLElement {
       type: "meteocat-card",
       default_forecast_view: "daily",
       option_static_icons: false,
+      icon_pack: "classic",
       icon_path_type: "marketplace",
       debug: false,
       fade_duration: 0.3, // Duración por defecto del fade
@@ -1062,6 +1068,8 @@ class MeteocatCard extends HTMLElement {
     this._config.icon_path_type = normalizeIconPathType(
       this._config.icon_path_type
     );
+    this._config.icon_pack = normalizeIconPack(this._config.icon_pack);
+    this._iconPack = this._config.icon_pack;
     this.iconPath = resolveIconPath(this._config);
     this._config.iconPath = this.iconPath;
     this._iconProbeId = (this._iconProbeId || 0) + 1;
@@ -4069,24 +4077,97 @@ class MeteocatCard extends HTMLElement {
 
   async _verifyIconPath(probeId) {
     const current = this.iconPath;
-    if (typeof current !== "string" || !current.includes("/meteocat-card/")) {
-      return;
+    let base = current;
+    let changed = false;
+
+    if (typeof current === "string" && current.includes("/meteocat-card/")) {
+      const alternate = this._alternateIconBase(current);
+      if (alternate) {
+        const currentExists = await this._iconExists(`${current}s-unknown.svg`);
+        if (!currentExists) {
+          const alternateExists = await this._iconExists(
+            `${alternate}s-unknown.svg`
+          );
+          if (alternateExists) {
+            base = alternate;
+            changed = true;
+          }
+        }
+      }
     }
-    const alternate = this._alternateIconBase(current);
-    if (!alternate) return;
-    if (await this._iconExists(`${current}s-unknown.svg`)) return;
-    if (!(await this._iconExists(`${alternate}s-unknown.svg`))) return;
+
+    if (this._iconPack === "photoreal") {
+      const photorealPath =
+        typeof base === "string" ? `${base}photoreal/unknown.webp` : "";
+      const photorealExists =
+        Boolean(photorealPath) && (await this._iconExists(photorealPath));
+      if (!photorealExists) {
+        this._log(
+          "Photoreal icon pack not found; falling back to classic icons"
+        );
+        this._config.icon_pack = "classic";
+        this._iconPack = "classic";
+        changed = true;
+      }
+    }
+
     if (this._iconProbeId !== probeId) return;
-    this._log("Icon path fallback:", alternate);
-    this.iconPath = alternate;
-    this._config.iconPath = alternate;
-    if (this._hass) {
+    if (base !== current) {
+      this._log("Icon path fallback:", base);
+      this.iconPath = base;
+      this._config.iconPath = base;
+    }
+    if (changed && this._hass) {
       this._update();
     }
   }
 
+  _getPhotorealIconName(raw, isDay) {
+    const map = {
+      clear_night: "clear-night",
+      clear_day: "clear-day",
+      clear: isDay ? "clear-day" : "clear-night",
+      sunny: "clear-day",
+      partlycloudy: isDay ? "partlycloudy-day" : "partlycloudy-night",
+      partly_cloudy: isDay ? "partlycloudy-day" : "partlycloudy-night",
+      cloudy: "cloudy",
+      rainy: "rain",
+      pouring: "pouring",
+      lightning_rainy: "lightning-rain",
+      lightning: "lightning",
+      fog: "fog",
+      hail: "hail",
+      snowy: "snow",
+      snowy_rainy: "sleet",
+      windy: "wind",
+      windy_variant: "wind",
+      exceptional: "exceptional",
+      dust: "dust",
+      tropical_storm: "tropical-storm",
+    };
+    return map[raw] || "unknown";
+  }
+
   _getIconFile(condition, isDay) {
-    const raw = String(condition || "unknown").toLowerCase();
+    const raw = String(condition || "unknown")
+      .toLowerCase()
+      .replace(/-/g, "_")
+      .replace(/\s+/g, "_");
+
+    if (this._iconPack === "photoreal") {
+      const name = this._getPhotorealIconName(raw, isDay);
+      const icon = `${this.iconPath}photoreal/${name}.webp`;
+      this._log(
+        "_getIconFile (photoreal) called with condition =",
+        condition,
+        "isDay =",
+        isDay,
+        "resulting icon =",
+        icon
+      );
+      return icon;
+    }
+
     const prefix = this.useStaticIcons ? "s-" : "a-";
     const map = {
       clear_night: "clear",
@@ -4103,7 +4184,8 @@ class MeteocatCard extends HTMLElement {
       snowy_rainy: "snowy-1",
       unknown: "unknown"
     };
-    let base = map[raw] || map[raw.replace(/\s/g, "")] || "unknown";
+    let base =
+      map[raw] || map[raw.replace(/_/g, "")] || "unknown";
     if (base !== "unknown" && base !== "clear-day") {
       base += isDay ? "-day" : "-night";
     }
