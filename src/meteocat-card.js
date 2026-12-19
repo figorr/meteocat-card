@@ -4622,6 +4622,8 @@ class MeteocatCard extends HTMLElement {
     const iconEl =
       this.shadowRoot.querySelector(".current-left img") ||
       this.shadowRoot.querySelector(".current-left");
+    const iconRawRect = iconEl ? iconEl.getBoundingClientRect() : null;
+    const iconTop = iconRawRect ? iconRawRect.top - layerRect.top : Z;
     const conditionEl = this.shadowRoot.querySelector(".current-condition");
     const avoidRects = [];
     const iconRect = toLayerRect(iconEl, 4);
@@ -4644,10 +4646,91 @@ class MeteocatCard extends HTMLElement {
       });
     };
 
+    const headerBackdropEl = clouds.find((el) => el.dataset.role === "header-backdrop") || null;
     const backdropEl = clouds.find((el) => el.dataset.role === "temp-backdrop") || null;
+    const specialPlaced = new Set();
+
+    let headerBox = null;
+    for (const selector of [".header", ".town-name", ".station-timestamp"]) {
+      const el = this.shadowRoot.querySelector(selector);
+      if (!el) continue;
+      let r;
+      try {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        r = range.getBoundingClientRect();
+      } catch {
+        r = null;
+      }
+      if (!r || (!r.width && !r.height)) {
+        r = el.getBoundingClientRect();
+      }
+      if (!r.width && !r.height) continue;
+      const left = r.left - layerRect.left;
+      const top = r.top - layerRect.top;
+      const right = r.right - layerRect.left;
+      const bottom = r.bottom - layerRect.top;
+      if (!headerBox) {
+        headerBox = { left, top, right, bottom };
+      } else {
+        headerBox.left = Math.min(headerBox.left, left);
+        headerBox.top = Math.min(headerBox.top, top);
+        headerBox.right = Math.max(headerBox.right, right);
+        headerBox.bottom = Math.max(headerBox.bottom, bottom);
+      }
+    }
+
+    if (headerBackdropEl && headerBox) {
+      const hx = headerBox.left;
+      const hy = headerBox.top;
+      const hw = headerBox.right - headerBox.left;
+      const hh = headerBox.bottom - headerBox.top;
+      const baseTravel = parseFloat(headerBackdropEl.dataset.travel) || 40;
+      const coverPad = 2;
+      const w = Math.min(W + 16, Math.max(hw + 100, 150));
+      const insetX = Math.round(w * 0.06);
+      const travelCap = Math.max(0, Math.floor((hx - coverPad) / 2));
+      let travel = Math.min(baseTravel, 10, travelCap);
+      const xMin = Math.max(
+        -insetX + travel,
+        hx + hw + coverPad + insetX - w + travel
+      );
+      const xMax = Math.min(
+        W + insetX - w - travel,
+        hx - coverPad - insetX - travel
+      );
+      let x;
+      if (xMin <= xMax) {
+        const centerX = hx + hw / 2 - w / 2;
+        x = Math.min(xMax, Math.max(xMin, centerX));
+      } else {
+        travel = 0;
+        const centerX = hx + hw / 2 - w / 2;
+        x = Math.min(W + insetX - w, Math.max(-insetX, centerX));
+      }
+      const topLimit = Math.min(
+        iconTop,
+        conditionRect ? conditionRect.top : Z,
+        Z
+      );
+      const maxBottom = Math.max(28, topLimit - 1);
+      const maxH = Math.max(24, maxBottom);
+      let h = Math.max(
+        Math.round(w * 0.44),
+        Math.ceil((hh + 20) / 0.86)
+      );
+      h = Math.min(h, maxH);
+      h = Math.max(h, Math.min(Math.ceil(hh + 6), maxH));
+      const maxY = Math.max(0, maxBottom - h);
+      const y = Math.min(maxY, Math.max(0, hy + hh / 2 - h / 2));
+      headerBackdropEl.style.setProperty("--w", `${Math.round(w)}px`);
+      headerBackdropEl.style.setProperty("--h", `${Math.round(h)}px`);
+      place(headerBackdropEl, x, y, w, h, travel);
+      specialPlaced.add(headerBackdropEl);
+    }
+
     const currentRightEl = this.shadowRoot.querySelector(".current-right");
     const rightRect = currentRightEl ? currentRightEl.getBoundingClientRect() : null;
-    let backdropPlaced = false;
 
     if (backdropEl && rightRect && rightRect.width > 0 && rightRect.height > 0) {
       const tx = rightRect.left - layerRect.left;
@@ -4688,12 +4771,10 @@ class MeteocatCard extends HTMLElement {
       backdropEl.style.setProperty("--w", `${Math.round(w)}px`);
       backdropEl.style.setProperty("--h", `${Math.round(h)}px`);
       place(backdropEl, x, y, w, h, travel);
-      backdropPlaced = true;
+      specialPlaced.add(backdropEl);
     }
 
-    const regularClouds = backdropPlaced
-      ? clouds.filter((el) => el !== backdropEl)
-      : clouds;
+    const regularClouds = clouds.filter((el) => !specialPlaced.has(el));
 
     const rand = fxRandom(
       fxSeed(
@@ -4919,7 +5000,12 @@ class MeteocatCard extends HTMLElement {
         const w = Math.round(jitter(115, 160));
         const h = Math.round(w * 0.44);
         const travel = Math.round(jitter(40, 90));
-        const role = i === total - 1 ? ' data-role="temp-backdrop"' : "";
+        const role =
+          i === total - 1
+            ? ' data-role="temp-backdrop"'
+            : i === total - 2
+              ? ' data-role="header-backdrop"'
+              : "";
         parts.push(
           `<i class="mc-fx-p mc-fx-cloud"${role} data-travel="${travel}" style="--w:${w}px;--h:${h}px;--o:${o.toFixed(2)};--travel:${travel}px;--t:${t.toFixed(1)}s;--d:${(-jitter(0, t)).toFixed(1)}s"><b></b><c></c><d></d></i>`
         );
@@ -4964,16 +5050,16 @@ class MeteocatCard extends HTMLElement {
         addStars(full ? 34 : 18);
         break;
       case "partly-day":
-        addClouds(2);
+        addClouds(3);
         if (full) parts.push(`<i class="mc-fx-rays"></i>`);
         addMotes(6);
         break;
       case "partly-night":
         addStars(full ? 26 : 14);
-        addClouds(2, [0.4, 0.65]);
+        addClouds(3, [0.4, 0.65]);
         break;
       case "cloudy":
-        addClouds(4, [0.55, 0.82]);
+        addClouds(3, [0.55, 0.82]);
         break;
       case "rain":
         addClouds(2);
