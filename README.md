@@ -159,8 +159,8 @@ s-rainy-night.svg
 `option_weather_effects` adds a decorative CSS animation layer on top of the card, independent of the selected icon pack:
 
 - `off` (default): no effects, the card looks exactly as before.
-- `subtle`: fewer particles, softer ambient tint, no sun rays or lightning bolt.
-- `full`: more particles, stronger tint, sun rays for sunny weather and a lightning bolt in storms.
+- `subtle`: about half the particles and clouds of `full`, a softer ambient tint (50 % opacity), no sun rays and no lightning bolt (only a faint flash in storms).
+- `full`: double the particles and clouds, full-strength ambient tint, rotating sun rays on clear and partly cloudy days, and a visible lightning bolt with brighter flashes in storms.
 
 The effects follow the current condition and day/night state: sun rays and floating motes for clear days, twinkling stars for clear nights, drifting clouds, rain, heavy rain, snow, sleet, hail, fog, wind gusts, dust haze, lightning flashes and thunderstorm rain. `unknown` conditions show no effects. The layer is decorative (`aria-hidden`), never blocks clicks, does not restart on every entity update, and is hidden when printing. With `prefers-reduced-motion: reduce` the particles and flashes are removed and only the static tint remains.
 

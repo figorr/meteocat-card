@@ -853,8 +853,10 @@ const WEATHER_EFFECTS_CSS = `
     --mc-fx-star: #ffffff;
     --mc-fx-star-glow: rgba(200, 228, 255, 0.95);
     --mc-fx-rain: rgba(176, 216, 255, 0.9);
-    --mc-fx-cloud: rgba(244, 250, 255, 0.55);
-    --mc-fx-cloud-soft: rgba(222, 236, 246, 0.16);
+    --mc-fx-cloud-top: rgba(248, 252, 255, 0.92);
+    --mc-fx-cloud-mid: rgba(222, 236, 248, 0.72);
+    --mc-fx-cloud-bottom: rgba(168, 196, 222, 0.58);
+    --mc-fx-cloud-shadow: rgba(8, 18, 30, 0.3);
     --mc-fx-fog: rgba(222, 232, 238, 0.55);
     --mc-fx-wind: rgba(214, 238, 255, 0.8);
     --mc-fx-flash-max: 0.34;
@@ -867,8 +869,10 @@ const WEATHER_EFFECTS_CSS = `
       --mc-fx-star: #f5b942;
       --mc-fx-star-glow: rgba(245, 185, 66, 0.85);
       --mc-fx-rain: rgba(84, 142, 202, 0.85);
-      --mc-fx-cloud: rgba(255, 255, 255, 0.7);
-      --mc-fx-cloud-soft: rgba(160, 185, 205, 0.2);
+      --mc-fx-cloud-top: rgba(255, 255, 255, 0.98);
+      --mc-fx-cloud-mid: rgba(226, 236, 244, 0.9);
+      --mc-fx-cloud-bottom: rgba(146, 172, 196, 0.72);
+      --mc-fx-cloud-shadow: rgba(40, 70, 100, 0.18);
       --mc-fx-fog: rgba(128, 150, 166, 0.42);
       --mc-fx-wind: rgba(112, 164, 204, 0.75);
     }
@@ -880,7 +884,7 @@ const WEATHER_EFFECTS_CSS = `
     position: absolute;
     inset: 0;
     background: var(--mc-fx-ambient, none);
-    opacity: 0.72;
+    opacity: 0.5;
   }
   .mc-fx-level-full::before { opacity: 1; }
   .mc-fx-p { position: absolute; display: block; pointer-events: none; will-change: transform, opacity; }
@@ -989,16 +993,41 @@ const WEATHER_EFFECTS_CSS = `
   .mc-fx-cloud {
     left: var(--x);
     top: var(--y);
-    width: var(--w, 200px);
-    height: calc(var(--w, 200px) * 0.42);
-    border-radius: 50%;
-    background: radial-gradient(closest-side, var(--mc-fx-cloud), var(--mc-fx-cloud-soft) 55%, transparent 100%);
-    filter: blur(10px);
+    width: var(--w, 190px);
+    height: calc(var(--w, 190px) * 0.44);
     opacity: var(--o, 0.6);
+    filter: blur(0.7px) drop-shadow(0 6px 12px var(--mc-fx-cloud-shadow));
     animation: mc-fx-drift var(--t, 32s) ease-in-out var(--d, 0s) infinite alternate;
   }
+  .mc-fx-cloud::before,
+  .mc-fx-cloud b,
+  .mc-fx-cloud c,
+  .mc-fx-cloud d {
+    position: absolute;
+    display: block;
+    content: "";
+  }
+  .mc-fx-cloud::before {
+    left: 6%;
+    right: 6%;
+    bottom: 6%;
+    height: 40%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--mc-fx-cloud-mid), var(--mc-fx-cloud-bottom));
+  }
+  .mc-fx-cloud b,
+  .mc-fx-cloud c,
+  .mc-fx-cloud d {
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 30%, var(--mc-fx-cloud-top), var(--mc-fx-cloud-mid) 58%, var(--mc-fx-cloud-bottom) 100%);
+  }
+  .mc-fx-cloud b { left: 8%; bottom: 22%; width: 42%; height: 62%; }
+  .mc-fx-cloud c { left: 34%; bottom: 28%; width: 46%; height: 70%; }
+  .mc-fx-cloud d { left: 58%; bottom: 16%; width: 34%; height: 52%; }
   .mc-fx-night .mc-fx-cloud {
-    background: radial-gradient(closest-side, rgba(190, 212, 235, 0.45), rgba(150, 180, 215, 0.14) 55%, transparent 100%);
+    --mc-fx-cloud-top: rgba(208, 224, 246, 0.66);
+    --mc-fx-cloud-mid: rgba(160, 186, 220, 0.52);
+    --mc-fx-cloud-bottom: rgba(96, 126, 168, 0.44);
   }
   @keyframes mc-fx-drift {
     from { transform: translate3d(calc(var(--travel, 140px) * -1), 0, 0); }
@@ -4578,7 +4607,7 @@ class MeteocatCard extends HTMLElement {
   _buildWeatherEffectsHtml(kind, isDay, full) {
     const rand = fxRandom(fxSeed(`${kind}|${isDay ? "day" : "night"}`));
     const jitter = (min, max) => min + rand() * (max - min);
-    const count = (base) => Math.max(1, Math.round(base * (full ? 1.8 : 1)));
+    const count = (base) => Math.max(1, Math.round(base * (full ? 2 : 1)));
     const parts = [];
 
     const addRain = (base, opts = {}) => {
@@ -4640,12 +4669,12 @@ class MeteocatCard extends HTMLElement {
       }
     };
 
-    const addClouds = (base, opacity = [0.35, 0.62]) => {
+    const addClouds = (base, opacity = [0.45, 0.72]) => {
       for (let i = 0; i < count(base); i++) {
         const t = jitter(26, 48);
-        const o = jitter(opacity[0], opacity[1]) * (isDay ? 1 : 0.55);
+        const o = jitter(opacity[0], opacity[1]) * (isDay ? 1 : 0.72);
         parts.push(
-          `<i class="mc-fx-p mc-fx-cloud" style="--x:${jitter(-10, 78).toFixed(1)}%;--y:${jitter(8, 46).toFixed(1)}%;--w:${jitter(170, 280).toFixed(0)}px;--o:${o.toFixed(2)};--travel:${jitter(70, 150).toFixed(0)}px;--t:${t.toFixed(1)}s;--d:${(-jitter(0, t)).toFixed(1)}s"></i>`
+          `<i class="mc-fx-p mc-fx-cloud" style="--x:${jitter(-12, 80).toFixed(1)}%;--y:${jitter(4, 38).toFixed(1)}%;--w:${jitter(150, 240).toFixed(0)}px;--o:${o.toFixed(2)};--travel:${jitter(50, 110).toFixed(0)}px;--t:${t.toFixed(1)}s;--d:${(-jitter(0, t)).toFixed(1)}s"><b></b><c></c><d></d></i>`
         );
       }
     };
@@ -4688,66 +4717,66 @@ class MeteocatCard extends HTMLElement {
         addStars(full ? 34 : 18);
         break;
       case "partly-day":
-        addClouds(full ? 5 : 3);
+        addClouds(2);
         if (full) parts.push(`<i class="mc-fx-rays"></i>`);
-        addMotes(full ? 8 : 4);
+        addMotes(6);
         break;
       case "partly-night":
         addStars(full ? 26 : 14);
-        addClouds(full ? 4 : 2);
+        addClouds(2, [0.4, 0.65]);
         break;
       case "cloudy":
-        addClouds(full ? 7 : 4, [0.45, 0.75]);
+        addClouds(3, [0.55, 0.82]);
         break;
       case "rain":
-        addClouds(full ? 3 : 2);
-        addRain(full ? 26 : 15, { speed: [0.75, 1.15] });
+        addClouds(2);
+        addRain(15, { speed: [0.75, 1.15] });
         break;
       case "pouring":
-        addClouds(full ? 4 : 3, [0.5, 0.8]);
-        addRain(full ? 46 : 26, { speed: [0.55, 0.9], len: [16, 26], opacity: [0.5, 0.85], width: 1.9, slant: [30, 70] });
+        addClouds(2, [0.5, 0.78]);
+        addRain(26, { speed: [0.55, 0.9], len: [16, 26], opacity: [0.5, 0.85], width: 1.9, slant: [30, 70] });
         break;
       case "storm":
-        addClouds(full ? 4 : 3, [0.55, 0.85]);
+        addClouds(2, [0.55, 0.82]);
         addStorm(true);
         break;
       case "storm-rain":
-        addClouds(full ? 4 : 3, [0.55, 0.85]);
-        addRain(full ? 30 : 17, { speed: [0.65, 1.0], len: [14, 22], opacity: [0.45, 0.8], slant: [26, 60] });
+        addClouds(2, [0.55, 0.82]);
+        addRain(17, { speed: [0.65, 1.0], len: [14, 22], opacity: [0.45, 0.8], slant: [26, 60] });
         addStorm(true);
         break;
       case "hail":
-        addClouds(full ? 3 : 2, [0.45, 0.75]);
-        addHail(full ? 26 : 14);
+        addClouds(2, [0.55, 0.85]);
+        addHail(14);
         break;
       case "snow":
-        addClouds(full ? 3 : 2, [0.35, 0.6]);
-        addSnow(full ? 34 : 18);
+        addClouds(2, [0.45, 0.72]);
+        addSnow(18);
         break;
       case "sleet":
-        addClouds(full ? 3 : 2);
-        addSnow(full ? 20 : 11);
-        addRain(full ? 20 : 11, { speed: [0.8, 1.2], len: [10, 16], opacity: [0.4, 0.7] });
+        addClouds(2, [0.5, 0.78]);
+        addSnow(11);
+        addRain(11, { speed: [0.8, 1.2], len: [10, 16], opacity: [0.4, 0.7] });
         break;
       case "fog":
-        addFog(full ? 4 : 2);
+        addFog(2);
         break;
       case "wind":
-        addWind(full ? 14 : 7);
+        addWind(7);
         break;
       case "exceptional":
-        addClouds(full ? 5 : 3, [0.55, 0.85]);
-        addRain(full ? 44 : 24, { speed: [0.55, 0.9], len: [16, 26], opacity: [0.5, 0.85], width: 1.9, slant: [30, 70] });
-        addWind(full ? 8 : 4);
+        addClouds(3, [0.58, 0.85]);
+        addRain(24, { speed: [0.55, 0.9], len: [16, 26], opacity: [0.5, 0.85], width: 1.9, slant: [30, 70] });
+        addWind(4);
         addStorm(true);
         break;
       case "dust":
-        addDust(full ? 26 : 14);
+        addDust(14);
         break;
       case "tropical":
-        addClouds(full ? 4 : 3, [0.5, 0.8]);
-        addRain(full ? 38 : 20, { speed: [0.6, 0.95], len: [16, 24], opacity: [0.5, 0.85], width: 1.8, slant: [40, 80] });
-        addWind(full ? 10 : 5);
+        addClouds(2, [0.5, 0.78]);
+        addRain(20, { speed: [0.6, 0.95], len: [16, 24], opacity: [0.5, 0.85], width: 1.8, slant: [40, 80] });
+        addWind(5);
         addStorm(full);
         break;
       default:
