@@ -949,7 +949,7 @@ const WEATHER_EFFECTS_CSS = `
     background: var(--mc-fx-star);
     box-shadow: 0 0 6px var(--mc-fx-star-glow);
     opacity: 0.15;
-    animation: mc-fx-twinkle var(--t, 3s) ease-in-out var(--d, 0s) infinite;
+    animation: mc-fx-twinkle var(--t, 6s) ease-in-out var(--d, 0s) infinite;
   }
   @keyframes mc-fx-twinkle {
     0%, 100% { opacity: 0.15; transform: scale(0.75); }
@@ -5055,7 +5055,7 @@ class MeteocatCard extends HTMLElement {
 
     const addStars = (base) => {
       for (let i = 0; i < count(base); i++) {
-        const t = jitter(2.4, 5.5);
+        const t = jitter(4.5, 9.5);
         parts.push(
           `<i class="mc-fx-p mc-fx-star" style="--s:${jitter(1.5, 3.4).toFixed(1)}px;--t:${t.toFixed(2)}s;--d:${(-jitter(0, t)).toFixed(2)}s;--o:${jitter(0.55, 0.98).toFixed(2)}"></i>`
         );
@@ -5084,7 +5084,7 @@ class MeteocatCard extends HTMLElement {
       const total = count(base);
       for (let i = 0; i < total; i++) {
         const isBackdrop = i >= total - 2;
-        const t = jitter(isBackdrop ? 12 : 10, isBackdrop ? 22 : 18);
+        const t = jitter(isBackdrop ? 16 : 24, isBackdrop ? 28 : 40);
         const o = jitter(opacity[0], opacity[1]) * (isDay ? 1 : 0.72);
         const w = Math.round(jitter(115, 160));
         const h = Math.round(w * 0.44);
