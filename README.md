@@ -144,25 +144,27 @@ s-rainy-day.svg
 s-rainy-night.svg
 ```
 
-### Icon packs
+### Header style (visual editor)
 
-`icon_pack` chooses the icon set:
+In the visual editor, the **Cabecera** selector offers two options:
 
-- `classic` (default): the animated or static SVG icons, selected with `option_static_icons`.
-- `photoreal`: realistic WebP pictures with transparent backgrounds and day/night variants. They are static pictures; `option_static_icons` does not affect them. The pack is included in the release's `icons/photoreal/` folder, so a manual installation must copy the whole `icons` folder.
-- `photoreal_header`: the current-condition picture in the header uses photoreal, while the daily and hourly forecasts keep the classic icons. Recommended when the detailed pictures are hard to read at forecast size.
+- **Clásica** (default): classic icons in the header and no CSS weather effects (`icon_pack: classic`, `option_weather_effects: off`).
+- **Realista**: photoreal picture in the current-condition header plus subtle CSS weather effects; the forecasts keep the classic icons (`icon_pack: photoreal_header`, `option_weather_effects: subtle`). Recommended: at forecast size the realistic pictures make rain, snow or hail harder to tell apart.
 
-`option_static_icons` is ignored when `icon_pack: photoreal` is selected. If the pack is missing from an older installation, the card automatically falls back to the classic icons.
+### Advanced options (YAML only)
 
-### Weather effects
+The visual editor hides the photoreal forecast icons and the `full` effects level. Both are still available in YAML for advanced users and future use:
 
-`option_weather_effects` adds a decorative CSS animation layer on top of the card, independent of the selected icon pack:
+- `icon_pack`:
+  - `classic` (default): animated or static SVG icons, selected with `option_static_icons`.
+  - `photoreal_header`: photoreal picture in the current-condition header, classic icons in the daily and hourly forecasts.
+  - `photoreal`: photoreal pictures also in the daily and hourly forecasts. Photoreal icons are static WebP pictures with transparent backgrounds and day/night variants (included in `icons/photoreal/`); `option_static_icons` does not affect them.
+- `option_weather_effects`: decorative CSS animation layer on top of the card:
+  - `off` (default): no effects.
+  - `subtle`: about half the particles and clouds of `full`, a softer ambient tint (50 % opacity), no sun rays and no lightning bolt (only a faint flash in storms).
+  - `full`: double the particles and clouds, full-strength ambient tint, rotating sun rays on clear and partly cloudy days, and a visible lightning bolt with brighter flashes in storms.
 
-- `off` (default): no effects, the card looks exactly as before.
-- `subtle`: about half the particles and clouds of `full`, a softer ambient tint (50 % opacity), no sun rays and no lightning bolt (only a faint flash in storms).
-- `full`: double the particles and clouds, full-strength ambient tint, rotating sun rays on clear and partly cloudy days, and a visible lightning bolt with brighter flashes in storms.
-
-The effects follow the current condition and day/night state: sun rays and floating motes for clear days, twinkling stars for clear nights, drifting clouds, rain, heavy rain, snow, sleet, hail, fog, wind gusts, dust haze, lightning flashes and thunderstorm rain. `unknown` conditions show no effects. The layer is decorative (`aria-hidden`), never blocks clicks, does not restart on every entity update, and is hidden when printing. With `prefers-reduced-motion: reduce` the particles and flashes are removed and only the static tint remains.
+The effects follow the current condition and day/night state: sun rays and floating motes for clear days, twinkling stars for clear nights, drifting clouds kept in the upper band of the card, rain, heavy rain, snow, sleet, hail, fog, wind gusts, dust haze, lightning flashes and thunderstorm rain. `unknown` conditions show no effects. The layer is decorative (`aria-hidden`), never blocks clicks, does not restart on every entity update, and is hidden when printing. With `prefers-reduced-motion: reduce` the particles and flashes are removed and only the static tint remains. If an older installation lacks `icons/photoreal/`, the card falls back to classic icons automatically.
 
 ## Configuration
 
@@ -255,8 +257,8 @@ The effects follow the current condition and day/night state: sun rays and float
 | `entity`                 | string  | —                                 | **Required.** Your Meteocat weather entity.                |
 | `default_forecast_view`  | boolean | `daily`                           | Use daily view (`daily`) or hourly view (`hourly`).        |
 | `option_static_icons`    | boolean | `false`                           | Use static icons (`true`) or animated icons (`false`).     |
-| `icon_pack`              | string  | `classic`                         | Icon set: `classic` (animated or static SVG, controlled by `option_static_icons`), `photoreal` (realistic WebP pictures, static, with day/night variants) or `photoreal_header` (photoreal only for the header, classic for the forecasts). |
-| `option_weather_effects` | string  | `off`                             | CSS weather effects layer: `off`, `subtle` or `full`. Adds animated rain, snow, hail, clouds, fog, wind, stars, sun rays and lightning independent of the icon pack. Disabled automatically with `prefers-reduced-motion`. |
+| `icon_pack`              | string  | `classic`                         | Icon set: `classic` (animated or static SVG, controlled by `option_static_icons`), `photoreal_header` (photoreal header, classic forecasts) or `photoreal` (all forecasts). YAML only; in the visual editor use **Cabecera**. |
+| `option_weather_effects` | string  | `off`                             | CSS weather effects layer: `off`, `subtle` or `full`. The visual editor sets `off` with **Cabecera → Clásica** and `subtle` with **Cabecera → Realista**; `full` is YAML only. Disabled automatically with `prefers-reduced-motion`. |
 | `option_show_chart`      | boolean | `true`                            | Use `false` to hide the forecast trend chart.              |
 | `option_show_astronomy`  | boolean | `false`                           | Use `true` to add the Astronomy tab with a sun hero, sun/moon arcs, and next events. |
 | `option_detail_tap_more_info` | boolean | `true`                         | Use `false` to disable opening the entity more-info dialog from current metrics, temperature, and feels-like. |

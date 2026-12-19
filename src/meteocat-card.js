@@ -4674,7 +4674,7 @@ class MeteocatCard extends HTMLElement {
         const t = jitter(26, 48);
         const o = jitter(opacity[0], opacity[1]) * (isDay ? 1 : 0.72);
         parts.push(
-          `<i class="mc-fx-p mc-fx-cloud" style="--x:${jitter(-12, 80).toFixed(1)}%;--y:${jitter(4, 38).toFixed(1)}%;--w:${jitter(150, 240).toFixed(0)}px;--o:${o.toFixed(2)};--travel:${jitter(50, 110).toFixed(0)}px;--t:${t.toFixed(1)}s;--d:${(-jitter(0, t)).toFixed(1)}s"><b></b><c></c><d></d></i>`
+          `<i class="mc-fx-p mc-fx-cloud" style="--x:${jitter(-8, 82).toFixed(1)}%;--y:${jitter(-3, 7).toFixed(1)}%;--w:${jitter(120, 190).toFixed(0)}px;--o:${o.toFixed(2)};--travel:${jitter(40, 90).toFixed(0)}px;--t:${t.toFixed(1)}s;--d:${(-jitter(0, t)).toFixed(1)}s"><b></b><c></c><d></d></i>`
         );
       }
     };
