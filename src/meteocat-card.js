@@ -1029,9 +1029,16 @@ const WEATHER_EFFECTS_CSS = `
     --mc-fx-cloud-mid: rgba(160, 186, 220, 0.52);
     --mc-fx-cloud-bottom: rgba(96, 126, 168, 0.44);
   }
+  .mc-fx-cloud[data-role="header-backdrop"] {
+    animation-name: mc-fx-drift-forward;
+  }
   @keyframes mc-fx-drift {
     from { transform: translate3d(calc(var(--travel, 140px) * -1), 0, 0); }
     to { transform: translate3d(var(--travel, 140px), 0, 0); }
+  }
+  @keyframes mc-fx-drift-forward {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(var(--travel, 60px), 0, 0); }
   }
 
   .mc-fx-fog {
@@ -4687,27 +4694,16 @@ class MeteocatCard extends HTMLElement {
       const hh = headerBox.bottom - headerBox.top;
       const baseTravel = parseFloat(headerBackdropEl.dataset.travel) || 40;
       const coverPad = 2;
-      const w = Math.min(W + 16, Math.max(hw + 100, 150));
+      const leftVisual = Math.min(2, Math.max(0, hx - coverPad));
+      const neededW = Math.ceil((hx + hw + coverPad - leftVisual) / 0.88);
+      const w = Math.min(W + 24, Math.max(hw + 100, 150, neededW));
       const insetX = Math.round(w * 0.06);
-      const travelCap = Math.max(0, Math.floor((hx - coverPad) / 2));
-      let travel = Math.min(baseTravel, 10, travelCap);
-      const xMin = Math.max(
-        -insetX + travel,
-        hx + hw + coverPad + insetX - w + travel
+      const travel = Math.min(
+        baseTravel,
+        22,
+        Math.max(0, hx - coverPad - leftVisual)
       );
-      const xMax = Math.min(
-        W + insetX - w - travel,
-        hx - coverPad - insetX - travel
-      );
-      let x;
-      if (xMin <= xMax) {
-        const centerX = hx + hw / 2 - w / 2;
-        x = Math.min(xMax, Math.max(xMin, centerX));
-      } else {
-        travel = 0;
-        const centerX = hx + hw / 2 - w / 2;
-        x = Math.min(W + insetX - w, Math.max(-insetX, centerX));
-      }
+      const x = leftVisual - insetX;
       const topLimit = Math.min(
         iconTop,
         conditionRect ? conditionRect.top : Z,
@@ -4738,39 +4734,23 @@ class MeteocatCard extends HTMLElement {
       const tw = rightRect.width;
       const th = rightRect.height;
       const baseTravel = parseFloat(backdropEl.dataset.travel) || 40;
-      const leftBound = Math.min(
-        Math.max(4, conditionRect && conditionRect.left < tx ? conditionRect.right + 2 : 4),
-        Math.max(4, tx - 2)
-      );
-      const rightBound = Math.max(leftBound + tw + 4, W - 4);
-      const allowedWidth = rightBound - leftBound;
-      const desiredW = Math.min(allowedWidth, tw + 110);
-      const travel = Math.min(
-        baseTravel,
-        Math.max(0, Math.floor((allowedWidth - desiredW) / 2))
-      );
-      const w = desiredW;
-      const minX = leftBound + travel;
-      const maxX = Math.max(minX, rightBound - travel - w);
-      const x = Math.min(
-        maxX,
-        Math.max(minX, tx + tw / 2 - w / 2)
-      );
-      const maxH = Math.max(40, Z - 12);
-      let h = Math.max(
+      const pad = 2;
+      const travel = Math.min(baseTravel, 24);
+      const w = Math.ceil((tw + 2 * pad + 2 * travel) / 0.88) + 4;
+      const h = Math.max(
         Math.round(w * 0.44),
-        Math.ceil((th + 20) / 0.86)
+        Math.ceil((th + 16) / 0.92)
       );
-      h = Math.min(h, maxH);
-      h = Math.max(h, Math.min(Math.ceil(th + 8), maxH));
-      const maxY = Math.max(4, Z - 8 - h);
+      const finalH = Math.max(40, Math.min(h, Z + Math.round(h * 0.06) - 2));
+      const maxY = Math.max(0, Z - 2 - Math.round(finalH * 0.94));
       const y = Math.min(
         maxY,
-        Math.max(4, ty + th / 2 - h / 2)
+        Math.max(0, ty + th / 2 - finalH / 2)
       );
+      const x = tx + tw / 2 - w / 2;
       backdropEl.style.setProperty("--w", `${Math.round(w)}px`);
-      backdropEl.style.setProperty("--h", `${Math.round(h)}px`);
-      place(backdropEl, x, y, w, h, travel);
+      backdropEl.style.setProperty("--h", `${Math.round(finalH)}px`);
+      place(backdropEl, x, y, w, finalH, travel);
       specialPlaced.add(backdropEl);
     }
 
@@ -4833,7 +4813,7 @@ class MeteocatCard extends HTMLElement {
       const candidates = raw.map(({ x, y }) => {
         let overlapAvoid = false;
         let overlapArea = 0;
-        let travel = Math.min(baseTravel, x - 4, W - (x + w) - 4);
+        let travel = baseTravel;
         for (const r of avoidRects) {
           const oy = y < r.bottom && y + h > r.top;
           const ox = x < r.right && x + w > r.left;
@@ -4995,7 +4975,8 @@ class MeteocatCard extends HTMLElement {
     const addClouds = (base, opacity = [0.45, 0.72]) => {
       const total = count(base);
       for (let i = 0; i < total; i++) {
-        const t = jitter(26, 48);
+        const isBackdrop = i >= total - 2;
+        const t = jitter(isBackdrop ? 12 : 10, isBackdrop ? 22 : 18);
         const o = jitter(opacity[0], opacity[1]) * (isDay ? 1 : 0.72);
         const w = Math.round(jitter(115, 160));
         const h = Math.round(w * 0.44);
