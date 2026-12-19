@@ -150,6 +150,7 @@ s-rainy-night.svg
 
 - `classic` (default): the animated or static SVG icons, selected with `option_static_icons`.
 - `photoreal`: realistic WebP pictures with transparent backgrounds and day/night variants. They are static pictures; `option_static_icons` does not affect them. The pack is included in the release's `icons/photoreal/` folder, so a manual installation must copy the whole `icons` folder.
+- `photoreal_header`: the current-condition picture in the header uses photoreal, while the daily and hourly forecasts keep the classic icons. Recommended when the detailed pictures are hard to read at forecast size.
 
 `option_static_icons` is ignored when `icon_pack: photoreal` is selected. If the pack is missing from an older installation, the card automatically falls back to the classic icons.
 
@@ -244,7 +245,7 @@ s-rainy-night.svg
 | `entity`                 | string  | —                                 | **Required.** Your Meteocat weather entity.                |
 | `default_forecast_view`  | boolean | `daily`                           | Use daily view (`daily`) or hourly view (`hourly`).        |
 | `option_static_icons`    | boolean | `false`                           | Use static icons (`true`) or animated icons (`false`).     |
-| `icon_pack`              | string  | `classic`                         | Icon set: `classic` (animated or static SVG, controlled by `option_static_icons`) or `photoreal` (realistic WebP pictures, static, with day/night variants). |
+| `icon_pack`              | string  | `classic`                         | Icon set: `classic` (animated or static SVG, controlled by `option_static_icons`), `photoreal` (realistic WebP pictures, static, with day/night variants) or `photoreal_header` (photoreal only for the header, classic for the forecasts). |
 | `option_show_chart`      | boolean | `true`                            | Use `false` to hide the forecast trend chart.              |
 | `option_show_astronomy`  | boolean | `false`                           | Use `true` to add the Astronomy tab with a sun hero, sun/moon arcs, and next events. |
 | `option_detail_tap_more_info` | boolean | `true`                         | Use `false` to disable opening the entity more-info dialog from current metrics, temperature, and feels-like. |

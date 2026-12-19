@@ -810,7 +810,9 @@ function normalizeIconPathType(type) {
 }
 
 function normalizeIconPack(pack) {
-  return pack === "photoreal" ? "photoreal" : "classic";
+  return pack === "photoreal" || pack === "photoreal_header"
+    ? pack
+    : "classic";
 }
 
 function isLegacyHacsIconPath(path) {
@@ -3014,7 +3016,7 @@ class MeteocatCard extends HTMLElement {
                     forecastDate.setDate(forecastDate.getDate() + i);
                     const condition = forecast.condition || this._getForecastPropFromWeather(this._dailyForecasts, forecastDate, 'condition') || 'unknown';
                     const isDay = forecast.daytime !== false;
-                    const forecastIcon = this._getIconFile(condition, isDay);
+                    const forecastIcon = this._getIconFile(condition, isDay, "forecast");
                     const maxTemp = forecast.temperature || this._getForecastPropFromWeather(this._dailyForecasts, forecastDate, 'temperature') || '-';
                     const minTemp = forecast.templow || this._getForecastPropFromWeather(this._dailyForecasts, forecastDate, 'templow') || '-';
                     const pop = forecast.precipitation_probability || this._getForecastPropFromWeather(this._dailyForecasts, forecastDate, 'precipitation_probability') || '-';
@@ -3048,7 +3050,7 @@ class MeteocatCard extends HTMLElement {
                     const forecastDate = new Date();
                     forecastDate.setHours(forecastDate.getHours() + i + 1);
                     const condition = forecast.condition || this._getForecastPropFromWeather(this._hourlyForecasts, forecastDate, 'condition') || 'unknown';
-                    const forecastIcon = this._getIconFile(condition, this._isDaytime(forecastDate));
+                    const forecastIcon = this._getIconFile(condition, this._isDaytime(forecastDate), "forecast");
                     const temp = forecast.temperature || this._getForecastPropFromWeather(this._hourlyForecasts, forecastDate, 'temperature') || '-';
                     const pos = forecast.precipitation || this._getForecastPropFromWeather(this._hourlyForecasts, forecastDate, 'precipitation') || '0';
                     const windSpeed = forecast.wind_speed || this._getForecastPropFromWeather(this._hourlyForecasts, forecastDate, 'wind_speed') || '-';
@@ -4096,7 +4098,7 @@ class MeteocatCard extends HTMLElement {
       }
     }
 
-    if (this._iconPack === "photoreal") {
+    if (this._iconPack !== "classic") {
       const photorealPath =
         typeof base === "string" ? `${base}photoreal/unknown.webp` : "";
       const photorealExists =
@@ -4148,13 +4150,17 @@ class MeteocatCard extends HTMLElement {
     return map[raw] || "unknown";
   }
 
-  _getIconFile(condition, isDay) {
+  _getIconFile(condition, isDay, scope = "current") {
     const raw = String(condition || "unknown")
       .toLowerCase()
       .replace(/-/g, "_")
       .replace(/\s+/g, "_");
 
-    if (this._iconPack === "photoreal") {
+    const usePhotoreal =
+      this._iconPack === "photoreal" ||
+      (this._iconPack === "photoreal_header" && scope === "current");
+
+    if (usePhotoreal) {
       const name = this._getPhotorealIconName(raw, isDay);
       const icon = `${this.iconPath}photoreal/${name}.webp`;
       this._log(

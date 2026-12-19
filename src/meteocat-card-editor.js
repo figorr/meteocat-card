@@ -13,6 +13,7 @@ const translations = {
     icon_pack: "Icon pack",
     icon_pack_classic: "Classic",
     icon_pack_photoreal: "Photoreal",
+    icon_pack_photoreal_header: "Photoreal (header only)",
     icon_path_type: "Icons path",
     icon_path_type_marketplace: "Marketplace installation",
     icon_path_type_manual: "Manual installation",
@@ -46,6 +47,7 @@ const translations = {
     icon_pack: "Pack de iconos",
     icon_pack_classic: "Clásico",
     icon_pack_photoreal: "Fotorrealista",
+    icon_pack_photoreal_header: "Fotorrealista (solo cabecera)",
     icon_path_type: "Ruta de iconos",
     icon_path_type_marketplace: "Instalación Marketplace",
     icon_path_type_manual: "Instalación manual",
@@ -79,6 +81,7 @@ const translations = {
     icon_pack: "Pack d'icones",
     icon_pack_classic: "Clàssic",
     icon_pack_photoreal: "Fotorrealista",
+    icon_pack_photoreal_header: "Fotorrealista (només capçalera)",
     icon_path_type: "Ruta d'icones",
     icon_path_type_marketplace: "Instal·lació Marketplace",
     icon_path_type_manual: "Instal·lació manual",
@@ -184,7 +187,10 @@ class MeteocatCardEditor extends HTMLElement {
       this._config.icon_path_type
     );
     this._config.icon_pack =
-      this._config.icon_pack === "photoreal" ? "photoreal" : "classic";
+      this._config.icon_pack === "photoreal" ||
+      this._config.icon_pack === "photoreal_header"
+        ? this._config.icon_pack
+        : "classic";
     this._config.iconPath = resolveIconPath(this._config);
 
     // Limpieza de claves no necesarias
@@ -406,6 +412,7 @@ class MeteocatCardEditor extends HTMLElement {
                 options: [
                   { value: "classic", label: getTranslation(this._hass, "icon_pack_classic") },
                   { value: "photoreal", label: getTranslation(this._hass, "icon_pack_photoreal") },
+                  { value: "photoreal_header", label: getTranslation(this._hass, "icon_pack_photoreal_header") },
                 ],
               },
             },
@@ -475,7 +482,10 @@ class MeteocatCardEditor extends HTMLElement {
         const updated = { ...this._config, ...v };
         updated.type = "custom:meteocat-card";
         updated.icon_pack =
-          updated.icon_pack === "photoreal" ? "photoreal" : "classic";
+          updated.icon_pack === "photoreal" ||
+          updated.icon_pack === "photoreal_header"
+            ? updated.icon_pack
+            : "classic";
         const iconPathType = normalizeIconPathType(v.icon_path_type);
         if (
           v.icon_path_type !== undefined &&
