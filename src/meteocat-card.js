@@ -4634,6 +4634,40 @@ class MeteocatCard extends HTMLElement {
       });
     }
 
+    const blockRect = (rect, pad) => {
+      if (!rect || (!rect.width && !rect.height)) return;
+      blocked.push({
+        left: rect.left - layerRect.left - pad,
+        right: rect.right - layerRect.left + pad,
+        top: rect.top - layerRect.top - pad,
+        bottom: rect.bottom - layerRect.top + pad,
+      });
+    };
+    const blockEl = (selector, pad) => {
+      const el = this.shadowRoot.querySelector(selector);
+      if (!el) return;
+      let rect = null;
+      try {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        rect = range.getBoundingClientRect();
+      } catch {
+        rect = null;
+      }
+      if (!rect || (!rect.width && !rect.height)) {
+        rect = el.getBoundingClientRect();
+      }
+      blockRect(rect, pad);
+    };
+
+    const iconImg = this.shadowRoot.querySelector(".current-left img");
+    if (iconImg) blockRect(iconImg.getBoundingClientRect(), 6);
+    blockEl(".current-condition", 4);
+    blockEl(".current-right", 4);
+    blockEl(".header", 4);
+    blockEl(".town-name", 4);
+    blockEl(".station-timestamp", 4);
+
     const rand = fxRandom(
       fxSeed(`stars|${stars.length}|${Math.round(W)}|${Math.round(Z)}|${blocked.length}`)
     );
