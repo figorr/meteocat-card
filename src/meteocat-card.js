@@ -1171,6 +1171,22 @@ const WEATHER_EFFECTS_CSS = `
     --mc-fx-ambient: linear-gradient(150deg, rgba(40, 84, 120, 0.38), rgba(60, 110, 140, 0.12) 65%, transparent);
   }
 
+  .mc-effects.mc-fx-static .mc-fx-p,
+  .mc-effects.mc-fx-static .mc-fx-rays {
+    animation-play-state: paused !important;
+  }
+  .mc-effects.mc-fx-static .mc-fx-star,
+  .mc-effects.mc-fx-static .mc-fx-gust,
+  .mc-effects.mc-fx-static .mc-fx-mote,
+  .mc-effects.mc-fx-static .mc-fx-dust {
+    opacity: var(--o, 0.8) !important;
+  }
+  .mc-effects.mc-fx-static .mc-fx-bolt {
+    opacity: 0.88 !important;
+  }
+  .mc-effects.mc-fx-static .mc-fx-flash {
+    opacity: 0.22 !important;
+  }
   @media (prefers-reduced-motion: reduce) {
     .mc-effects .mc-fx-p,
     .mc-effects .mc-fx-rays { display: none !important; animation: none !important; }
@@ -4990,11 +5006,12 @@ class MeteocatCard extends HTMLElement {
     const layer = this._effectsLayer;
     if (!layer) return;
     const mode = normalizeWeatherEffects(this._config?.option_weather_effects);
+    const isStatic = !!this._config?.option_static_icons;
     this._weatherEffects = mode;
     const kind = mode === "off" ? "none" : this._getWeatherEffectKind(rawCondition, isDay);
     const key = kind === "none"
       ? "off"
-      : `${mode}|${kind}|${isDay ? "day" : "night"}`;
+      : `${mode}|${kind}|${isDay ? "day" : "night"}|${isStatic ? "static" : "anim"}`;
 
     if (key === this._effectsKey) {
       layer.style.display = key === "off" ? "none" : "block";
@@ -5010,12 +5027,12 @@ class MeteocatCard extends HTMLElement {
     }
 
     layer.style.display = "block";
-    layer.className = `mc-effects mc-fx-on mc-fx-level-${mode} mc-fx-kind-${kind}${isDay ? "" : " mc-fx-night"}`;
-    layer.innerHTML = this._buildWeatherEffectsHtml(kind, isDay, mode === "full");
+    layer.className = `mc-effects mc-fx-on mc-fx-level-${mode} mc-fx-kind-${kind}${isDay ? "" : " mc-fx-night"}${isStatic ? " mc-fx-static" : ""}`;
+    layer.innerHTML = this._buildWeatherEffectsHtml(kind, isDay, mode === "full", isStatic);
     this._log("Weather effects applied:", key);
   }
 
-  _buildWeatherEffectsHtml(kind, isDay, full) {
+  _buildWeatherEffectsHtml(kind, isDay, full, isStatic = false) {
     const rand = fxRandom(fxSeed(`${kind}|${isDay ? "day" : "night"}`));
     const jitter = (min, max) => min + rand() * (max - min);
     const count = (base) => Math.max(1, Math.round(base * (full ? 2 : 1)));
@@ -5123,7 +5140,7 @@ class MeteocatCard extends HTMLElement {
       const t = full ? jitter(5, 8) : jitter(8, 12);
       const style = `--t:${t.toFixed(2)}s;--d:${(-jitter(0.5, t - 0.5)).toFixed(2)}s`;
       parts.push(`<i class="mc-fx-p mc-fx-flash" style="${style}"></i>`);
-      if (allowBolt && full) {
+      if (allowBolt && (full || isStatic)) {
         parts.push(
           `<i class="mc-fx-p mc-fx-bolt" style="${style};--x:${jitter(56, 78).toFixed(0)}%;--y:${jitter(6, 18).toFixed(0)}%"></i>`
         );
@@ -5199,7 +5216,7 @@ class MeteocatCard extends HTMLElement {
         addClouds(2, [0.5, 0.78]);
         addRain(20, { speed: [0.6, 0.95], len: [16, 24], opacity: [0.5, 0.85], width: 1.8, slant: [40, 80] });
         addWind(5);
-        addStorm(full);
+        addStorm(full || isStatic);
         break;
       default:
         break;
