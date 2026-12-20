@@ -37,6 +37,9 @@ const translations = {
     section_alerts_sub: "Badges and alert details",
     section_details: "Current details",
     section_details_sub: "Sun, moon and evapotranspiration",
+    subsection_sun: "Sun",
+    subsection_moon: "Moon",
+    subsection_other: "Other",
     helper_default_forecast_view: "Forecast view shown when the card opens.",
     helper_header_style: "Classic uses SVG icons; Classic (with effects) adds subtle CSS weather effects; Realistic uses a photoreal header icon with subtle effects.",
     helper_icon_path_type: "Where the card's SVG icons are installed.",
@@ -82,6 +85,9 @@ const translations = {
     section_alerts_sub: "Indicadores y detalles de alertas",
     section_details: "Detalles actuales",
     section_details_sub: "Sol, luna y evapotranspiración",
+    subsection_sun: "Sol",
+    subsection_moon: "Luna",
+    subsection_other: "Otros",
     helper_default_forecast_view: "Vista de previsión que se muestra al abrir la tarjeta.",
     helper_header_style: "Clásica usa iconos SVG; Clásica (con efectos) añade efectos CSS sutiles; Realista usa un icono fotorrealista en la cabecera con efectos sutiles.",
     helper_icon_path_type: "Dónde están instalados los iconos SVG de la tarjeta.",
@@ -127,6 +133,9 @@ const translations = {
     section_alerts_sub: "Indicadors i detalls d'alertes",
     section_details: "Detalls actuals",
     section_details_sub: "Sol, lluna i evapotranspiració",
+    subsection_sun: "Sol",
+    subsection_moon: "Lluna",
+    subsection_other: "Altres",
     helper_default_forecast_view: "Vista de previsió que es mostra en obrir la targeta.",
     helper_header_style: "Clàssica fa servir icones SVG; Clàssica (amb efectes) afegeix efectes CSS subtils; Realista fa servir una icona fotorrealista a la capçalera amb efectes subtils.",
     helper_icon_path_type: "On estan instal·lades les icones SVG de la targeta.",
@@ -145,7 +154,10 @@ const SECTION_ICONS = {
   card: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M3.5 10h17M7.5 15h4"/>',
   header: '<circle cx="8" cy="8" r="2.8"/><path d="M5.5 18h10.5a3 3 0 0 0 .4-6A5 5 0 0 0 7 13.5 2.5 2.5 0 0 0 5.5 18z"/>',
   alerts: '<path d="M12 4l8.5 15H3.5z"/><path d="M12 10v4"/><circle cx="12" cy="16.4" r="0.9" fill="currentColor" stroke="none"/>',
-  details: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  details: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="8" r="0.9" fill="currentColor" stroke="none"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+  other: '<path d="M12 3.5s6 6.1 6 10.5a6 6 0 0 1-12 0c0-4.4 6-10.5 6-10.5z"/>',
   chevron: '<path d="M6 9l6 6 6-6"/>',
 };
 
@@ -498,6 +510,41 @@ class MeteocatCardEditor extends HTMLElement {
         min-height: 36px;
       }
 
+      .mc-subsection {
+        padding-top: 10px;
+      }
+
+      .mc-subsection + .mc-subsection {
+        margin-top: 6px;
+        border-top: 1px solid var(--divider-color, rgba(127, 127, 127, 0.14));
+      }
+
+      .mc-subsection-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        font-size: 0.74rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--secondary-text-color);
+      }
+
+      .mc-subsection-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        color: var(--primary-color, #03a9f4);
+      }
+
+      .mc-subsection-icon svg {
+        width: 16px;
+        height: 16px;
+      }
+
       .error {
         color: var(--error-color);
         padding: 16px;
@@ -604,20 +651,36 @@ class MeteocatCardEditor extends HTMLElement {
         ]
       );
 
-      // Detalles actuales
-      const detailsForm = makeForm(
+      // Detalles actuales: sol
+      const sunForm = makeForm(
         {
           option_show_sun_info: this._config.option_show_sun_info,
           option_show_sun_times: this._config.option_show_sun_times,
-          option_show_moon_info: this._config.option_show_moon_info,
-          option_show_moon_times: this._config.option_show_moon_times,
-          option_show_eto: this._config.option_show_eto,
         },
         [
           { name: "option_show_sun_info", selector: { boolean: {} } },
           { name: "option_show_sun_times", selector: { boolean: {} } },
+        ]
+      );
+
+      // Detalles actuales: luna
+      const moonForm = makeForm(
+        {
+          option_show_moon_info: this._config.option_show_moon_info,
+          option_show_moon_times: this._config.option_show_moon_times,
+        },
+        [
           { name: "option_show_moon_info", selector: { boolean: {} } },
           { name: "option_show_moon_times", selector: { boolean: {} } },
+        ]
+      );
+
+      // Detalles actuales: otros
+      const otherForm = makeForm(
+        {
+          option_show_eto: this._config.option_show_eto,
+        },
+        [
           { name: "option_show_eto", selector: { boolean: {} } },
         ]
       );
@@ -659,19 +722,31 @@ class MeteocatCardEditor extends HTMLElement {
         this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: updated }, bubbles: true, composed: true }));
       };
 
-      const forms = [cardForm, headerForm, alertsForm, detailsForm];
+      const forms = [cardForm, headerForm, alertsForm, sunForm, moonForm, otherForm];
       forms.forEach((f) => f.addEventListener("value-changed", handleChange));
 
       // === Montaje del DOM ===
       const countEnabled = (keys) =>
         keys.reduce((total, key) => total + (this._config[key] ? 1 : 0), 0);
 
+      const makeSubsection = (icon, titleKey, form) => {
+        const subsection = document.createElement("div");
+        subsection.className = "mc-subsection";
+        const title = document.createElement("div");
+        title.className = "mc-subsection-title";
+        title.innerHTML = `<span class="mc-subsection-icon">${sectionIconSvg(icon)}</span><span></span>`;
+        title.querySelector("span:last-child").textContent =
+          getTranslation(this._hass, titleKey);
+        subsection.append(title, form);
+        return subsection;
+      };
+
       const makeSection = ({
         key,
         icon,
         titleKey,
         subtitleKey,
-        form,
+        content,
         meta = "",
         defaultOpen = true,
       }) => {
@@ -698,7 +773,11 @@ class MeteocatCardEditor extends HTMLElement {
 
         const body = document.createElement("div");
         body.className = "mc-section-body";
-        body.appendChild(form);
+        if (Array.isArray(content)) {
+          body.append(...content);
+        } else {
+          body.appendChild(content);
+        }
 
         details.addEventListener("toggle", () => {
           this._openSections[key] = details.open;
@@ -713,21 +792,21 @@ class MeteocatCardEditor extends HTMLElement {
           icon: "card",
           titleKey: "section_card",
           subtitleKey: "section_card_sub",
-          form: cardForm,
+          content: cardForm,
         }),
         makeSection({
           key: "header",
           icon: "header",
           titleKey: "section_header",
           subtitleKey: "section_header_sub",
-          form: headerForm,
+          content: headerForm,
         }),
         makeSection({
           key: "alerts",
           icon: "alerts",
           titleKey: "section_alerts",
           subtitleKey: "section_alerts_sub",
-          form: alertsForm,
+          content: alertsForm,
           meta: `${countEnabled([
             "option_show_alert_badges",
             "option_alert_details_collapsed",
@@ -740,7 +819,11 @@ class MeteocatCardEditor extends HTMLElement {
           icon: "details",
           titleKey: "section_details",
           subtitleKey: "section_details_sub",
-          form: detailsForm,
+          content: [
+            makeSubsection("sun", "subsection_sun", sunForm),
+            makeSubsection("moon", "subsection_moon", moonForm),
+            makeSubsection("other", "subsection_other", otherForm),
+          ],
           meta: `${countEnabled([
             "option_show_sun_info",
             "option_show_sun_times",
@@ -754,7 +837,7 @@ class MeteocatCardEditor extends HTMLElement {
 
       this.shadowRoot.appendChild(wrapper);
       forms.forEach((form) => this._compactEditorForm(form));
-      this._form = { cardForm, headerForm, alertsForm, detailsForm };
+      this._form = { cardForm, headerForm, alertsForm, sunForm, moonForm, otherForm };
     } catch (err) {
       console.error("MeteocatCardEditor render error:", err);
       const errorDiv = document.createElement("div");
