@@ -22,17 +22,28 @@ const translations = {
     option_show_moon_times: "Moonrise / Moonset",
     option_show_sun_info: "State / Azimuth",
     option_show_moon_info: "Phase / Illumination",
-    sun_options: "Sun options",
-    moon_options: "Moon options",
-    eto_options: "Evapotranspiration options",
     option_show_eto: "Evapotranspiration",
     option_show_astronomy: "Show Astronomy tab",
     option_show_chart: "Show forecast trend",
     option_detail_tap_more_info: "Open entity on click",
-    alert_options: "Alert options",
     option_show_alert_badges: "Alert level badges",
     option_alert_details_collapsed: "Collapse alert details by default",
     option_highlight_alert_details: "Highlight alert details in color",
+    section_card: "Card",
+    section_card_sub: "Entity, forecasts and trend chart",
+    section_header: "Header & icons",
+    section_header_sub: "Header style and icon installation",
+    section_alerts: "Alerts",
+    section_alerts_sub: "Badges and alert details",
+    section_details: "Current details",
+    section_details_sub: "Sun, moon and evapotranspiration",
+    helper_default_forecast_view: "Forecast view shown when the card opens.",
+    helper_header_style: "Classic uses SVG icons; Classic (with effects) adds subtle CSS weather effects; Realistic uses a photoreal header icon with subtle effects.",
+    helper_icon_path_type: "Where the card's SVG icons are installed.",
+    helper_static_icons: "Only affects classic SVG icons (header and forecasts); photoreal icons are always static.",
+    helper_show_astronomy: "Adds the Astronomy tab with sun, moon and next events.",
+    helper_show_chart: "Shows the temperature and rain trend chart above the forecasts.",
+    helper_detail_tap_more_info: "Clicking details, temperature or feels-like opens the entity more-info dialog.",
   },
   es: {
     title_default: "Meteocat",
@@ -56,17 +67,28 @@ const translations = {
     option_show_moon_times: "Salida / Puesta",
     option_show_sun_info: "Estado / Acimut",
     option_show_moon_info: "Fase / Iluminación",
-    sun_options: "Opciones sol",
-    moon_options: "Opciones luna",
-    eto_options: "Opciones de evapotranspiración",
     option_show_eto: "Evapotranspiración",
     option_show_astronomy: "Mostrar pestaña Astronomía",
     option_show_chart: "Mostrar gráfico de tendencia",
     option_detail_tap_more_info: "Abrir entidad al hacer clic",
-    alert_options: "Opciones de alertas",
     option_show_alert_badges: "Indicadores de nivel de alerta",
     option_alert_details_collapsed: "Contraer detalles de alertas por defecto",
     option_highlight_alert_details: "Resaltar detalles de alertas en color",
+    section_card: "Tarjeta",
+    section_card_sub: "Entidad, previsión y gráfica de tendencia",
+    section_header: "Cabecera e iconos",
+    section_header_sub: "Estilo de cabecera e instalación de iconos",
+    section_alerts: "Alertas",
+    section_alerts_sub: "Indicadores y detalles de alertas",
+    section_details: "Detalles actuales",
+    section_details_sub: "Sol, luna y evapotranspiración",
+    helper_default_forecast_view: "Vista de previsión que se muestra al abrir la tarjeta.",
+    helper_header_style: "Clásica usa iconos SVG; Clásica (con efectos) añade efectos CSS sutiles; Realista usa un icono fotorrealista en la cabecera con efectos sutiles.",
+    helper_icon_path_type: "Dónde están instalados los iconos SVG de la tarjeta.",
+    helper_static_icons: "Solo afecta a los iconos SVG clásicos (cabecera y previsiones); los fotorrealistas son siempre estáticos.",
+    helper_show_astronomy: "Añade la pestaña Astronomía con sol, luna y próximos eventos.",
+    helper_show_chart: "Muestra la gráfica de tendencia de temperatura y lluvia sobre las previsiones.",
+    helper_detail_tap_more_info: "Al pulsar detalles, temperatura o sensación térmica se abre el diálogo de más información de la entidad.",
   },
   ca: {
     title_default: "Meteocat",
@@ -90,23 +112,46 @@ const translations = {
     option_show_moon_times: "Sortida / Posta",
     option_show_sun_info: "Estat / Azimut",
     option_show_moon_info: "Fase / Il·luminació",
-    sun_options: "Opcions sol",
-    moon_options: "Opcions lluna",
-    eto_options: "Opcions d'evapotranspiració",
     option_show_eto: "Evapotranspiració",
     option_show_astronomy: "Mostrar pestanya Astronomia",
     option_show_chart: "Mostrar gràfic de tendència",
     option_detail_tap_more_info: "Obrir entitat en fer clic",
-    alert_options: "Opcions d'alertes",
     option_show_alert_badges: "Indicadors de nivell d'alerta",
     option_alert_details_collapsed: "Replegar detalls d'alertes per defecte",
     option_highlight_alert_details: "Ressaltar detalls d'alertes en color",
+    section_card: "Targeta",
+    section_card_sub: "Entitat, previsió i gràfic de tendència",
+    section_header: "Capçalera i icones",
+    section_header_sub: "Estil de capçalera i instal·lació d'icones",
+    section_alerts: "Alertes",
+    section_alerts_sub: "Indicadors i detalls d'alertes",
+    section_details: "Detalls actuals",
+    section_details_sub: "Sol, lluna i evapotranspiració",
+    helper_default_forecast_view: "Vista de previsió que es mostra en obrir la targeta.",
+    helper_header_style: "Clàssica fa servir icones SVG; Clàssica (amb efectes) afegeix efectes CSS subtils; Realista fa servir una icona fotorrealista a la capçalera amb efectes subtils.",
+    helper_icon_path_type: "On estan instal·lades les icones SVG de la targeta.",
+    helper_static_icons: "Només afecta les icones SVG clàssiques (capçalera i previsions); les fotorrealistes són sempre estàtiques.",
+    helper_show_astronomy: "Afegeix la pestanya Astronomia amb sol, lluna i propers esdeveniments.",
+    helper_show_chart: "Mostra el gràfic de tendència de temperatura i pluja sobre les previsions.",
+    helper_detail_tap_more_info: "En prémer detalls, temperatura o sensació tèrmica s'obre el diàleg de més informació de l'entitat.",
   },
 };
 
 const MARKETPLACE_ICON_PATH = "/local/community/meteocat-card/icons/";
 const MANUAL_ICON_PATH = "/local/meteocat-card/icons/";
 const LEGACY_HACS_ICON_PREFIX = "/hacsfiles/meteocat-card";
+
+const SECTION_ICONS = {
+  card: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M3.5 10h17M7.5 15h4"/>',
+  header: '<circle cx="8" cy="8" r="2.8"/><path d="M5.5 18h10.5a3 3 0 0 0 .4-6A5 5 0 0 0 7 13.5 2.5 2.5 0 0 0 5.5 18z"/>',
+  alerts: '<path d="M12 4l8.5 15H3.5z"/><path d="M12 10v4"/><circle cx="12" cy="16.4" r="0.9" fill="currentColor" stroke="none"/>',
+  details: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  chevron: '<path d="M6 9l6 6 6-6"/>',
+};
+
+function sectionIconSvg(name) {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${SECTION_ICONS[name] || ""}</svg>`;
+}
 
 function normalizeIconPathType(type) {
   return type === "manual" ? "manual" : "marketplace";
@@ -167,6 +212,12 @@ class MeteocatCardEditor extends HTMLElement {
     this._config = {};
     this._hass = null;
     this._form = null;
+    this._openSections = {
+      card: true,
+      header: true,
+      alerts: false,
+      details: false,
+    };
     this.attachShadow({ mode: "open" });
   }
 
@@ -222,11 +273,9 @@ class MeteocatCardEditor extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     if (this._form) {
-      this._form.generalForm.hass = hass;
-      this._form.alertForm.hass = hass;
-      this._form.sunForm.hass = hass;
-      this._form.moonForm.hass = hass;
-      this._form.etoForm.hass = hass;
+      Object.values(this._form).forEach((form) => {
+        form.hass = hass;
+      });
     } else if (this.isConnected) {
       this._render();
     }
@@ -312,54 +361,147 @@ class MeteocatCardEditor extends HTMLElement {
     this.shadowRoot.innerHTML = "";
 
     const wrapper = document.createElement("div");
+    wrapper.className = "mc-editor";
     const style = document.createElement("style");
     style.textContent = `
       :host {
-        --mc-general-label-font-size: 1rem;
-        --mc-label-font-size: 0.875rem;
-        --mc-form-vertical-spacing: 0px;
+        display: block;
+        --mc-label-font-size: 0.9rem;
       }
 
-      .section-label {
-        font-size: var(--mc-general-label-font-size);
-        font-weight: normal;
-        margin: 8px 0 8px;
-        padding-top: 6px;
-        border-top: 2px solid var(--divider-color, rgba(0,0,0,0.06));
+      * { box-sizing: border-box; }
+
+      .mc-editor {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 2px 0 8px;
+      }
+
+      .mc-section {
+        border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.24));
+        border-radius: 14px;
+        background: var(--ha-card-background, var(--card-background-color, transparent));
+        overflow: hidden;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .mc-section[open] {
+        border-color: color-mix(in srgb, var(--primary-color, #03a9f4) 35%, var(--divider-color, rgba(127, 127, 127, 0.24)));
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+      }
+
+      .mc-section-summary {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 14px;
+        cursor: pointer;
+        list-style: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        transition: background-color 0.15s ease;
+      }
+
+      .mc-section-summary::-webkit-details-marker { display: none; }
+      .mc-section-summary::marker { content: ""; }
+
+      .mc-section-summary:hover {
+        background: var(--secondary-background-color, rgba(127, 127, 127, 0.08));
+      }
+
+      .mc-section-summary:focus-visible {
+        outline: 2px solid var(--primary-color, #03a9f4);
+        outline-offset: -2px;
+        border-radius: 14px;
+      }
+
+      .mc-section-icon {
+        flex: 0 0 auto;
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        color: var(--primary-color, #03a9f4);
+        background: color-mix(in srgb, var(--primary-color, #03a9f4) 14%, transparent);
+      }
+
+      .mc-section-icon svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .mc-section-titles {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .mc-section-title {
+        font-size: 0.98rem;
+        font-weight: 600;
         color: var(--primary-text-color);
+        line-height: 1.25;
       }
 
-      .group { margin-bottom: 2px; }
-      .indented-form { margin-left: 16px; }
-      .indented-form ha-formfield:not(:last-child) {
-        margin-bottom: var(--mc-form-vertical-spacing);
-      }
-      .indented-form ha-form ha-formfield {
-        min-height: 32px;
+      .mc-section-sub {
+        font-size: 0.78rem;
+        color: var(--secondary-text-color);
+        line-height: 1.3;
       }
 
-      :not(.indented-form) ha-form ha-formfield label.mdc-label {
-        font-size: var(--mc-general-label-font-size);
+      .mc-section-meta {
+        flex: 0 0 auto;
+        min-width: 34px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--secondary-background-color, rgba(127, 127, 127, 0.12));
+        color: var(--secondary-text-color);
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
       }
 
-      .indented-form ha-form ha-formfield label.mdc-label {
-        font-size: var(--mc-label-font-size);
-        line-height: normal;
+      .mc-section-chevron {
+        flex: 0 0 auto;
+        width: 20px;
+        height: 20px;
+        color: var(--secondary-text-color);
+        transition: transform 0.2s ease;
       }
 
-      ha-select option,
-      ha-select .mdc-select__selected-text {
-        font-size: var(--mc-label-font-size);
+      .mc-section-chevron svg {
+        width: 20px;
+        height: 20px;
       }
 
-      ha-formfield { align-items: center; }
+      .mc-section[open] .mc-section-chevron {
+        transform: rotate(180deg);
+      }
+
+      .mc-section-body {
+        padding: 0 14px 12px;
+        border-top: 1px solid var(--divider-color, rgba(127, 127, 127, 0.14));
+      }
+
+      .mc-section-body ha-form {
+        display: block;
+        padding-top: 8px;
+      }
+
+      .mc-section-body ha-form ha-formfield {
+        min-height: 36px;
+      }
 
       .error {
         color: var(--error-color);
         padding: 16px;
       }
-
-      ha-form { display: block; }
     `;
     wrapper.appendChild(style);
 
@@ -375,25 +517,21 @@ class MeteocatCardEditor extends HTMLElement {
 
     try {
       // === Formularios ===
-      const makeForm = (data, schema, cls = "") => {
+      const makeForm = (data, schema) => {
         const f = document.createElement("ha-form");
         f.hass = this._hass;
         f.data = data;
         f.schema = schema;
-        if (cls) f.classList.add(cls);
         f.computeLabel = (s) => getTranslation(this._hass, s.name || s.label);
-        f.computeHelper = () => "";
+        f.computeHelper = (s) => getTranslation(this._hass, `helper_${s.name || ""}`, {}, "");
         return f;
       };
 
-      // General
-      const generalForm = makeForm(
+      // Tarjeta
+      const cardForm = makeForm(
         {
           entity: this._config.entity,
           default_forecast_view: this._config.default_forecast_view || "daily",
-          header_style: getHeaderStyle(this._config),
-          icon_path_type: this._config.icon_path_type,
-          option_static_icons: this._config.option_static_icons,
           option_show_astronomy: this._config.option_show_astronomy,
           option_show_chart: this._config.option_show_chart,
           option_detail_tap_more_info: this._config.option_detail_tap_more_info,
@@ -411,17 +549,20 @@ class MeteocatCardEditor extends HTMLElement {
               },
             },
           },
-          {
-            name: "icon_path_type",
-            selector: {
-              select: {
-                options: [
-                  { value: "marketplace", label: getTranslation(this._hass, "icon_path_type_marketplace") },
-                  { value: "manual", label: getTranslation(this._hass, "icon_path_type_manual") },
-                ],
-              },
-            },
-          },
+          { name: "option_show_astronomy", selector: { boolean: {} } },
+          { name: "option_show_chart", selector: { boolean: {} } },
+          { name: "option_detail_tap_more_info", selector: { boolean: {} } },
+        ]
+      );
+
+      // Cabecera e iconos
+      const headerForm = makeForm(
+        {
+          header_style: getHeaderStyle(this._config),
+          icon_path_type: this._config.icon_path_type,
+          option_static_icons: this._config.option_static_icons,
+        },
+        [
           {
             name: "header_style",
             selector: {
@@ -434,15 +575,23 @@ class MeteocatCardEditor extends HTMLElement {
               },
             },
           },
+          {
+            name: "icon_path_type",
+            selector: {
+              select: {
+                options: [
+                  { value: "marketplace", label: getTranslation(this._hass, "icon_path_type_marketplace") },
+                  { value: "manual", label: getTranslation(this._hass, "icon_path_type_manual") },
+                ],
+              },
+            },
+          },
           { name: "option_static_icons", selector: { boolean: {} } },
-          { name: "option_show_astronomy", selector: { boolean: {} } },
-          { name: "option_show_chart", selector: { boolean: {} } },
-          { name: "option_detail_tap_more_info", selector: { boolean: {} } },
         ]
       );
 
       // Alertas
-      const alertForm = makeForm(
+      const alertsForm = makeForm(
         {
           option_show_alert_badges: this._config.option_show_alert_badges,
           option_alert_details_collapsed: this._config.option_alert_details_collapsed,
@@ -452,45 +601,25 @@ class MeteocatCardEditor extends HTMLElement {
           { name: "option_show_alert_badges", selector: { boolean: {} } },
           { name: "option_alert_details_collapsed", selector: { boolean: {} } },
           { name: "option_highlight_alert_details", selector: { boolean: {} } },
-        ],
-        "indented-form"
+        ]
       );
 
-      // Sol
-      const sunForm = makeForm(
+      // Detalles actuales
+      const detailsForm = makeForm(
         {
           option_show_sun_info: this._config.option_show_sun_info,
           option_show_sun_times: this._config.option_show_sun_times,
+          option_show_moon_info: this._config.option_show_moon_info,
+          option_show_moon_times: this._config.option_show_moon_times,
+          option_show_eto: this._config.option_show_eto,
         },
         [
           { name: "option_show_sun_info", selector: { boolean: {} } },
           { name: "option_show_sun_times", selector: { boolean: {} } },
-        ],
-        "indented-form"
-      );
-
-      // Luna
-      const moonForm = makeForm(
-        {
-          option_show_moon_info: this._config.option_show_moon_info,
-          option_show_moon_times: this._config.option_show_moon_times,
-        },
-        [
           { name: "option_show_moon_info", selector: { boolean: {} } },
           { name: "option_show_moon_times", selector: { boolean: {} } },
-        ],
-        "indented-form"
-      );
-
-      // Evapotranspiración
-      const etoForm = makeForm(
-        {
-          option_show_eto: this._config.option_show_eto,
-        },
-        [
           { name: "option_show_eto", selector: { boolean: {} } },
-        ],
-        "indented-form"
+        ]
       );
 
       // === Manejador común de eventos ===
@@ -530,37 +659,102 @@ class MeteocatCardEditor extends HTMLElement {
         this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: updated }, bubbles: true, composed: true }));
       };
 
-      [generalForm, alertForm, sunForm, moonForm, etoForm].forEach((f) =>
-        f.addEventListener("value-changed", handleChange)
-      );
+      const forms = [cardForm, headerForm, alertsForm, detailsForm];
+      forms.forEach((f) => f.addEventListener("value-changed", handleChange));
 
       // === Montaje del DOM ===
-      const makeSection = (labelKey, form) => {
-        const group = document.createElement("div");
-        group.className = "group";
-        if (labelKey) {
-          const label = document.createElement("div");
-          label.className = "section-label";
-          label.textContent = getTranslation(this._hass, labelKey);
-          group.appendChild(label);
-        }
-        group.appendChild(form);
-        return group;
+      const countEnabled = (keys) =>
+        keys.reduce((total, key) => total + (this._config[key] ? 1 : 0), 0);
+
+      const makeSection = ({
+        key,
+        icon,
+        titleKey,
+        subtitleKey,
+        form,
+        meta = "",
+        defaultOpen = true,
+      }) => {
+        const details = document.createElement("details");
+        details.className = "mc-section";
+        details.dataset.section = key;
+        details.open = this._openSections[key] ?? defaultOpen;
+
+        const summary = document.createElement("summary");
+        summary.className = "mc-section-summary";
+        summary.innerHTML = `
+          <span class="mc-section-icon">${sectionIconSvg(icon)}</span>
+          <span class="mc-section-titles">
+            <span class="mc-section-title"></span>
+            <span class="mc-section-sub"></span>
+          </span>
+          ${meta ? `<span class="mc-section-meta">${meta}</span>` : ""}
+          <span class="mc-section-chevron">${sectionIconSvg("chevron")}</span>
+        `;
+        summary.querySelector(".mc-section-title").textContent =
+          getTranslation(this._hass, titleKey);
+        summary.querySelector(".mc-section-sub").textContent =
+          getTranslation(this._hass, subtitleKey);
+
+        const body = document.createElement("div");
+        body.className = "mc-section-body";
+        body.appendChild(form);
+
+        details.addEventListener("toggle", () => {
+          this._openSections[key] = details.open;
+        });
+        details.append(summary, body);
+        return details;
       };
 
       wrapper.append(
-        makeSection(null, generalForm),
-        makeSection("alert_options", alertForm),
-        makeSection("sun_options", sunForm),
-        makeSection("moon_options", moonForm),
-        makeSection("eto_options", etoForm)
+        makeSection({
+          key: "card",
+          icon: "card",
+          titleKey: "section_card",
+          subtitleKey: "section_card_sub",
+          form: cardForm,
+        }),
+        makeSection({
+          key: "header",
+          icon: "header",
+          titleKey: "section_header",
+          subtitleKey: "section_header_sub",
+          form: headerForm,
+        }),
+        makeSection({
+          key: "alerts",
+          icon: "alerts",
+          titleKey: "section_alerts",
+          subtitleKey: "section_alerts_sub",
+          form: alertsForm,
+          meta: `${countEnabled([
+            "option_show_alert_badges",
+            "option_alert_details_collapsed",
+            "option_highlight_alert_details",
+          ])}/3`,
+          defaultOpen: false,
+        }),
+        makeSection({
+          key: "details",
+          icon: "details",
+          titleKey: "section_details",
+          subtitleKey: "section_details_sub",
+          form: detailsForm,
+          meta: `${countEnabled([
+            "option_show_sun_info",
+            "option_show_sun_times",
+            "option_show_moon_info",
+            "option_show_moon_times",
+            "option_show_eto",
+          ])}/5`,
+          defaultOpen: false,
+        })
       );
 
       this.shadowRoot.appendChild(wrapper);
-      [generalForm, alertForm, sunForm, moonForm, etoForm].forEach((form) =>
-        this._compactEditorForm(form)
-      );
-      this._form = { generalForm, alertForm, sunForm, moonForm, etoForm };
+      forms.forEach((form) => this._compactEditorForm(form));
+      this._form = { cardForm, headerForm, alertsForm, detailsForm };
     } catch (err) {
       console.error("MeteocatCardEditor render error:", err);
       const errorDiv = document.createElement("div");
