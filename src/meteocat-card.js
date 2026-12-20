@@ -853,10 +853,12 @@ function fxSeed(text) {
 
 const WEATHER_EFFECTS_CSS = `
   :host { position: relative; display: block; }
+  ha-card { position: relative; }
+  .mc-content { position: relative; z-index: 1; }
   .mc-effects {
     position: absolute;
     inset: 0;
-    z-index: 1;
+    z-index: 0;
     overflow: hidden;
     border-radius: var(--ha-card-border-radius, 12px);
     pointer-events: none;
@@ -1449,15 +1451,17 @@ class MeteocatCard extends HTMLElement {
     effectsStyle.dataset.meteocatEffects = "true";
     effectsStyle.textContent = WEATHER_EFFECTS_CSS;
     this.shadowRoot.appendChild(effectsStyle);
-    this._content = document.createElement("div");
-    this.shadowRoot.appendChild(this._content);
-    this._content.addEventListener("click", (event) => this._handleMoreInfoClick(event));
-    this._content.addEventListener("keydown", (event) => this._handleMoreInfoKeyDown(event));
+    this._card = document.createElement("ha-card");
     this._effectsLayer = document.createElement("div");
     this._effectsLayer.className = "mc-effects mc-fx-off";
     this._effectsLayer.setAttribute("aria-hidden", "true");
     this._effectsLayer.style.display = "none";
-    this.shadowRoot.appendChild(this._effectsLayer);
+    this._content = document.createElement("div");
+    this._content.className = "mc-content";
+    this._content.addEventListener("click", (event) => this._handleMoreInfoClick(event));
+    this._content.addEventListener("keydown", (event) => this._handleMoreInfoKeyDown(event));
+    this._card.append(this._effectsLayer, this._content);
+    this.shadowRoot.appendChild(this._card);
     this._weatherEffects = "off";
     this._effectsKey = null;
     this._effectAssetsReady = false;
@@ -3551,9 +3555,7 @@ class MeteocatCard extends HTMLElement {
 
       if (!entity) {
         this._applyWeatherEffects("unknown", true);
-        this._content.innerHTML = `<ha-card>
-          <div style="padding:16px">${getTranslation(this._hass, 'entity_not_found', { entity: this._config.entity })}</div>
-        </ha-card>`;
+        this._content.innerHTML = `<div style="padding:16px">${getTranslation(this._hass, 'entity_not_found', { entity: this._config.entity })}</div>`;
         return;
       }
 
@@ -3996,7 +3998,6 @@ class MeteocatCard extends HTMLElement {
       const sliderFocus = this._captureSliderFocus();
 
       this._content.innerHTML = `
-        <ha-card>
           <style>
             .header { font-size: 1.8em; font-weight: normal; margin: 8px 20px 0; font-family: sans-serif; }
             .town-name { font-size: 1.2em; color: var(--secondary-text-color); margin: 0 20px 0; font-family: sans-serif; }
@@ -4286,7 +4287,6 @@ class MeteocatCard extends HTMLElement {
           ${alertsHtml}
 
           <div class="attribution">Powered by Meteocatpy & Solarmoonpy</div>
-        </ha-card>
       `;
 
       const dailyBtn = this.shadowRoot.querySelector('#daily-btn');
