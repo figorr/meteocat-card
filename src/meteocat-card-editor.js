@@ -522,27 +522,30 @@ class MeteocatCardEditor extends HTMLElement {
       .mc-subsection-title {
         display: flex;
         align-items: center;
-        gap: 6px;
-        margin: 0;
-        font-size: 0.74rem;
+        gap: 8px;
+        margin: 0 0 2px;
+        font-size: 0.95rem;
         font-weight: 600;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: var(--secondary-text-color);
+        letter-spacing: 0;
+        color: var(--primary-text-color);
+        line-height: 1.3;
       }
 
       .mc-subsection-icon {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 18px;
-        height: 18px;
+        flex: 0 0 auto;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
         color: var(--primary-color, #03a9f4);
+        background: color-mix(in srgb, var(--primary-color, #03a9f4) 12%, transparent);
       }
 
       .mc-subsection-icon svg {
-        width: 16px;
-        height: 16px;
+        width: 18px;
+        height: 18px;
       }
 
       .error {
