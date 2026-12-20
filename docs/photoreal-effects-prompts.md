@@ -92,10 +92,12 @@ inside the frame with generous empty margin on every side, no other clouds.
 ### `cloud-2.png`
 
 ```text
-A single isolated soft layered white and light-gray cloud bank, wider than a compact cumulus,
-overlapping billows with gentle wispy edges, sunlit top and light blue-gray shaded base,
-realistic volumetric cloud texture, horizontal composition filling about 80% of the frame width,
-fully inside the frame with generous empty margin on all sides, no other clouds.
+A single isolated wide stratocumulus cloud bank, clearly different from a compact cumulus:
+an elongated horizontal shelf made of many small soft rolls and layered bands, flat layered
+base, wispy trailing edges, soft silver-white sunlit top and light blue-gray shaded underside,
+realistic volumetric cloud texture, filling about 85% of the frame width but only about 30-35%
+of the frame height, centered, fully inside the frame with generous empty margin on all sides.
+No tall domed tower, no compact round cumulus shape, no other clouds.
 ```
 
 ### `cloud-3.png`
@@ -110,19 +112,19 @@ frame width, fully inside the frame with generous empty margin on all sides, no 
 ### `fog-1.png`
 
 ```text
-A single low wispy bank of pale translucent mist, soft thin fog with delicate feathered edges
-that fade smoothly to transparency in every direction, cool white and light gray tones,
-horizontal band filling about 80% of the frame width and 35-45% of the frame height, centered,
-no hard outline, no defined cloud puffs, no ground.
+A single low horizontal band of thin translucent mist, soft featureless wisps and streaks of
+haze, no rounded cloud puffs and no billowing lobes, cool white and light gray tones, fading
+smoothly to transparency on every side, horizontal band filling about 85% of the frame width
+and only about 20-30% of the frame height, centered, no hard outline, no ground.
 ```
 
 ### `fog-2.png`
 
 ```text
-A single denser rolling bank of low fog, layered soft billows of translucent gray-white mist
-with a brighter center and edges that fade smoothly to transparency in every direction,
-horizontal band filling about 85% of the frame width and 40-50% of the frame height, centered,
-no hard outline, no ground.
+A single low horizontal bank of denser rolling fog, layered soft haze and slow mist waves,
+no defined cumulus puffs or cloud lobes, brighter gray-white center fading smoothly to
+transparency on every side, horizontal band filling about 90% of the frame width and only
+about 28-36% of the frame height, centered, no hard outline, no ground.
 ```
 
 ### `bolt.png`
