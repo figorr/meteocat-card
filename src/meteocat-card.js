@@ -4862,62 +4862,8 @@ class MeteocatCard extends HTMLElement {
       : layerRect.height;
     if (Z <= 0) return;
 
-    const blocked = [];
-    for (const cloud of layer.querySelectorAll(".mc-fx-cloud")) {
-      const w = parseFloat(cloud.style.getPropertyValue("--w")) || 150;
-      const h = parseFloat(cloud.style.getPropertyValue("--h")) || 70;
-      const left = parseFloat(cloud.style.left);
-      const top = parseFloat(cloud.style.top);
-      if (Number.isNaN(left) || Number.isNaN(top)) continue;
-      const travel = parseFloat(cloud.style.getPropertyValue("--travel")) || 0;
-      const isHeader = cloud.dataset.role === "header-backdrop";
-      const x1 = isHeader ? left : left - travel;
-      const x2 = left + w + travel;
-      const pad = 8;
-      blocked.push({
-        left: x1 - pad,
-        right: x2 + pad,
-        top: top - pad,
-        bottom: top + h + pad,
-      });
-    }
-
-    const blockRect = (rect, pad) => {
-      if (!rect || (!rect.width && !rect.height)) return;
-      blocked.push({
-        left: rect.left - layerRect.left - pad,
-        right: rect.right - layerRect.left + pad,
-        top: rect.top - layerRect.top - pad,
-        bottom: rect.bottom - layerRect.top + pad,
-      });
-    };
-    const blockEl = (selector, pad) => {
-      const el = this.shadowRoot.querySelector(selector);
-      if (!el) return;
-      let rect = null;
-      try {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        rect = range.getBoundingClientRect();
-      } catch {
-        rect = null;
-      }
-      if (!rect || (!rect.width && !rect.height)) {
-        rect = el.getBoundingClientRect();
-      }
-      blockRect(rect, pad);
-    };
-
-    const iconImg = this.shadowRoot.querySelector(".current-left img");
-    if (iconImg) blockRect(iconImg.getBoundingClientRect(), 6);
-    blockEl(".current-condition", 4);
-    blockEl(".current-right", 4);
-    blockEl(".header", 4);
-    blockEl(".town-name", 4);
-    blockEl(".station-timestamp", 4);
-
     const rand = fxRandom(
-      fxSeed(`stars|${stars.length}|${Math.round(W)}|${Math.round(Z)}|${blocked.length}`)
+      fxSeed(`stars|${stars.length}|${Math.round(W)}|${Math.round(Z)}`)
     );
     const placed = [];
     for (const el of stars) {
@@ -4928,13 +4874,9 @@ class MeteocatCard extends HTMLElement {
       const minY = 4 + radius;
       const maxY = Math.max(minY, Z - 4 - radius);
       let best = null;
-      for (let attempt = 0; attempt < 140; attempt++) {
+      for (let attempt = 0; attempt < 80; attempt++) {
         const x = minX + rand() * (maxX - minX);
         const y = minY + rand() * (maxY - minY);
-        const inCloud = blocked.some(
-          (b) => x > b.left && x < b.right && y > b.top && y < b.bottom
-        );
-        if (inCloud) continue;
         const spread = placed.length
           ? Math.min(...placed.map((p) => Math.hypot(x - p.x, y - p.y)))
           : Infinity;
@@ -4942,10 +4884,6 @@ class MeteocatCard extends HTMLElement {
           best = { x, y, spread };
           if (placed.length && spread > Math.min(W, Z) * 0.22) break;
         }
-      }
-      if (!best) {
-        el.style.display = "none";
-        continue;
       }
       el.style.display = "";
       el.style.left = `${Math.round(best.x)}px`;
@@ -5362,7 +5300,10 @@ class MeteocatCard extends HTMLElement {
       for (let i = 0; i < total; i++) {
         const isBackdrop = i >= total - 2;
         const t = jitter(isBackdrop ? 16 : 24, isBackdrop ? 28 : 40);
-        const o = jitter(opacity[0], opacity[1]) * (isDay ? 1 : 0.72);
+        let o = jitter(opacity[0], opacity[1]) * (isDay ? 1 : 0.72);
+        if (effectStyle === "realistic") {
+          o = Math.max(o, 0.88);
+        }
         const travel = Math.round(jitter(40, 90));
         const role =
           i === total - 1
