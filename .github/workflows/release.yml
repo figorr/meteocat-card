@@ -59,7 +59,9 @@ jobs:
           test -f meteocat-card.zip
           test "$(find icons -maxdepth 1 -name '*.svg' | wc -l)" -gt 0
           test "$(find icons/photoreal -maxdepth 1 -name '*.webp' | wc -l)" -eq 18
+          test "$(find icons/photoreal/effects -maxdepth 1 -name '*.webp' | wc -l)" -eq 7
           unzip -l meteocat-card.zip | grep -q "meteocat-card/icons/photoreal/clear-night.webp"
+          unzip -l meteocat-card.zip | grep -q "meteocat-card/icons/photoreal/effects/cloud-1.webp"
           echo "Release assets are ready"
 
       # 8️⃣ Configurar Git author para semantic-release

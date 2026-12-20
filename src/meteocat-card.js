@@ -801,6 +801,21 @@ function getCardinalDirections(hass) {
 const MARKETPLACE_ICON_PATH = "/local/community/meteocat-card/icons/";
 const MANUAL_ICON_PATH = "/local/meteocat-card/icons/";
 const LEGACY_HACS_ICON_PREFIX = "/hacsfiles/meteocat-card";
+const EFFECT_ASSET_FILES = [
+  "cloud-1.webp",
+  "cloud-2.webp",
+  "cloud-3.webp",
+  "bolt.webp",
+  "rain-texture.webp",
+  "fog-1.webp",
+  "fog-2.webp",
+];
+const EFFECT_ASSET_CACHE = new Map();
+const CLOUD_SPRITE_ASPECTS = {
+  "cloud-1": 1.99,
+  "cloud-2": 3.05,
+  "cloud-3": 1.61,
+};
 const FORECAST_ITEM_WIDTH = 108;
 const FORECAST_ITEM_CENTER = 50;
 const FORECAST_CHART_HEIGHT = 150;
@@ -1171,8 +1186,8 @@ const WEATHER_EFFECTS_CSS = `
     --mc-fx-ambient: linear-gradient(150deg, rgba(40, 84, 120, 0.38), rgba(60, 110, 140, 0.12) 65%, transparent);
   }
 
-  /* Realistic effects for the photoreal header */
-  .mc-effects.mc-fx-style-realistic {
+  /* Soft realistic effects: CSS fallback and shared particles for the realistic style */
+  .mc-effects:is(.mc-fx-style-soft, .mc-fx-style-realistic) {
     --mc-fx-cloud-top: rgba(250, 253, 255, 0.94);
     --mc-fx-cloud-mid: rgba(214, 229, 243, 0.72);
     --mc-fx-cloud-bottom: rgba(142, 171, 200, 0.55);
@@ -1185,7 +1200,7 @@ const WEATHER_EFFECTS_CSS = `
     --mc-fx-wind: rgba(220, 240, 255, 0.75);
   }
   @media (prefers-color-scheme: light) {
-    .mc-effects.mc-fx-style-realistic {
+    .mc-effects:is(.mc-fx-style-soft, .mc-fx-style-realistic) {
       --mc-fx-cloud-top: rgba(255, 255, 255, 0.98);
       --mc-fx-cloud-mid: rgba(225, 236, 245, 0.95);
       --mc-fx-cloud-bottom: rgba(138, 165, 190, 0.85);
@@ -1196,16 +1211,16 @@ const WEATHER_EFFECTS_CSS = `
       --mc-fx-star-glow: rgba(245, 185, 66, 0.9);
     }
   }
-  .mc-fx-style-realistic .mc-fx-cloud {
+  :is(.mc-fx-style-soft, .mc-fx-style-realistic) .mc-fx-cloud {
     filter: blur(2px) drop-shadow(0 10px 18px var(--mc-fx-cloud-shadow));
   }
-  .mc-fx-style-realistic .mc-fx-cloud::before {
+  :is(.mc-fx-style-soft, .mc-fx-style-realistic) .mc-fx-cloud::before {
     filter: blur(2px);
     background: linear-gradient(180deg, var(--mc-fx-cloud-mid), var(--mc-fx-cloud-bottom) 92%);
   }
-  .mc-fx-style-realistic .mc-fx-cloud b,
-  .mc-fx-style-realistic .mc-fx-cloud c,
-  .mc-fx-style-realistic .mc-fx-cloud d {
+  :is(.mc-fx-style-soft, .mc-fx-style-realistic) .mc-fx-cloud b,
+  :is(.mc-fx-style-soft, .mc-fx-style-realistic) .mc-fx-cloud c,
+  :is(.mc-fx-style-soft, .mc-fx-style-realistic) .mc-fx-cloud d {
     filter: blur(1.1px);
     background: radial-gradient(
       circle at 38% 30%,
@@ -1215,7 +1230,7 @@ const WEATHER_EFFECTS_CSS = `
       transparent 100%
     );
   }
-  .mc-fx-style-realistic .mc-fx-rain {
+  :is(.mc-fx-style-soft, .mc-fx-style-realistic) .mc-fx-rain {
     width: calc(var(--w, 1.6px) * 1.5);
     border-radius: 999px;
     background: linear-gradient(
@@ -1227,7 +1242,7 @@ const WEATHER_EFFECTS_CSS = `
     );
     filter: blur(0.7px) drop-shadow(0 0 2px rgba(180, 215, 255, 0.45));
   }
-  .mc-fx-style-realistic .mc-fx-snow {
+  :is(.mc-fx-style-soft, .mc-fx-style-realistic) .mc-fx-snow {
     background: radial-gradient(
       circle at 35% 30%,
       #ffffff 0%,
@@ -1238,10 +1253,10 @@ const WEATHER_EFFECTS_CSS = `
     box-shadow: none;
     filter: blur(0.8px) drop-shadow(0 0 5px rgba(230, 245, 255, 0.75));
   }
-  .mc-fx-style-realistic .mc-fx-hail {
+  :is(.mc-fx-style-soft, .mc-fx-style-realistic) .mc-fx-hail {
     filter: blur(0.3px) drop-shadow(0 1px 2px rgba(40, 80, 120, 0.5));
   }
-  .mc-fx-style-realistic .mc-fx-star {
+  :is(.mc-fx-style-soft, .mc-fx-style-realistic) .mc-fx-star {
     width: calc(var(--s, 2px) * 1.35);
     height: calc(var(--s, 2px) * 1.35);
     background: radial-gradient(
@@ -1252,7 +1267,7 @@ const WEATHER_EFFECTS_CSS = `
     );
     box-shadow: 0 0 8px var(--mc-fx-star-glow);
   }
-  .mc-fx-style-realistic .mc-fx-mote {
+  :is(.mc-fx-style-soft, .mc-fx-style-realistic) .mc-fx-mote {
     background: radial-gradient(
       circle,
       #fff8dc 0%,
@@ -1262,7 +1277,7 @@ const WEATHER_EFFECTS_CSS = `
     box-shadow: 0 0 10px rgba(255, 196, 92, 0.75);
     filter: blur(0.5px);
   }
-  .mc-fx-style-realistic .mc-fx-dust {
+  :is(.mc-fx-style-soft, .mc-fx-style-realistic) .mc-fx-dust {
     background: radial-gradient(
       circle,
       rgba(232, 196, 132, 0.9) 0%,
@@ -1271,7 +1286,7 @@ const WEATHER_EFFECTS_CSS = `
     );
     filter: blur(1.4px);
   }
-  .mc-fx-style-realistic .mc-fx-fog {
+  :is(.mc-fx-style-soft, .mc-fx-style-realistic) .mc-fx-fog {
     background: linear-gradient(
       90deg,
       transparent 0%,
@@ -1282,7 +1297,7 @@ const WEATHER_EFFECTS_CSS = `
     );
     filter: blur(26px);
   }
-  .mc-fx-style-realistic .mc-fx-gust {
+  :is(.mc-fx-style-soft, .mc-fx-style-realistic) .mc-fx-gust {
     filter: blur(1.2px);
     background: linear-gradient(
       90deg,
@@ -1292,11 +1307,11 @@ const WEATHER_EFFECTS_CSS = `
       transparent
     );
   }
-  .mc-fx-style-realistic .mc-fx-rays {
+  :is(.mc-fx-style-soft, .mc-fx-style-realistic) .mc-fx-rays {
     filter: blur(3px);
     opacity: 0.38;
   }
-  .mc-fx-style-realistic .mc-fx-flash {
+  :is(.mc-fx-style-soft, .mc-fx-style-realistic) .mc-fx-flash {
     background: radial-gradient(
       circle at 40% 30%,
       rgba(220, 236, 255, 0.95),
@@ -1304,15 +1319,60 @@ const WEATHER_EFFECTS_CSS = `
       transparent 80%
     );
   }
-  .mc-fx-style-realistic .mc-fx-bolt {
+  :is(.mc-fx-style-soft, .mc-fx-style-realistic) .mc-fx-bolt {
     background: none;
     clip-path: none;
     overflow: visible;
     filter: drop-shadow(0 0 12px rgba(160, 210, 255, 0.75));
   }
-  .mc-fx-style-realistic .mc-fx-bolt--realistic {
+  :is(.mc-fx-style-soft, .mc-fx-style-realistic) .mc-fx-bolt--realistic {
     width: 60px;
     height: 132px;
+  }
+
+  /* Photoreal sprite effects (realistic style) */
+  .mc-fx-style-realistic .mc-fx-cloud--sprite {
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+    filter: drop-shadow(0 10px 18px var(--mc-fx-cloud-shadow));
+  }
+  .mc-fx-style-realistic .mc-fx-cloud--sprite::before,
+  .mc-fx-style-realistic .mc-fx-cloud--sprite::after {
+    content: none !important;
+    display: none !important;
+  }
+  .mc-fx-style-realistic .mc-fx-fog--sprite {
+    filter: blur(1.2px);
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+  .mc-fx-style-realistic .mc-fx-bolt--sprite {
+    width: 66px;
+    height: 132px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-color: transparent;
+    border-radius: 0;
+  }
+  .mc-fx-rain-layer {
+    position: absolute;
+    left: -8%;
+    width: 116%;
+    top: calc(var(--tile, 340px) * -1);
+    height: calc(100% + var(--tile, 340px) * 2);
+    background-repeat: repeat;
+    background-position: 0 0;
+    opacity: var(--o, 0.55);
+    filter: blur(0.35px);
+    animation: mc-fx-rain-scroll var(--t, 0.6s) linear var(--d, 0s) infinite;
+    will-change: transform;
+  }
+  @keyframes mc-fx-rain-scroll {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(0, var(--tile, 340px), 0); }
   }
 
   .mc-effects.mc-fx-static .mc-fx-p,
@@ -1400,6 +1460,7 @@ class MeteocatCard extends HTMLElement {
     this.shadowRoot.appendChild(this._effectsLayer);
     this._weatherEffects = "off";
     this._effectsKey = null;
+    this._effectAssetsReady = false;
     this.iconPath = MARKETPLACE_ICON_PATH;
     this.useStaticIcons = false;
     this._currentForecast = "daily";
@@ -4623,6 +4684,18 @@ class MeteocatCard extends HTMLElement {
     });
   }
 
+  _effectAssetsAvailable(effectBase) {
+    if (!effectBase) return Promise.resolve(false);
+    if (EFFECT_ASSET_CACHE.has(effectBase)) {
+      return EFFECT_ASSET_CACHE.get(effectBase);
+    }
+    const promise = Promise.all(
+      EFFECT_ASSET_FILES.map((file) => this._iconExists(`${effectBase}${file}`))
+    ).then((results) => results.every(Boolean));
+    EFFECT_ASSET_CACHE.set(effectBase, promise);
+    return promise;
+  }
+
   async _verifyIconPath(probeId) {
     const current = this.iconPath;
     let base = current;
@@ -4664,7 +4737,22 @@ class MeteocatCard extends HTMLElement {
       this._log("Icon path fallback:", base);
       this.iconPath = base;
       this._config.iconPath = base;
+      changed = true;
     }
+
+    let effectAssetsReady = false;
+    if (this._iconPack !== "classic") {
+      const effectBase =
+        typeof base === "string" ? `${base}photoreal/effects/` : "";
+      effectAssetsReady = await this._effectAssetsAvailable(effectBase);
+      if (this._iconProbeId !== probeId) return;
+    }
+    if (effectAssetsReady !== this._effectAssetsReady) {
+      this._effectAssetsReady = effectAssetsReady;
+      this._log("Photoreal effect assets available:", effectAssetsReady);
+      changed = true;
+    }
+
     if (changed && this._hass) {
       this._update();
     }
@@ -5153,7 +5241,9 @@ class MeteocatCard extends HTMLElement {
     const isStatic = !!this._config?.option_static_icons;
     const effectStyle =
       this._iconPack === "photoreal" || this._iconPack === "photoreal_header"
-        ? "realistic"
+        ? this._effectAssetsReady
+          ? "realistic"
+          : "soft"
         : "classic";
     this._weatherEffects = mode;
     const kind = mode === "off" ? "none" : this._getWeatherEffectKind(rawCondition, isDay);
@@ -5185,6 +5275,7 @@ class MeteocatCard extends HTMLElement {
     const jitter = (min, max) => min + rand() * (max - min);
     const count = (base) => Math.max(1, Math.round(base * (full ? 2 : 1)));
     const parts = [];
+    const fxBase = `${this.iconPath}photoreal/effects/`;
 
     const addRain = (base, opts = {}) => {
       const speed = opts.speed || [0.75, 1.25];
@@ -5192,6 +5283,19 @@ class MeteocatCard extends HTMLElement {
       const opacity = opts.opacity || [0.4, 0.75];
       const width = opts.width || 1.6;
       const slant = opts.slant || [0, 42];
+      if (effectStyle === "realistic") {
+        const layerCount = count(base) >= 22 ? 2 : 1;
+        const baseOpacity = (opacity[0] + opacity[1]) / 2;
+        for (let layer = 0; layer < layerCount; layer++) {
+          const tile = layer === 0 ? Math.round(jitter(300, 380)) : Math.round(jitter(210, 270));
+          const dur = jitter(speed[0] * 0.55, speed[1] * 0.55) * (layer === 0 ? 1 : 1.18);
+          const layerOpacity = Math.min(1, baseOpacity * (layer === 0 ? 0.95 : 0.65));
+          parts.push(
+            `<div class="mc-fx-p mc-fx-rain-layer" style="--tile:${tile}px;--t:${dur.toFixed(2)}s;--d:${(-jitter(0, dur)).toFixed(2)}s;--o:${layerOpacity.toFixed(2)};background-image:url('${fxBase}rain-texture.webp');background-size:${tile}px ${tile}px;background-position:${Math.round(jitter(0, tile))}px 0"></div>`
+          );
+        }
+        return;
+      }
       for (let i = 0; i < count(base); i++) {
         const t = jitter(speed[0], speed[1]);
         parts.push(
@@ -5247,12 +5351,18 @@ class MeteocatCard extends HTMLElement {
 
     const addClouds = (base, opacity = [0.45, 0.72]) => {
       const total = count(base);
+      const darkCloudKinds = new Set([
+        "rain",
+        "pouring",
+        "storm",
+        "storm-rain",
+        "exceptional",
+        "tropical",
+      ]);
       for (let i = 0; i < total; i++) {
         const isBackdrop = i >= total - 2;
         const t = jitter(isBackdrop ? 16 : 24, isBackdrop ? 28 : 40);
         const o = jitter(opacity[0], opacity[1]) * (isDay ? 1 : 0.72);
-        const w = Math.round(jitter(115, 160));
-        const h = Math.round(w * 0.44);
         const travel = Math.round(jitter(40, 90));
         const role =
           i === total - 1
@@ -5260,6 +5370,26 @@ class MeteocatCard extends HTMLElement {
             : i === total - 2
               ? ' data-role="header-backdrop"'
               : "";
+        if (effectStyle === "realistic") {
+          const spriteName = darkCloudKinds.has(kind)
+            ? "cloud-3"
+            : i % 2 === 0
+              ? "cloud-1"
+              : "cloud-2";
+          const aspect = CLOUD_SPRITE_ASPECTS[spriteName] || 2.2;
+          const w = spriteName === "cloud-3"
+            ? Math.round(jitter(90, 130))
+            : spriteName === "cloud-2"
+              ? Math.round(jitter(120, 170))
+              : Math.round(jitter(105, 150));
+          const h = Math.max(24, Math.round(w / aspect));
+          parts.push(
+            `<i class="mc-fx-p mc-fx-cloud mc-fx-cloud--sprite"${role} data-travel="${travel}" data-aspect="${aspect}" style="--w:${w}px;--h:${h}px;--o:${o.toFixed(2)};--travel:${travel}px;--t:${t.toFixed(1)}s;--d:${(-jitter(0, t)).toFixed(1)}s;background-image:url('${fxBase}${spriteName}.webp')"></i>`
+          );
+          continue;
+        }
+        const w = Math.round(jitter(115, 160));
+        const h = Math.round(w * 0.44);
         parts.push(
           `<i class="mc-fx-p mc-fx-cloud"${role} data-travel="${travel}" style="--w:${w}px;--h:${h}px;--o:${o.toFixed(2)};--travel:${travel}px;--t:${t.toFixed(1)}s;--d:${(-jitter(0, t)).toFixed(1)}s"><b></b><c></c><d></d></i>`
         );
@@ -5267,11 +5397,19 @@ class MeteocatCard extends HTMLElement {
     };
 
     const addFog = (base) => {
-      for (let i = 0; i < count(base); i++) {
+      const total = count(base);
+      for (let i = 0; i < total; i++) {
         const t = jitter(18, 34);
-        parts.push(
-          `<i class="mc-fx-p mc-fx-fog" style="--x:${jitter(-24, -10).toFixed(1)}%;--y:${jitter(18, 70).toFixed(1)}%;--h:${jitter(18, 30).toFixed(0)}%;--o:${jitter(0.35, 0.62).toFixed(2)};--travel:${jitter(40, 90).toFixed(0)}px;--t:${t.toFixed(1)}s;--d:${(-jitter(0, t)).toFixed(1)}s"></i>`
-        );
+        if (effectStyle === "realistic") {
+          const sprite = i % 2 === 0 ? "fog-1" : "fog-2";
+          parts.push(
+            `<i class="mc-fx-p mc-fx-fog mc-fx-fog--sprite" style="--x:${jitter(-24, -10).toFixed(1)}%;--y:${jitter(18, 70).toFixed(1)}%;--h:${jitter(18, 30).toFixed(0)}%;--o:${jitter(0.35, 0.62).toFixed(2)};--travel:${jitter(40, 90).toFixed(0)}px;--t:${t.toFixed(1)}s;--d:${(-jitter(0, t)).toFixed(1)}s;background-image:url('${fxBase}${sprite}.webp')"></i>`
+          );
+        } else {
+          parts.push(
+            `<i class="mc-fx-p mc-fx-fog" style="--x:${jitter(-24, -10).toFixed(1)}%;--y:${jitter(18, 70).toFixed(1)}%;--h:${jitter(18, 30).toFixed(0)}%;--o:${jitter(0.35, 0.62).toFixed(2)};--travel:${jitter(40, 90).toFixed(0)}px;--t:${t.toFixed(1)}s;--d:${(-jitter(0, t)).toFixed(1)}s"></i>`
+          );
+        }
       }
     };
 
@@ -5291,6 +5429,10 @@ class MeteocatCard extends HTMLElement {
       if (allowBolt && (full || isStatic)) {
         const boltPos = `--x:${jitter(56, 78).toFixed(0)}%;--y:${jitter(6, 18).toFixed(0)}%`;
         if (effectStyle === "realistic") {
+          parts.push(
+            `<i class="mc-fx-p mc-fx-bolt mc-fx-bolt--sprite" style="${style};${boltPos};background-image:url('${fxBase}bolt.webp')"></i>`
+          );
+        } else if (effectStyle === "soft") {
           parts.push(
             `<svg class="mc-fx-p mc-fx-bolt mc-fx-bolt--realistic" style="${style};${boltPos}" viewBox="0 0 100 220" aria-hidden="true" focusable="false">` +
               `<defs><filter id="mc-fx-bolt-glow" x="-80%" y="-20%" width="260%" height="140%">` +
