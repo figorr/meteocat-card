@@ -816,6 +816,14 @@ const CLOUD_SPRITE_ASPECTS = {
   "cloud-2": 3.05,
   "cloud-3": 1.61,
 };
+const DARK_CLOUD_KINDS = new Set([
+  "rain",
+  "pouring",
+  "storm",
+  "storm-rain",
+  "exceptional",
+  "tropical",
+]);
 const FORECAST_ITEM_WIDTH = 108;
 const FORECAST_ITEM_CENTER = 50;
 const FORECAST_CHART_HEIGHT = 150;
@@ -867,6 +875,15 @@ const WEATHER_EFFECTS_CSS = `
   ha-card.mc-fx-active.mc-dark-theme .station-timestamp,
   ha-card.mc-fx-active.mc-dark-theme .current-feels {
     color: #ffffff;
+  }
+  ha-card.mc-fx-active.mc-dark-clouds .header,
+  ha-card.mc-fx-active.mc-dark-clouds .town-name,
+  ha-card.mc-fx-active.mc-dark-clouds .station-timestamp,
+  ha-card.mc-fx-active.mc-dark-clouds .current-condition,
+  ha-card.mc-fx-active.mc-dark-clouds .current-temp,
+  ha-card.mc-fx-active.mc-dark-clouds .current-feels {
+    color: #ffffff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.75);
   }
   .mc-effects {
     position: absolute;
@@ -5249,12 +5266,13 @@ class MeteocatCard extends HTMLElement {
       layer.style.display = "none";
       layer.className = "mc-effects mc-fx-off";
       layer.innerHTML = "";
-      this._card?.classList.remove("mc-fx-active");
+      this._card?.classList.remove("mc-fx-active", "mc-dark-clouds");
       return;
     }
 
     layer.style.display = "block";
     this._card?.classList.add("mc-fx-active");
+    this._card?.classList.toggle("mc-dark-clouds", DARK_CLOUD_KINDS.has(kind));
     layer.className = `mc-effects mc-fx-on mc-fx-level-${mode} mc-fx-kind-${kind} mc-fx-style-${effectStyle}${isDay ? "" : " mc-fx-night"}${isStatic ? " mc-fx-static" : ""}`;
     layer.innerHTML = this._buildWeatherEffectsHtml(kind, isDay, mode === "full", isStatic, effectStyle);
     this._log("Weather effects applied:", key);
@@ -5341,14 +5359,6 @@ class MeteocatCard extends HTMLElement {
 
     const addClouds = (base, opacity = [0.45, 0.72]) => {
       const total = count(base);
-      const darkCloudKinds = new Set([
-        "rain",
-        "pouring",
-        "storm",
-        "storm-rain",
-        "exceptional",
-        "tropical",
-      ]);
       for (let i = 0; i < total; i++) {
         const isBackdrop = i >= total - 2;
         const t = jitter(isBackdrop ? 16 : 24, isBackdrop ? 28 : 40);
@@ -5364,7 +5374,7 @@ class MeteocatCard extends HTMLElement {
               ? ' data-role="header-backdrop"'
               : "";
         if (effectStyle === "realistic") {
-          const spriteName = darkCloudKinds.has(kind)
+          const spriteName = DARK_CLOUD_KINDS.has(kind)
             ? "cloud-3"
             : i % 2 === 0
               ? "cloud-1"
@@ -5466,32 +5476,32 @@ class MeteocatCard extends HTMLElement {
         addClouds(3, [0.55, 0.82]);
         break;
       case "rain":
-        addClouds(2);
+        addClouds(3);
         addRain(15, { speed: [0.75, 1.15] });
         break;
       case "pouring":
-        addClouds(2, [0.5, 0.78]);
+        addClouds(3, [0.5, 0.78]);
         addRain(26, { speed: [0.55, 0.9], len: [16, 26], opacity: [0.5, 0.85], width: 1.9, slant: [30, 70] });
         break;
       case "storm":
-        addClouds(2, [0.55, 0.82]);
+        addClouds(3, [0.55, 0.82]);
         addStorm(true);
         break;
       case "storm-rain":
-        addClouds(2, [0.55, 0.82]);
+        addClouds(3, [0.55, 0.82]);
         addRain(17, { speed: [0.65, 1.0], len: [14, 22], opacity: [0.45, 0.8], slant: [26, 60] });
         addStorm(true);
         break;
       case "hail":
-        addClouds(2, [0.55, 0.85]);
+        addClouds(3, [0.55, 0.85]);
         addHail(14);
         break;
       case "snow":
-        addClouds(2, [0.45, 0.72]);
+        addClouds(3, [0.45, 0.72]);
         addSnow(18);
         break;
       case "sleet":
-        addClouds(2, [0.5, 0.78]);
+        addClouds(3, [0.5, 0.78]);
         addSnow(11);
         addRain(11, { speed: [0.8, 1.2], len: [10, 16], opacity: [0.4, 0.7] });
         break;
@@ -5511,7 +5521,7 @@ class MeteocatCard extends HTMLElement {
         addDust(14);
         break;
       case "tropical":
-        addClouds(2, [0.5, 0.78]);
+        addClouds(3, [0.5, 0.78]);
         addRain(20, { speed: [0.6, 0.95], len: [16, 24], opacity: [0.5, 0.85], width: 1.8, slant: [40, 80] });
         addWind(5);
         addStorm(full || isStatic);
