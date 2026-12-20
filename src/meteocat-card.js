@@ -855,6 +855,14 @@ const WEATHER_EFFECTS_CSS = `
   :host { position: relative; display: block; }
   ha-card { position: relative; }
   .mc-content { position: relative; z-index: 1; }
+  ha-card.mc-fx-active.mc-dark-theme .header,
+  ha-card.mc-fx-active.mc-dark-theme .town-name,
+  ha-card.mc-fx-active.mc-dark-theme .station-timestamp,
+  ha-card.mc-fx-active.mc-dark-theme .current-condition,
+  ha-card.mc-fx-active.mc-dark-theme .current-temp,
+  ha-card.mc-fx-active.mc-dark-theme .current-feels {
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.75);
+  }
   .mc-effects {
     position: absolute;
     inset: 0;
@@ -1688,12 +1696,25 @@ class MeteocatCard extends HTMLElement {
     this._log("iconPath set to", this.iconPath, "fadeDuration set to", this._fadeDuration);
     this._entitiesDiscovered = false;
     this.useStaticIcons = !!this._config.option_static_icons;
+    this._updateThemeClass();
     this._discoverEntities();
     this._update();
   }
 
+  _updateThemeClass() {
+    const theme = this._hass?.themes;
+    const dark =
+      typeof theme?.darkMode === "boolean"
+        ? theme.darkMode
+        : typeof window !== "undefined" &&
+          typeof window.matchMedia === "function" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches;
+    this._card?.classList.toggle("mc-dark-theme", Boolean(dark));
+  }
+
   set hass(hass) {
     this._hass = hass;
+    this._updateThemeClass();
     this._discoverEntities();
     if (this._sliderInteracting) {
       this._pendingUpdate = true;
@@ -5199,10 +5220,12 @@ class MeteocatCard extends HTMLElement {
       layer.style.display = "none";
       layer.className = "mc-effects mc-fx-off";
       layer.innerHTML = "";
+      this._card?.classList.remove("mc-fx-active");
       return;
     }
 
     layer.style.display = "block";
+    this._card?.classList.add("mc-fx-active");
     layer.className = `mc-effects mc-fx-on mc-fx-level-${mode} mc-fx-kind-${kind} mc-fx-style-${effectStyle}${isDay ? "" : " mc-fx-night"}${isStatic ? " mc-fx-static" : ""}`;
     layer.innerHTML = this._buildWeatherEffectsHtml(kind, isDay, mode === "full", isStatic, effectStyle);
     this._log("Weather effects applied:", key);
