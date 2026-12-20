@@ -863,6 +863,11 @@ const WEATHER_EFFECTS_CSS = `
   ha-card.mc-fx-active.mc-dark-theme .current-feels {
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.75);
   }
+  ha-card.mc-fx-active.mc-dark-theme .town-name,
+  ha-card.mc-fx-active.mc-dark-theme .station-timestamp,
+  ha-card.mc-fx-active.mc-dark-theme .current-feels {
+    color: #ffffff;
+  }
   .mc-effects {
     position: absolute;
     inset: 0;
@@ -4883,33 +4888,57 @@ class MeteocatCard extends HTMLElement {
       : layerRect.height;
     if (Z <= 0) return;
 
-    const rand = fxRandom(
-      fxSeed(`stars|${stars.length}|${Math.round(W)}|${Math.round(Z)}`)
-    );
-    const placed = [];
-    for (const el of stars) {
-      const size = parseFloat(el.style.getPropertyValue("--s")) || 2;
-      const radius = size / 2 + 2;
-      const minX = 4 + radius;
-      const maxX = Math.max(minX, W - 4 - radius);
-      const minY = 4 + radius;
-      const maxY = Math.max(minY, Z - 4 - radius);
-      let best = null;
-      for (let attempt = 0; attempt < 80; attempt++) {
-        const x = minX + rand() * (maxX - minX);
-        const y = minY + rand() * (maxY - minY);
-        const spread = placed.length
-          ? Math.min(...placed.map((p) => Math.hypot(x - p.x, y - p.y)))
-          : Infinity;
-        if (!best || spread > best.spread) {
-          best = { x, y, spread };
-          if (placed.length && spread > Math.min(W, Z) * 0.22) break;
-        }
+    const starCount = stars.length;
+    const usableW = Math.max(1, W - 8);
+    const usableH = Math.max(1, Z - 8);
+    const targetRatio = usableW / usableH;
+    let cols = 1;
+    let rows = starCount;
+    let bestScore = Infinity;
+    for (let candidateCols = 1; candidateCols <= starCount; candidateCols++) {
+      const candidateRows = Math.ceil(starCount / candidateCols);
+      const cellRatio =
+        (usableW / candidateCols) / (usableH / candidateRows);
+      const emptyCells = candidateCols * candidateRows - starCount;
+      const score =
+        Math.abs(Math.log(cellRatio / targetRatio)) +
+        (emptyCells / starCount) * 0.25;
+      if (score < bestScore) {
+        bestScore = score;
+        cols = candidateCols;
+        rows = candidateRows;
       }
-      el.style.display = "";
-      el.style.left = `${Math.round(best.x)}px`;
-      el.style.top = `${Math.round(best.y)}px`;
-      placed.push({ x: best.x, y: best.y });
+    }
+
+    const cellW = usableW / cols;
+    const cellH = usableH / rows;
+    const rand = fxRandom(
+      fxSeed(`stars|${starCount}|${Math.round(W)}|${Math.round(Z)}|grid`)
+    );
+    let index = 0;
+    for (let row = 0; row < rows && index < starCount; row++) {
+      const remaining = starCount - index;
+      const rowCount = Math.min(cols, remaining);
+      for (let slot = 0; slot < rowCount; slot++) {
+        const el = stars[index++];
+        const size = parseFloat(el.style.getPropertyValue("--s")) || 2;
+        const radius = size / 2 + 2;
+        const colCenter =
+          rowCount === cols
+            ? slot + 0.5
+            : ((slot + 0.5) * cols) / rowCount;
+        const jitterX = (rand() * 2 - 1) * 0.22;
+        const jitterY = (rand() * 2 - 1) * 0.25;
+        const x = 4 + (colCenter + jitterX) * cellW;
+        const y = 4 + (row + 0.5 + jitterY) * cellH;
+        const minX = 4 + radius;
+        const maxX = Math.max(minX, W - 4 - radius);
+        const minY = 4 + radius;
+        const maxY = Math.max(minY, Z - 4 - radius);
+        el.style.display = "";
+        el.style.left = `${Math.round(Math.min(maxX, Math.max(minX, x)))}px`;
+        el.style.top = `${Math.round(Math.min(maxY, Math.max(minY, y)))}px`;
+      }
     }
   }
 
