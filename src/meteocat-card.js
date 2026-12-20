@@ -1171,6 +1171,150 @@ const WEATHER_EFFECTS_CSS = `
     --mc-fx-ambient: linear-gradient(150deg, rgba(40, 84, 120, 0.38), rgba(60, 110, 140, 0.12) 65%, transparent);
   }
 
+  /* Realistic effects for the photoreal header */
+  .mc-effects.mc-fx-style-realistic {
+    --mc-fx-cloud-top: rgba(250, 253, 255, 0.94);
+    --mc-fx-cloud-mid: rgba(214, 229, 243, 0.72);
+    --mc-fx-cloud-bottom: rgba(142, 171, 200, 0.55);
+    --mc-fx-cloud-shadow: rgba(8, 18, 30, 0.42);
+    --mc-fx-star: #ffffff;
+    --mc-fx-star-glow: rgba(190, 222, 255, 0.95);
+    --mc-fx-rain: rgba(190, 224, 255, 0.9);
+    --mc-fx-snow: #ffffff;
+    --mc-fx-fog: rgba(224, 234, 240, 0.55);
+    --mc-fx-wind: rgba(220, 240, 255, 0.75);
+  }
+  @media (prefers-color-scheme: light) {
+    .mc-effects.mc-fx-style-realistic {
+      --mc-fx-cloud-top: rgba(255, 255, 255, 0.98);
+      --mc-fx-cloud-mid: rgba(225, 236, 245, 0.95);
+      --mc-fx-cloud-bottom: rgba(138, 165, 190, 0.85);
+      --mc-fx-cloud-shadow: rgba(45, 75, 105, 0.25);
+      --mc-fx-rain: rgba(100, 154, 208, 0.88);
+      --mc-fx-snow: #e9f5ff;
+      --mc-fx-star: #f5b942;
+      --mc-fx-star-glow: rgba(245, 185, 66, 0.9);
+    }
+  }
+  .mc-fx-style-realistic .mc-fx-cloud {
+    filter: blur(2px) drop-shadow(0 10px 18px var(--mc-fx-cloud-shadow));
+  }
+  .mc-fx-style-realistic .mc-fx-cloud::before {
+    filter: blur(2px);
+    background: linear-gradient(180deg, var(--mc-fx-cloud-mid), var(--mc-fx-cloud-bottom) 92%);
+  }
+  .mc-fx-style-realistic .mc-fx-cloud b,
+  .mc-fx-style-realistic .mc-fx-cloud c,
+  .mc-fx-style-realistic .mc-fx-cloud d {
+    filter: blur(1.1px);
+    background: radial-gradient(
+      circle at 38% 30%,
+      var(--mc-fx-cloud-top) 0%,
+      var(--mc-fx-cloud-mid) 52%,
+      var(--mc-fx-cloud-bottom) 82%,
+      transparent 100%
+    );
+  }
+  .mc-fx-style-realistic .mc-fx-rain {
+    width: calc(var(--w, 1.6px) * 1.5);
+    border-radius: 999px;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(210, 232, 255, 0.15) 25%,
+      var(--mc-fx-rain) 85%,
+      rgba(255, 255, 255, 0.9) 100%
+    );
+    filter: blur(0.7px) drop-shadow(0 0 2px rgba(180, 215, 255, 0.45));
+  }
+  .mc-fx-style-realistic .mc-fx-snow {
+    background: radial-gradient(
+      circle at 35% 30%,
+      #ffffff 0%,
+      var(--mc-fx-snow) 50%,
+      rgba(170, 205, 235, 0.25) 80%,
+      transparent 100%
+    );
+    box-shadow: none;
+    filter: blur(0.8px) drop-shadow(0 0 5px rgba(230, 245, 255, 0.75));
+  }
+  .mc-fx-style-realistic .mc-fx-hail {
+    filter: blur(0.3px) drop-shadow(0 1px 2px rgba(40, 80, 120, 0.5));
+  }
+  .mc-fx-style-realistic .mc-fx-star {
+    width: calc(var(--s, 2px) * 1.35);
+    height: calc(var(--s, 2px) * 1.35);
+    background: radial-gradient(
+      circle,
+      #ffffff 0%,
+      var(--mc-fx-star) 45%,
+      transparent 100%
+    );
+    box-shadow: 0 0 8px var(--mc-fx-star-glow);
+  }
+  .mc-fx-style-realistic .mc-fx-mote {
+    background: radial-gradient(
+      circle,
+      #fff8dc 0%,
+      rgba(255, 214, 120, 0.9) 45%,
+      transparent 100%
+    );
+    box-shadow: 0 0 10px rgba(255, 196, 92, 0.75);
+    filter: blur(0.5px);
+  }
+  .mc-fx-style-realistic .mc-fx-dust {
+    background: radial-gradient(
+      circle,
+      rgba(232, 196, 132, 0.9) 0%,
+      rgba(198, 150, 88, 0.6) 55%,
+      transparent 100%
+    );
+    filter: blur(1.4px);
+  }
+  .mc-fx-style-realistic .mc-fx-fog {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--mc-fx-fog) 25%,
+      rgba(240, 246, 250, 0.55) 55%,
+      var(--mc-fx-fog) 78%,
+      transparent 100%
+    );
+    filter: blur(26px);
+  }
+  .mc-fx-style-realistic .mc-fx-gust {
+    filter: blur(1.2px);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--mc-fx-wind) 40%,
+      rgba(255, 255, 255, 0.65) 55%,
+      transparent
+    );
+  }
+  .mc-fx-style-realistic .mc-fx-rays {
+    filter: blur(3px);
+    opacity: 0.38;
+  }
+  .mc-fx-style-realistic .mc-fx-flash {
+    background: radial-gradient(
+      circle at 40% 30%,
+      rgba(220, 236, 255, 0.95),
+      rgba(150, 194, 255, 0.4) 45%,
+      transparent 80%
+    );
+  }
+  .mc-fx-style-realistic .mc-fx-bolt {
+    background: none;
+    clip-path: none;
+    overflow: visible;
+    filter: drop-shadow(0 0 12px rgba(160, 210, 255, 0.75));
+  }
+  .mc-fx-style-realistic .mc-fx-bolt--realistic {
+    width: 60px;
+    height: 132px;
+  }
+
   .mc-effects.mc-fx-static .mc-fx-p,
   .mc-effects.mc-fx-static .mc-fx-rays {
     animation-play-state: paused !important;
@@ -5007,11 +5151,15 @@ class MeteocatCard extends HTMLElement {
     if (!layer) return;
     const mode = normalizeWeatherEffects(this._config?.option_weather_effects);
     const isStatic = !!this._config?.option_static_icons;
+    const effectStyle =
+      this._iconPack === "photoreal" || this._iconPack === "photoreal_header"
+        ? "realistic"
+        : "classic";
     this._weatherEffects = mode;
     const kind = mode === "off" ? "none" : this._getWeatherEffectKind(rawCondition, isDay);
     const key = kind === "none"
       ? "off"
-      : `${mode}|${kind}|${isDay ? "day" : "night"}|${isStatic ? "static" : "anim"}`;
+      : `${mode}|${kind}|${isDay ? "day" : "night"}|${isStatic ? "static" : "anim"}|${effectStyle}`;
 
     if (key === this._effectsKey) {
       layer.style.display = key === "off" ? "none" : "block";
@@ -5027,12 +5175,12 @@ class MeteocatCard extends HTMLElement {
     }
 
     layer.style.display = "block";
-    layer.className = `mc-effects mc-fx-on mc-fx-level-${mode} mc-fx-kind-${kind}${isDay ? "" : " mc-fx-night"}${isStatic ? " mc-fx-static" : ""}`;
-    layer.innerHTML = this._buildWeatherEffectsHtml(kind, isDay, mode === "full", isStatic);
+    layer.className = `mc-effects mc-fx-on mc-fx-level-${mode} mc-fx-kind-${kind} mc-fx-style-${effectStyle}${isDay ? "" : " mc-fx-night"}${isStatic ? " mc-fx-static" : ""}`;
+    layer.innerHTML = this._buildWeatherEffectsHtml(kind, isDay, mode === "full", isStatic, effectStyle);
     this._log("Weather effects applied:", key);
   }
 
-  _buildWeatherEffectsHtml(kind, isDay, full, isStatic = false) {
+  _buildWeatherEffectsHtml(kind, isDay, full, isStatic = false, effectStyle = "classic") {
     const rand = fxRandom(fxSeed(`${kind}|${isDay ? "day" : "night"}`));
     const jitter = (min, max) => min + rand() * (max - min);
     const count = (base) => Math.max(1, Math.round(base * (full ? 2 : 1)));
@@ -5141,9 +5289,24 @@ class MeteocatCard extends HTMLElement {
       const style = `--t:${t.toFixed(2)}s;--d:${(-jitter(0.5, t - 0.5)).toFixed(2)}s`;
       parts.push(`<i class="mc-fx-p mc-fx-flash" style="${style}"></i>`);
       if (allowBolt && (full || isStatic)) {
-        parts.push(
-          `<i class="mc-fx-p mc-fx-bolt" style="${style};--x:${jitter(56, 78).toFixed(0)}%;--y:${jitter(6, 18).toFixed(0)}%"></i>`
-        );
+        const boltPos = `--x:${jitter(56, 78).toFixed(0)}%;--y:${jitter(6, 18).toFixed(0)}%`;
+        if (effectStyle === "realistic") {
+          parts.push(
+            `<svg class="mc-fx-p mc-fx-bolt mc-fx-bolt--realistic" style="${style};${boltPos}" viewBox="0 0 100 220" aria-hidden="true" focusable="false">` +
+              `<defs><filter id="mc-fx-bolt-glow" x="-80%" y="-20%" width="260%" height="140%">` +
+              `<feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>` +
+              `</filter></defs>` +
+              `<g filter="url(#mc-fx-bolt-glow)" fill="none" stroke-linecap="round" stroke-linejoin="round">` +
+              `<path d="M62 6 L34 104 L56 104 L40 214 L82 88 L58 88 L78 6" fill="rgba(205,232,255,0.38)" stroke="rgba(150,205,255,0.55)" stroke-width="7"/>` +
+              `<path d="M62 6 L34 104 L56 104 L40 214 L82 88 L58 88 L78 6" fill="#f7fcff" stroke="#ffffff" stroke-width="2.2"/>` +
+              `<path d="M58 88 L92 118 L72 126 M34 104 L10 128 L24 136" fill="none" stroke="rgba(210,238,255,0.8)" stroke-width="1.6"/>` +
+              `</g></svg>`
+          );
+        } else {
+          parts.push(
+            `<i class="mc-fx-p mc-fx-bolt" style="${style};${boltPos}"></i>`
+          );
+        }
       }
     };
 
