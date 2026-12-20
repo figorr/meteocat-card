@@ -1391,11 +1391,11 @@ const WEATHER_EFFECTS_CSS = `
   }
   .mc-fx-rain-layer {
     position: absolute;
-    left: -8%;
-    width: 116%;
+    left: 0;
+    width: 100%;
     top: calc(var(--tile, 340px) * -1);
     height: calc(100% + var(--tile, 340px) * 2);
-    background-repeat: repeat;
+    background-repeat: repeat-y;
     background-position: 0 0;
     opacity: var(--o, 0.55);
     filter: blur(0.35px);
@@ -5299,7 +5299,7 @@ class MeteocatCard extends HTMLElement {
           const dur = jitter(speed[0] * 0.55, speed[1] * 0.55) * (layer === 0 ? 1 : 1.18);
           const layerOpacity = Math.min(1, baseOpacity * (layer === 0 ? 0.95 : 0.65));
           parts.push(
-            `<div class="mc-fx-p mc-fx-rain-layer" style="--tile:${tile}px;--t:${dur.toFixed(2)}s;--d:${(-jitter(0, dur)).toFixed(2)}s;--o:${layerOpacity.toFixed(2)};background-image:url('${fxBase}rain-texture.webp');background-size:${tile}px ${tile}px;background-position:${Math.round(jitter(0, tile))}px 0"></div>`
+            `<div class="mc-fx-p mc-fx-rain-layer" style="--tile:${tile}px;--t:${dur.toFixed(2)}s;--d:${(-jitter(0, dur)).toFixed(2)}s;--o:${layerOpacity.toFixed(2)};background-image:url('${fxBase}rain-texture.webp');background-size:100% ${tile}px"></div>`
           );
         }
         return;
