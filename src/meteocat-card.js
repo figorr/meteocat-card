@@ -824,6 +824,20 @@ const DARK_CLOUD_KINDS = new Set([
   "exceptional",
   "tropical",
 ]);
+const HEADER_CLOUD_KINDS = new Set([
+  "partly-day",
+  "partly-night",
+  "cloudy",
+  "rain",
+  "pouring",
+  "storm",
+  "storm-rain",
+  "hail",
+  "snow",
+  "sleet",
+  "exceptional",
+  "tropical",
+]);
 const FORECAST_ITEM_WIDTH = 108;
 const FORECAST_ITEM_CENTER = 50;
 const FORECAST_CHART_HEIGHT = 150;
@@ -876,12 +890,11 @@ const WEATHER_EFFECTS_CSS = `
   ha-card.mc-fx-active.mc-dark-theme .current-feels {
     color: #ffffff;
   }
-  ha-card.mc-fx-active.mc-dark-clouds .header,
-  ha-card.mc-fx-active.mc-dark-clouds .town-name,
-  ha-card.mc-fx-active.mc-dark-clouds .station-timestamp,
-  ha-card.mc-fx-active.mc-dark-clouds .current-condition,
-  ha-card.mc-fx-active.mc-dark-clouds .current-temp,
-  ha-card.mc-fx-active.mc-dark-clouds .current-feels {
+  ha-card.mc-fx-active.mc-has-clouds:not(.mc-dark-theme) .header,
+  ha-card.mc-fx-active.mc-has-clouds:not(.mc-dark-theme) .town-name,
+  ha-card.mc-fx-active.mc-has-clouds:not(.mc-dark-theme) .station-timestamp,
+  ha-card.mc-fx-active.mc-has-clouds:not(.mc-dark-theme) .current-temp,
+  ha-card.mc-fx-active.mc-has-clouds:not(.mc-dark-theme) .current-feels {
     color: #ffffff;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.75);
   }
@@ -996,7 +1009,7 @@ const WEATHER_EFFECTS_CSS = `
     background: var(--mc-fx-star);
     box-shadow: 0 0 6px var(--mc-fx-star-glow);
     opacity: 0.15;
-    animation: mc-fx-twinkle var(--t, 6s) ease-in-out var(--d, 0s) infinite;
+    animation: mc-fx-twinkle var(--t, 8s) ease-in-out var(--d, 0s) infinite;
   }
   @keyframes mc-fx-twinkle {
     0%, 100% { opacity: 0.15; transform: scale(0.75); }
@@ -5266,13 +5279,13 @@ class MeteocatCard extends HTMLElement {
       layer.style.display = "none";
       layer.className = "mc-effects mc-fx-off";
       layer.innerHTML = "";
-      this._card?.classList.remove("mc-fx-active", "mc-dark-clouds");
+      this._card?.classList.remove("mc-fx-active", "mc-has-clouds");
       return;
     }
 
     layer.style.display = "block";
     this._card?.classList.add("mc-fx-active");
-    this._card?.classList.toggle("mc-dark-clouds", DARK_CLOUD_KINDS.has(kind));
+    this._card?.classList.toggle("mc-has-clouds", HEADER_CLOUD_KINDS.has(kind));
     layer.className = `mc-effects mc-fx-on mc-fx-level-${mode} mc-fx-kind-${kind} mc-fx-style-${effectStyle}${isDay ? "" : " mc-fx-night"}${isStatic ? " mc-fx-static" : ""}`;
     layer.innerHTML = this._buildWeatherEffectsHtml(kind, isDay, mode === "full", isStatic, effectStyle);
     this._log("Weather effects applied:", key);
@@ -5332,7 +5345,7 @@ class MeteocatCard extends HTMLElement {
 
     const addStars = (base) => {
       for (let i = 0; i < count(base); i++) {
-        const t = jitter(4.5, 9.5);
+        const t = jitter(7, 14);
         parts.push(
           `<i class="mc-fx-p mc-fx-star" style="--s:${jitter(1.5, 3.4).toFixed(1)}px;--t:${t.toFixed(2)}s;--d:${(-jitter(0, t)).toFixed(2)}s;--o:${jitter(0.55, 0.98).toFixed(2)}"></i>`
         );
