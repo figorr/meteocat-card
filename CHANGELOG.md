@@ -1,3 +1,41 @@
+# [3.10.0](https://github.com/figorr/meteocat-card/compare/v3.9.1...v3.10.0) (2026-12-23)
+
+
+### Bug Fixes
+
+* add free cloud to all cloudy conditions and contrast texts on dark clouds in light theme ([941becc](https://github.com/figorr/meteocat-card/commit/941becce94b41059c38f726abed2b4a8a6ee72d6))
+* balance cloud placement around the current icon and add a central cloud ([ca9889a](https://github.com/figorr/meteocat-card/commit/ca9889ad838d8d9753f30a40e7dc6f8ccd5813f7))
+* distribute stars on a jittered sky grid and brighten dark-theme secondary texts ([3e2644a](https://github.com/figorr/meteocat-card/commit/3e2644a3979d14d90f88b07eabb50f93e721fb90))
+* draw weather effects behind card texts and controls ([f03c7d2](https://github.com/figorr/meteocat-card/commit/f03c7d2337db7d3d6c9ca61f5f80931d7d2d42b2))
+* improve dark-theme text contrast over photoreal clouds ([671224b](https://github.com/figorr/meteocat-card/commit/671224bc17ffc6798296b6c5b0db34da2be144fc))
+* keep clouds off the condition text and add a temperature backdrop cloud ([e278f40](https://github.com/figorr/meteocat-card/commit/e278f40e1ee9e016e5189a597ea3098bd9c7f6c4))
+* keep night stars off the current icon and texts ([bfbc544](https://github.com/figorr/meteocat-card/commit/bfbc5447dc7a841097ba7725ca8ba5c96d7ba777))
+* keep night stars out of cloud areas ([1329511](https://github.com/figorr/meteocat-card/commit/1329511de92f9f820dbca1b37addadce26131d0e))
+* make realistic rain layers cover the full card width ([afe70a5](https://github.com/figorr/meteocat-card/commit/afe70a5c4dba5e3f9ac50b9707610ea621ac47c3))
+* make weather effect clouds visible and clarify effect levels ([b6111cd](https://github.com/figorr/meteocat-card/commit/b6111cda1fcea05b6f782952e5aa6d61ef67b900))
+* normalize cloud header contrast in light theme and slow star twinkle ([5ae4953](https://github.com/figorr/meteocat-card/commit/5ae4953bd9e75e607f9a7da8b50cc33f70bb899e))
+* remove cropped halo squares from the photoreal icon pack ([49472d9](https://github.com/figorr/meteocat-card/commit/49472d9862b1ac883a81cf754961077937105e0b))
+* restore cloud movement and let the temperature backdrop ignore condition text ([44f0f8e](https://github.com/figorr/meteocat-card/commit/44f0f8e936f5eaafd46f199831b9656bc89d7165))
+* size the cloud effect zone from the details grid position ([2741b57](https://github.com/figorr/meteocat-card/commit/2741b57885f7a61d9f009ece35c14b9d10728044))
+* slow down free clouds and star twinkle ([a3495b4](https://github.com/figorr/meteocat-card/commit/a3495b46680b906471c1045d051abb5722a961a4))
+* spread clouds across the header and keep them off the current icon ([449e63a](https://github.com/figorr/meteocat-card/commit/449e63a500d6a69a2666471a8b87b7548a477fe2))
+* spread night stars across the sky behind the clouds ([9b0ce62](https://github.com/figorr/meteocat-card/commit/9b0ce62d6f2ed03c8f83bb56feda11a95ea96fea))
+
+
+### Features
+
+* add a header backdrop cloud and reduce cloudy preset to three clouds ([4de8801](https://github.com/figorr/meteocat-card/commit/4de8801cbf53a0ea8cb5ca015af21ab1232fb4c9))
+* add a header-only photoreal icon mode ([52e8d96](https://github.com/figorr/meteocat-card/commit/52e8d96f212e551942e95fdef919a1616287816a))
+* add a photoreal icon pack option ([c147c06](https://github.com/figorr/meteocat-card/commit/c147c06497fb8021b198f22adb1229051f105777))
+* add classic header with effects preset and check photoreal icons in release ([67decdb](https://github.com/figorr/meteocat-card/commit/67decdbce7b571803d9096f9034ec731a03b9fd7))
+* add CSS weather effects layer option ([e4f95a1](https://github.com/figorr/meteocat-card/commit/e4f95a17893a1425fb7f188da3090185d669a6ed))
+* add realistic weather effects style for the photoreal header ([0b18591](https://github.com/figorr/meteocat-card/commit/0b18591f2e49d7ffddc12595abc3c0fea3a02bcd))
+* freeze weather effects when static icons are enabled ([faaab61](https://github.com/figorr/meteocat-card/commit/faaab61008f7491fa68503b9c92695149f1abef7))
+* group current detail options into sun, moon and other subsections ([15050cc](https://github.com/figorr/meteocat-card/commit/15050cc61f7030217e7aba3391bd2caab148d801))
+* integrate photoreal effect sprites with automatic CSS fallback ([cec86d8](https://github.com/figorr/meteocat-card/commit/cec86d8f94c29dc7584fdcf14b91f2e8d08bb868))
+* redesign the visual editor with modern collapsible sections ([238e74a](https://github.com/figorr/meteocat-card/commit/238e74a7dca115df7bfeab74f225560ec826bf09))
+* simplify header settings to classic and realistic presets ([e6bb1b9](https://github.com/figorr/meteocat-card/commit/e6bb1b94181faa4781081262a224561a2ecad54e))
+
 ## [3.9.1](https://github.com/figorr/meteocat-card/compare/v3.9.0...v3.9.1) (2026-12-04)
 
 
