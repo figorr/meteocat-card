@@ -122,11 +122,11 @@ or which is the same:
 
 #### Visual editor example
 
-![Meteocat Card sun integration 01](images/icon_path_visual_editor.png)
+![Meteocat Card icon path in the visual editor](images/icon_path_visual_editor.png)
 
 #### Code editor example
 
-![Meteocat Card sun integration 01](images/icon_path_code_editor.png)
+![Meteocat Card icon path in the code editor](images/icon_path_code_editor.png)
 
 ## Icon Setup
 
