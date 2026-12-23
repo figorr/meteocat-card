@@ -10,7 +10,7 @@
 ![Latest release](https://img.shields.io/github/v/release/figorr/meteocat-card?label=latest)
 
 Custom Lovelace card for Home Assistant to display weather data from the [Meteocat integration](https://github.com/figorr/meteocat).  
-Supports animated or static icons with day/night variants, and shows hourly and daily forecasts.
+Supports classic animated or static icons with day/night variants and photoreal header icons with realistic weather effects, shows hourly and daily forecasts and includes a modern visual editor with live preview.
 
 ## Installation
 
@@ -152,6 +152,19 @@ In the visual editor, the **Cabecera** selector offers three options:
 - **Clásica (con efectos)**: classic icons in the header (and forecasts) plus subtle vector weather effects (`icon_pack: classic`, `option_weather_effects: subtle`).
 - **Realista**: photoreal picture in the current-condition header plus photorealistic weather effects (cloud, fog, rain texture and lightning sprites from `icons/photoreal/effects/` combined with soft particles); the forecasts keep the classic icons (`icon_pack: photoreal_header`, `option_weather_effects: subtle`). Recommended when you want the realistic header: at forecast size the realistic pictures make rain, snow or hail harder to tell apart.
 
+### Realistic headers and effects
+
+<table>
+  <tr>
+    <td><img src="images/header_realistic_partly_cloudy_light.jpg" alt="Realistic partly cloudy header in light theme" width="260"></td>
+    <td><img src="images/header_realistic_partly_cloudy_dark.jpg" alt="Realistic partly cloudy header in dark theme" width="260"></td>
+  </tr>
+  <tr>
+    <td><img src="images/header_realistic_clear_day.jpg" alt="Realistic clear day header with warm glow and floating motes" width="260"></td>
+    <td><img src="images/header_realistic_clear_night.png" alt="Realistic clear night header with moon and stars" width="260"></td>
+  </tr>
+</table>
+
 ### Installing the photoreal icons
 
 - **Manual installation**: copy the `icons` folder (classic `.svg` files plus the `photoreal` subfolder with the `.webp` files and the `photoreal/effects/` sprites) to `/config/www/meteocat-card/icons/`, served as `/local/meteocat-card/icons/`. The photoreal files live in `/config/www/meteocat-card/icons/photoreal/`.
@@ -187,11 +200,20 @@ The effects automatically use one of two visual styles depending on the header: 
 
    #### (a) Visual editor setup
 
-   - The visual setup is an easy way to configure your card.
+   - The visual editor groups the options into collapsible cards — **Tarjeta**, **Cabecera e iconos**, **Alertas** and **Detalles actuales** (with **Sol**, **Luna** and **Otros** subgroups) — and shows a live preview next to the editor.
 
       #### Visual editor example
 
-      ![Meteocat Card visual editor](images/visual_editor.png)
+      <table>
+        <tr>
+          <td><img src="images/visual_editor.png" alt="Meteocat Card visual editor in light theme" width="260"></td>
+          <td><img src="images/visual_editor_dark.png" alt="Meteocat Card visual editor in dark theme" width="260"></td>
+        </tr>
+        <tr>
+          <td><img src="images/visual_editor_header.png" alt="Header and icon options in the visual editor" width="330"></td>
+          <td><img src="images/visual_editor_details.png" alt="Alert options and current detail subgroups in the visual editor" width="330"></td>
+        </tr>
+      </table>
 
    - And **save**
 

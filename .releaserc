@@ -10,7 +10,8 @@
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "bash ./scripts/update_version.sh ${nextRelease.version}"
+        "prepareCmd": "bash ./scripts/update_version.sh ${nextRelease.version}",
+        "successCmd": "node ./scripts/prepend_release_highlights.mjs ${nextRelease.version}"
       }
     ],
     [
